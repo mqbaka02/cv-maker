@@ -1,5 +1,6 @@
 "use server";
 
+import getWorkspaceDir from "@/lib/getWorkspaceDir";
 import { cookies } from "next/headers";
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
@@ -16,7 +17,7 @@ export default async function compileLatex() {
 
     if (!sessionId) return {success: false, message: "No session created yet!"};
     
-    const outputDir = path.resolve(process.cwd(), `workspaces/${sessionId}/latex_output`);
+    const outputDir = path.resolve(process.cwd(), `${getWorkspaceDir()}/${sessionId}/latex_output`);
     try{
         await fs.mkdir(outputDir, {recursive: true});
 
@@ -25,7 +26,7 @@ export default async function compileLatex() {
             [
                 "-interaction=nonstopmode",
                 `-output-directory=${outputDir}`,
-                `workspaces/${sessionId}/resume.tex`,
+                `${getWorkspaceDir()}/${sessionId}/resume.tex`,
             ],
         );
         console.log("Compilation succesful!");

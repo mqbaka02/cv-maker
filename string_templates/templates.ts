@@ -1,4 +1,5 @@
-import { infoType, langType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
+import { includedSectionsType, infoType, langType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
+import getWorkspaceDir from "@/lib/getWorkspaceDir";
 
 // very important:
 // Escape those:
@@ -11,6 +12,61 @@ const formatIsoDateToSrting= (dateString: string)=> {
         year: "numeric",
         timeZone: "UTC",
     });
+};
+
+const buildMainSnippet= (sections: includedSectionsType, sessionId: string)=> {
+    let snippet= `
+\\documentclass{article}
+\\usepackage[margin=0.4in,top=0.3in]{geometry} % reduced margins
+\\usepackage{enumitem}
+\\usepackage{hyperref}
+\\usepackage{titlesec}
+\\usepackage[scaled]{helvet} % Helvetica font
+\\renewcommand{\\familydefault}{\\sfdefault}
+\\usepackage{xcolor}
+\\pagestyle{empty}
+\\hypersetup{pdfstartview={}}
+
+% Compact lists with 2em indent
+\\setlist[itemize]{leftmargin=2em, nosep}
+
+\\def\\Vhrulefill{\\leavevmode\\leaders\\hrule height 1ex depth \\dimexpr0.4pt-0.7ex\\hfill\\kern0pt}
+
+\\titlespacing*{\\subsection}{0pt}{1em}{0.5em}
+
+% Custom section title with horizontal line
+\\newcommand{\\sectionline}[1]{%
+  \\vspace{3ex} % more space above section
+  \\noindent
+  \\raisebox{0.4ex}{\\textbf{\\large #1}}%
+  \\hspace{0.5em}%
+  \\color{gray}\\Vhrulefill
+  \\color{black}%
+  \\vspace{0ex}
+  
+}
+
+\\begin{document}
+`;
+    const sectionsMap= Object.entries(sections.includedSections) as unknown as [keyof includedSectionsType["includedSections"], boolean][]; //Forcing that conversion because I need the types
+
+    sectionsMap.forEach(([sectionTitle, sectionIncluded])=> {
+        if (sectionIncluded) {
+            snippet+= `
+\\input{${getWorkspaceDir()}/${sessionId}/${templateMappings[sectionTitle].slice(1)}}
+`;
+            if (sectionTitle=== "info"){
+                //Input summary after the info section
+                snippet+= `
+\\input{${getWorkspaceDir()}/${sessionId}/${templateMappings["summary"].slice(1)}}
+`;
+            }
+        }
+    });
+    snippet+= `
+\\end{document}
+`;
+    return snippet;
 };
 
 const buildInfoSnipet= (info: infoType)=> {
@@ -145,12 +201,13 @@ const templateMappings= {
     extra: "/parts/extra.tex",
     lang: "/parts/lang.tex",
     portfolio: "/parts/portfolio.tex",
-    ref: "/parts/ref.tex",
+    references: "/parts/ref.tex",
     skills: "/parts/skills.tex",
     summary: "/parts/summary.tex",
 };
 
 export {
+    buildMainSnippet,
     buildInfoSnipet,
     buildSummarySnippet,
     buildSkillsSnippet,

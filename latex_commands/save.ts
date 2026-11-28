@@ -6,7 +6,7 @@ import { createMainLatexFile, saveEducation, saveExperiences, saveInfo, saveLang
 export default async function save(data: valuesType) {
     
     try{
-        await createMainLatexFile();
+        await createMainLatexFile(data);
         await saveInfo(data);
         await saveSummary(data.summary);
         await saveSkills(data.skillsets);
