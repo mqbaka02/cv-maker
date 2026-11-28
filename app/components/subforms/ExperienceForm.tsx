@@ -29,6 +29,12 @@ const ExperienceForm = ({values, setter}: {values: valuesType, setter: SetterMap
         setter["experiences"](newExperiences);
     };
 
+    const onIncludeChange= (v: boolean)=> {
+        const newIncludedSections= values.includedSections;
+        newIncludedSections.experience= v;
+        setter["includedSections"](newIncludedSections);
+    };
+
     return <ExtensibleFormArray
         addOne={addExperience}
         title="Experiences"
@@ -37,6 +43,7 @@ const ExperienceForm = ({values, setter}: {values: valuesType, setter: SetterMap
         addText="Add Experience"
         setter={setter}
         icon={<BriefcaseIcon className="w-10 h-10" />}
+        optional={{setter: onIncludeChange}}
     />;
 };
 

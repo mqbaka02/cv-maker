@@ -20,6 +20,12 @@ const LangForm = ({values, setter}: {values: valuesType, setter: SetterMap<value
         setter["languages"](newLanguages);
     };
 
+    const onIncludeChange= (v: boolean)=> {
+        const newIncludedSections= values.includedSections;
+        newIncludedSections.lang= v;
+        setter["includedSections"](newIncludedSections);
+    };
+
     return <ExtensibleFormArray
         addOne={addLang}
         title="Languages"
@@ -28,6 +34,7 @@ const LangForm = ({values, setter}: {values: valuesType, setter: SetterMap<value
         addText="Add Language"
         setter={setter}
         icon={<GlobeEuropeAfricaIcon className="w-10 h-10" />}
+        optional={{setter: onIncludeChange}}
     />;
 };
 

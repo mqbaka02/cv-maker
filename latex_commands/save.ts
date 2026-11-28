@@ -1,11 +1,12 @@
 "use server";
 
 import { valuesType } from "@/app/types/data";
-import { saveEducation, saveExperiences, saveInfo, saveLang, saveSkills, saveSummary } from "@/lib/saverSnippets";
+import { createMainLatexFile, saveEducation, saveExperiences, saveInfo, saveLang, saveSkills, saveSummary } from "@/lib/saverSnippets";
 
 export default async function save(data: valuesType) {
     
     try{
+        await createMainLatexFile();
         await saveInfo(data);
         await saveSummary(data.summary);
         await saveSkills(data.skillsets);

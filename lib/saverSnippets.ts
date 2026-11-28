@@ -2,6 +2,7 @@ import { buildEducationSnippet, buildExperienceSnippet, buildInfoSnipet, buildLa
 import { writeIntoFile } from "./writeFile";
 import { infoType, langType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
 import { cookies } from "next/headers";
+import { readTextFile } from "./readFile";
 
 const getSessionId= async ()=> {
     const cookieStore= await cookies();
@@ -10,6 +11,18 @@ const getSessionId= async ()=> {
     if (!sessionId) throw new Error("Missing cookie");
 
     return sessionId;
+};
+
+const createMainLatexFile= async ()=> {
+    const sessionId= await getSessionId();
+
+    // Read the content to write from the one in the main folder
+    const latex_snippet= await readTextFile("latex/resume.tex");
+
+    if (!latex_snippet) throw new Error ("Cannot read file " + "latex/resume.tex");
+
+    // Write it inside the workspace
+    return await writeIntoFile(latex_snippet, `workspaces/${sessionId}/resume.tex`);
 };
 
 const saveInfo= async (info: infoType)=> {
@@ -55,6 +68,7 @@ const saveLang= async (languages: langType[])=> {
 };
 
 export {
+    createMainLatexFile,
     saveInfo,
     saveSummary,
     saveSkills,

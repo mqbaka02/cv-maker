@@ -1,3 +1,16 @@
+type includedSectionsType= {
+    includedSections: {
+        info: boolean,
+        skills: boolean,
+        experience: boolean,
+        education: boolean,
+        lang: boolean,
+        portfolio: boolean,
+        references: boolean,
+        extra: boolean,
+    }
+};
+
 type infoType= {
     firstname: string;
     lastname: string;
@@ -65,12 +78,50 @@ type languages= {
     languages: langType[],
 };
 
-type valuesType= infoType
+type portfolioItemType= {
+    key: string,
+    portfolioType: string,
+    portfolioLink: string,
+};
+
+type portfolioType= {
+    portfolio: portfolioItemType[],
+}
+
+type singleReferenceType= {
+    key: string,
+    companyName: string,
+    referenceName: string,
+    referenceTitle?: string,
+    phoneNumber: string,
+    email: string,
+};
+
+type referencesType= {
+    references: singleReferenceType[],
+}
+
+type singleExtraType= {
+    key: string,
+    description: string,
+    title?: string,
+};
+
+type extrasType= {
+    extras: singleExtraType[],
+};
+
+type valuesType=
+  infoType
+& includedSectionsType
 & summaryType
 & skillsType
 & experienceType
 & educationType
 & languages
+& portfolioType
+& referencesType
+& extrasType
 & {};
 
 type SetterMap<T> = {
@@ -80,8 +131,10 @@ type SetterMap<T> = {
 
 export type {
     valuesType,
-    infoType,
     SetterMap,
+    includedSectionsType,
+    infoType,
+    summaryType,
     singleSkillsetType,
     skillsType,
     singleExperienceType,
@@ -89,5 +142,7 @@ export type {
     singleEducationType,
     educationType,
     langType,
-    summaryType,
+    portfolioItemType,
+    singleReferenceType,
+    singleExtraType,
 }

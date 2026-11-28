@@ -40,6 +40,19 @@ const initialValues: valuesType= {
     experiences: [],
     education: [],
     languages: [],
+    includedSections: {
+        info: true,
+        skills: true,
+        experience: false,
+        education: true,
+        lang: false,
+        portfolio: false,
+        extra: false,
+        references: false,
+    },
+    portfolio: [],
+    references: [],
+    extras: [],
 };
 
 const TabLabel= ({text, icon, isActive= false}:{text: string, icon: React.ReactElement, isActive?: boolean})=> {
