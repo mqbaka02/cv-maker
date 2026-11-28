@@ -1,6 +1,6 @@
-import { buildEducationSnippet, buildExperienceSnippet, buildInfoSnipet, buildLangSnippet, buildMainSnippet, buildSkillsSnippet, buildSummarySnippet, templateMappings } from "@/string_templates/templates";
+import { buildEducationSnippet, buildExperienceSnippet, buildInfoSnipet, buildLangSnippet, buildMainSnippet, buildPortfolioSnippet, buildSkillsSnippet, buildSummarySnippet, templateMappings } from "@/string_templates/templates";
 import { writeIntoFile } from "./writeFile";
-import { includedSectionsType, infoType, langType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
+import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
 import { cookies } from "next/headers";
 import getWorkspaceDir from "./getWorkspaceDir";
 
@@ -67,6 +67,13 @@ const saveLang= async (languages: langType[])=> {
     return await writeIntoFile(latex_snippet, `${WORKSPACE_DIR}/${sessionId}${templateMappings.lang}`);
 };
 
+const savePortfolio= async (portfolio: portfolioItemType[])=> {
+    const sessionId= await getSessionId();
+    const latex_snippet= buildPortfolioSnippet(portfolio);
+
+    return await writeIntoFile(latex_snippet, `${WORKSPACE_DIR}/${sessionId}${templateMappings.portfolio}`);
+};
+
 export {
     createMainLatexFile,
     saveInfo,
@@ -75,4 +82,5 @@ export {
     saveExperiences,
     saveEducation,
     saveLang,
+    savePortfolio,
 };

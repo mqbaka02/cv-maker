@@ -1,4 +1,4 @@
-import { includedSectionsType, infoType, langType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
+import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
 import getWorkspaceDir from "@/lib/getWorkspaceDir";
 
 // very important:
@@ -193,6 +193,27 @@ const buildLangSnippet= (languages: langType[])=> {
     return snippetString;
 };
 
+const buildPortfolioSnippet= (portfolio: portfolioItemType[])=> {
+    let snippetString= `
+
+%----------------------%
+\\sectionline{Portfolio}
+\\begin{itemize}
+    `;
+    portfolio.forEach(item=> {
+        snippetString+= `
+        \\item \\textbf{${item.portfolioType}:} \\href{${item.portfolioLink}}{${item.portfolioLink}}
+`;
+    });
+
+    snippetString+= `
+\\end{itemize}
+
+    `;
+
+    return snippetString;
+};
+
 //This maps the templates to the files in which they should be written
 const templateMappings= {
     info: "/parts/info.tex",
@@ -214,5 +235,6 @@ export {
     buildExperienceSnippet,
     buildEducationSnippet,
     buildLangSnippet,
+    buildPortfolioSnippet,
     templateMappings,
 };

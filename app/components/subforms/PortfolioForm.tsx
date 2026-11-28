@@ -40,7 +40,26 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
     currentValues: portfolioItemType[],
     setter: SetterMap<valuesType>
 })=> {
-    return null;
+    const onTypeChange= (v: string)=> {
+        const newValues= currentValues.map(v_=>
+            v_.key=== value.key?
+            {...v_, portfolioType: v}:
+            v_
+        );
+        setter["portfolio"](newValues);
+    };
+    const onLinkChange= (v: string)=> {
+        const newValues= currentValues.map(v_=>
+            v_.key=== value.key?
+            {...v_, portfolioLink: v}:
+            v_
+        );
+        setter["portfolio"](newValues);
+    };
+    return <div className="flex flex-col gap-2">
+        <Input label="Type" placeholder="Ex: Github, Linkedin..." value={value.portfolioType} onChange={onTypeChange} />
+        <Input label="Link" value={value.portfolioLink} onChange={onLinkChange} />
+    </div>;
 };
 
 export default PortfolioForm;
