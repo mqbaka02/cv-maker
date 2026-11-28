@@ -13,12 +13,13 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
     setter: SetterMap<S>,
     icon: React.ReactNode,
     optional?: {
-        setter: (v: boolean)=> void
+        setter: (v: boolean)=> void,
+        checkboxVakue: boolean,
     }
 }) {
     return <div className="flex flex-col gap-6 py-2 px-4">
         <TabTitle title={title} icon={icon} />
-        {!!optional && <Checkbox label="Include this section" onChange={optional.setter} />}
+        {!!optional && <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />}
         <div className="flex flex-col gap-4">
             {
                 values.map((s, i)=>

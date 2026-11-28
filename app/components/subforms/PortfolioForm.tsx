@@ -31,7 +31,10 @@ const PortfolioForm = ({values, setter}: {values: valuesType, setter: SetterMap<
         addText="Add an Item"
         setter={setter}
         icon={<FolderOpenIcon className="w-10 h-10" />}
-        optional={{setter: onIncludeChange}}
+        optional={{
+            setter: onIncludeChange,
+            checkboxVakue: values.includedSections.portfolio
+        }}
     />;
 };
 

@@ -43,7 +43,10 @@ const ExperienceForm = ({values, setter}: {values: valuesType, setter: SetterMap
         addText="Add Experience"
         setter={setter}
         icon={<BriefcaseIcon className="w-10 h-10" />}
-        optional={{setter: onIncludeChange}}
+        optional={{
+            setter: onIncludeChange,
+            checkboxVakue: values.includedSections.experience
+        }}
     />;
 };
 

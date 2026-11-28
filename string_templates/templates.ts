@@ -50,11 +50,14 @@ const buildMainSnippet= (sections: includedSectionsType, sessionId: string)=> {
 `;
     const sectionsMap= Object.entries(sections.includedSections) as unknown as [keyof includedSectionsType["includedSections"], boolean][]; //Forcing that conversion because I need the types
 
+    console.log("SECTIONS: ", sectionsMap);
+
     sectionsMap.forEach(([sectionTitle, sectionIncluded])=> {
         if (sectionIncluded) {
             snippet+= `
 \\input{${getWorkspaceDir()}/${sessionId}/${templateMappings[sectionTitle].slice(1)}}
 `;
+            console.log("INCLUDING: ", sectionTitle);
             if (sectionTitle=== "info"){
                 //Input summary after the info section
                 snippet+= `

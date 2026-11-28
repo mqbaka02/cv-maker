@@ -34,7 +34,10 @@ const ReferencesForm = ({values, setter}: {values: valuesType, setter: SetterMap
         addText="Add an Item"
         setter={setter}
         icon={<UsersIcon className="w-10 h-10" />}
-        optional={{setter: onIncludeChange}}
+        optional={{
+            setter: onIncludeChange,
+            checkboxVakue: values.includedSections.references
+        }}
     />;
 };
 

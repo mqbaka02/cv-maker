@@ -31,7 +31,10 @@ const OthersForm = ({values, setter}: {values: valuesType, setter: SetterMap<val
         addText="Add an Item"
         setter={setter}
         icon={<TrophyIcon className="w-10 h-10" />}
-        optional={{setter: onIncludeChange}}
+        optional={{
+            setter: onIncludeChange,
+            checkboxVakue: values.includedSections.extra,
+        }}
     />;
 };
 

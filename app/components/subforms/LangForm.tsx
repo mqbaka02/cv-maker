@@ -34,7 +34,10 @@ const LangForm = ({values, setter}: {values: valuesType, setter: SetterMap<value
         addText="Add Language"
         setter={setter}
         icon={<GlobeEuropeAfricaIcon className="w-10 h-10" />}
-        optional={{setter: onIncludeChange}}
+        optional={{
+            setter: onIncludeChange,
+            checkboxVakue: values.includedSections.lang
+        }}
     />;
 };
 
