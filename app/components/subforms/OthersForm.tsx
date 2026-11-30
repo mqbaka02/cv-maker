@@ -1,7 +1,7 @@
 import "@/app/styles.css";
 import { SetterMap, singleExtraType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
-import { TrophyIcon } from "@heroicons/react/24/outline";
+import { TrashIcon, TrophyIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 
 
@@ -44,6 +44,10 @@ const SingleExtraForm= ({value, currentValues, setter}: {
     currentValues: singleExtraType[],
     setter: SetterMap<valuesType>
 })=> {
+    const deleteThisItem= ()=> {
+        const newValues= currentValues.filter(l=> l.key!== value.key);
+        setter["extras"](newValues);
+    };
     const onTitleChange= (v: string)=> {
         const newValues= currentValues.map(c_v=>
             c_v.key=== value.key
@@ -61,7 +65,10 @@ const SingleExtraForm= ({value, currentValues, setter}: {
         setter["extras"](newValues);
     };
     return <div className="flex flex-col gap-2">
-        <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} />
+        <div className="flex gap-2">
+            <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} />
+            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+        </div>
         <Input label="Achievement Description" value={value.description} placeholder="Ex: Got first place at banana eating contest..." onChange={onDescChange} />
     </div>;
 };

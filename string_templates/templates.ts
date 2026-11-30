@@ -5,6 +5,20 @@ import getWorkspaceDir from "@/lib/getWorkspaceDir";
 // Escape those:
 // %, &, $, #, _, { and }
 
+
+//There would be a risk of seg fault for invalid pĥone numbers
+const formatPhoneNumberForLatex= (phoneNumber?: string)=> {
+    if (!phoneNumber) return undefined;
+    //We want to format the number like this +261 00 00 000 00 or 000 00 000 00
+    //Which is 3, 2, 2, 3, 2 or 3, 2, 3, 2
+    if (phoneNumber.length=== 13)
+        return `${phoneNumber.slice(0, 4)} ${phoneNumber.slice(4, 6)} ${phoneNumber.slice(6, 8)} ${phoneNumber.slice(8, 11)} ${phoneNumber.slice(11)}`;
+    else if (phoneNumber.length=== 10)
+        return `${phoneNumber.slice(0, 3)} ${phoneNumber.slice(3, 5)} ${phoneNumber.slice(5, 8)} ${phoneNumber.slice(8)}`;
+    else
+        return `${phoneNumber.slice(0, -7)} ${phoneNumber.slice(-7, -5)} ${phoneNumber.slice(-5, -2)} ${phoneNumber.slice(-2)}`;
+};
+
 const formatIsoDateToSrting= (dateString: string)=> {
     const t= new Date(dateString);
     return t.toLocaleDateString("en-US", {
@@ -95,7 +109,7 @@ const buildInfoSnipet= (info: infoType)=> {
     {\\LARGE \\textbf{${info.firstname} ${info.lastname}}} \\\\[6pt]
     {\\Large{${info.jobTitle}}}\\\\
     ${info.county} ${info.city}, ${info.country} ${info.zipcode} \\\\
-    ${info.number1 || ''} | ${info.number2 || ''} \\\\
+    ${formatPhoneNumberForLatex(info.number1) || ''} | ${formatPhoneNumberForLatex(info.number2) || ''} \\\\
     \\href{mailto:${info.email}}{${info.email}} \\\\[6pt]
     \\rule{\\textwidth}{0.4pt} % horizontal separation line
 \\end{center}
@@ -240,7 +254,7 @@ const buildReferencesSnippet= (references: singleReferenceType[])=> {
 `;
     references.forEach(ref=> {
         snippetString+= `
-\\item ${ref.companyName} (${ref.referenceName}${ref.referenceTitle&& ', ' + ref.referenceTitle}) -- ${ref.phoneNumber}, \\href{mailto:${ref.email}}{${ref.email}}
+\\item ${ref.companyName} (${ref.referenceName}${ref.referenceTitle&& ', ' + ref.referenceTitle}) -- ${formatPhoneNumberForLatex(ref.phoneNumber)}, \\href{mailto:${ref.email}}{${ref.email}}
 
 `;
     });

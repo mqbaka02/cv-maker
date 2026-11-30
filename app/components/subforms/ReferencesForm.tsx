@@ -1,7 +1,7 @@
 import "@/app/styles.css";
 import { SetterMap, singleReferenceType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
-import { UsersIcon } from "@heroicons/react/24/outline";
+import { TrashIcon, UsersIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import LabelAndField from "./LabelAndField";
 import { PhoneInput } from "@/components/reui/phone-input";
@@ -50,6 +50,10 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
     currentValues: singleReferenceType[],
     setter: SetterMap<valuesType>
 })=> {
+    const deleteThisItem= ()=> {
+        const newValues= currentValues.filter(l=> l.key!== value.key);
+        setter["references"](newValues);
+    };
     const genericReferenceChange= (v: string, property: keyof singleReferenceType)=> {
         const newValues= currentValues.map(c_v=>
             c_v.key=== value.key
@@ -75,7 +79,10 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
         genericReferenceChange(v, "companyName");
     };
     return <div className="flex flex-col gap-2">
-        <Input label="Reference Name" value={value.referenceName} onChange={onNameChange} />
+        <div className="flex gap-2">
+            <Input label="Reference Name" value={value.referenceName} onChange={onNameChange} />
+            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+        </div>
         <Input label="Title" value={value.referenceTitle} placeholder="Mr/Mrs/Ms..." onChange={onTitleChange} />
         <Input label="Company" value={value.companyName} onChange={onCompanyChange} />
         <LabelAndField identifier="ref-phone" label="Phone number">

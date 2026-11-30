@@ -3,6 +3,7 @@ import { langType, portfolioItemType, SetterMap, valuesType } from "@/app/types/
 import { Input } from "@/untitledui/base/input/input";
 import { FolderOpenIcon } from "lucide-react";
 import ExtensibleFormArray from "./ExtensibleFormArray";
+import { TrashIcon } from "@heroicons/react/24/outline";
 
 
 const PortfolioForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
@@ -44,6 +45,10 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
     currentValues: portfolioItemType[],
     setter: SetterMap<valuesType>
 })=> {
+    const deleteThisItem= ()=> {
+        const newValues= currentValues.filter(l=> l.key!== value.key);
+        setter["portfolio"](newValues);
+    };
     const onTypeChange= (v: string)=> {
         const newValues= currentValues.map(v_=>
             v_.key=== value.key?
@@ -61,7 +66,10 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
         setter["portfolio"](newValues);
     };
     return <div className="flex flex-col gap-2">
-        <Input label="Type" placeholder="Ex: Github, Linkedin..." value={value.portfolioType} onChange={onTypeChange} />
+        <div className="flex gap-2">
+            <Input label="Type" placeholder="Ex: Github, Linkedin..." value={value.portfolioType} onChange={onTypeChange} />
+            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+        </div>
         <Input label="Link" value={value.portfolioLink} onChange={onLinkChange} />
     </div>;
 };
