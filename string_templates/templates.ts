@@ -1,4 +1,4 @@
-import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleSkillsetType } from "@/app/types/data";
+import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleReferenceType, singleSkillsetType } from "@/app/types/data";
 import getWorkspaceDir from "@/lib/getWorkspaceDir";
 
 // very important:
@@ -202,7 +202,7 @@ const buildPortfolioSnippet= (portfolio: portfolioItemType[])=> {
 %----------------------%
 \\sectionline{Portfolio}
 \\begin{itemize}
-    `;
+`;
     portfolio.forEach(item=> {
         snippetString+= `
         \\item \\textbf{${item.portfolioType}:} \\href{${item.portfolioLink}}{${item.portfolioLink}}
@@ -212,8 +212,29 @@ const buildPortfolioSnippet= (portfolio: portfolioItemType[])=> {
     snippetString+= `
 \\end{itemize}
 
-    `;
+`;
 
+    return snippetString;
+};
+
+const buildReferencesSnippet= (references: singleReferenceType[])=> {
+    let snippetString= `
+
+%----------------------%
+\\sectionline{R\\'eferences}
+\\begin{itemize}
+
+`;
+    references.forEach(ref=> {
+        snippetString+= `
+\\item ${ref.companyName} (${ref.referenceName}${ref.referenceTitle&& ', ' + ref.referenceTitle}) -- ${ref.phoneNumber}, \\href{mailto:${ref.email}}{${ref.email}}
+
+`;
+    });
+    snippetString+= `
+    \\end{itemize}
+
+`;
     return snippetString;
 };
 
@@ -239,5 +260,6 @@ export {
     buildEducationSnippet,
     buildLangSnippet,
     buildPortfolioSnippet,
+    buildReferencesSnippet,
     templateMappings,
 };

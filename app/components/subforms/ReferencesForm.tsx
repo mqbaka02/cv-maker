@@ -3,6 +3,8 @@ import { SetterMap, singleReferenceType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
 import { UsersIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
+import LabelAndField from "./LabelAndField";
+import { PhoneInput } from "@/components/reui/phone-input";
 
 
 const ReferencesForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
@@ -47,7 +49,45 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
     currentValues: singleReferenceType[],
     setter: SetterMap<valuesType>
 })=> {
-    return null;
+    const genericReferenceChange= (v: string, property: keyof singleReferenceType)=> {
+        const newValues= currentValues.map(c_v=>
+            c_v.key=== value.key
+            ? {...c_v, [property]: v}
+            : c_v
+        );
+
+        setter["references"](newValues);
+    };
+    const onNameChange= (v: string)=> {
+        genericReferenceChange(v, "referenceName");
+    };
+    const onEmailChange= (v: string)=> {
+        genericReferenceChange(v, "email");
+    };
+    const onNumberChange= (v: string)=> {
+        genericReferenceChange(v, "phoneNumber");
+    };
+    const onTitleChange= (v: string)=> {
+        genericReferenceChange(v, "referenceTitle");
+    };
+    const onCompanyChange= (v: string)=> {
+        genericReferenceChange(v, "companyName");
+    };
+    return <div className="flex flex-col gap-2">
+        <Input label="Reference Name" value={value.referenceName} onChange={onNameChange} />
+        <Input label="Title" value={value.referenceTitle} placeholder="Mr/Mrs/Ms..." onChange={onTitleChange} />
+        <Input label="Company" value={value.companyName} onChange={onCompanyChange} />
+        <LabelAndField identifier="ref-phone" label="Phone number">
+            <PhoneInput
+                value={value.phoneNumber}
+                onChange={onNumberChange}
+                id="ref-phone"
+                name="ref-phone"
+                variant="lg"
+            />
+        </LabelAndField>
+        <Input label="Email adress" value={value.email} onChange={onEmailChange} />
+    </div>;
 };
 
 export default ReferencesForm;
