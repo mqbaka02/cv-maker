@@ -40,6 +40,7 @@ const ReferencesForm = ({values, setter}: {values: valuesType, setter: SetterMap
             setter: onIncludeChange,
             checkboxVakue: values.includedSections.references
         }}
+        paragraph="Here you can add all the people that you can use as references. They can be co-workers, hyerarchical superiors, upperclassmen... You can add as many as you want."
     />;
 };
 

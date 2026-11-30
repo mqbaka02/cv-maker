@@ -29,6 +29,7 @@ const SkillsForm = ({values, setter}: {
         addText="Add Skillset"
         setter={setter}
         icon={<WrenchScrewdriverIcon className="w-10 h-10" />}
+        paragraph="In this section, incude all your skills. Group them by skillset (ex: Hard skills and soft skills, or you can be more specific when grouping your skills). you can add as many skillset as you want."
     />;
 };
 

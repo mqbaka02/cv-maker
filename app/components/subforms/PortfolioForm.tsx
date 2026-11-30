@@ -25,7 +25,7 @@ const PortfolioForm = ({values, setter}: {values: valuesType, setter: SetterMap<
 
     return <ExtensibleFormArray
         addOne={addItem}
-        title="Portfolio"
+        title="Portfolio and Links"
         SingleForm={SinglePortfolioForm}
         values={values.portfolio}
         addText="Add an Item"
@@ -35,6 +35,7 @@ const PortfolioForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             setter: onIncludeChange,
             checkboxVakue: values.includedSections.portfolio
         }}
+        paragraph="Include your social links and personal website(s) if there are some."
     />;
 };
 

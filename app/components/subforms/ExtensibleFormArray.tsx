@@ -3,8 +3,9 @@ import React from "react";
 import { Key } from "react-aria-components";
 import TabTitle from "./TabTitle";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
+import { InformationCircleIcon } from "@heroicons/react/24/outline";
 
-function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleForm, values, addText, setter, icon, optional}: {
+function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleForm, values, addText, setter, icon, optional, paragraph}: {
     addOne: ()=> void,
     title: string,
     SingleForm: React.FC<{setter: SetterMap<S>, value: T, currentValues: T[]}>,
@@ -15,11 +16,19 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
     optional?: {
         setter: (v: boolean)=> void,
         checkboxVakue: boolean,
-    }
+    },
+    paragraph?: string,
 }) {
     return <div className="flex flex-col gap-6 py-2 px-4">
         <TabTitle title={title} icon={icon} />
         {!!optional && <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />}
+        {
+            paragraph&&
+            <div className="flex gap-1 items-start text-black/55">
+                <InformationCircleIcon className="w-6 h-6 shrink-0" />
+                <p className="">{paragraph}</p>
+            </div>
+        }
         <div className="flex flex-col gap-4">
             {
                 values.map((s, i)=>

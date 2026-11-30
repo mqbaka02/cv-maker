@@ -35,6 +35,7 @@ const OthersForm = ({values, setter}: {values: valuesType, setter: SetterMap<val
             setter: onIncludeChange,
             checkboxVakue: values.includedSections.extra,
         }}
+        paragraph="This is the part where you can add everything that didn't fit in all the other sections. Add any accomplishment that you are proud of, any extra-curricular activity that you practice, other things that you are good at. Basically anything that makes you stand up as an individual."
     />;
 };
 
