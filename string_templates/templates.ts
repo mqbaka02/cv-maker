@@ -1,4 +1,4 @@
-import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleReferenceType, singleSkillsetType } from "@/app/types/data";
+import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleExtraType, singleReferenceType, singleSkillsetType } from "@/app/types/data";
 import getWorkspaceDir from "@/lib/getWorkspaceDir";
 
 // very important:
@@ -48,17 +48,29 @@ const buildMainSnippet= (sections: includedSectionsType, sessionId: string)=> {
 
 \\begin{document}
 `;
+    console.log("SECTIONS :", sections);
     const sectionsMap= Object.entries(sections.includedSections) as unknown as [keyof includedSectionsType["includedSections"], boolean][]; //Forcing that conversion because I need the types
+    // console.log(sections);
 
-    console.log("SECTIONS: ", sectionsMap);
+    console.log("SECTIONS_MAP: ", sectionsMap);
+    const SECTION_KEYS: (keyof includedSectionsType["includedSections"])[]= [
+        "info",
+        "skills",
+        "experience",
+        "education",
+        "lang",
+        "portfolio",
+        "references",
+        "extra",
+    ];
 
-    sectionsMap.forEach(([sectionTitle, sectionIncluded])=> {
-        if (sectionIncluded) {
+    SECTION_KEYS.forEach(k=> {
+        if(sections.includedSections[k]){
             snippet+= `
-\\input{${getWorkspaceDir()}/${sessionId}/${templateMappings[sectionTitle].slice(1)}}
+\\input{${getWorkspaceDir()}/${sessionId}/${templateMappings[k].slice(1)}}
 `;
-            console.log("INCLUDING: ", sectionTitle);
-            if (sectionTitle=== "info"){
+            console.log("INCLUDING: ", k);
+            if (k=== "info"){
                 //Input summary after the info section
                 snippet+= `
 \\input{${getWorkspaceDir()}/${sessionId}/${templateMappings["summary"].slice(1)}}
@@ -66,6 +78,21 @@ const buildMainSnippet= (sections: includedSectionsType, sessionId: string)=> {
             }
         }
     });
+
+//     sectionsMap.forEach(([sectionTitle, sectionIncluded])=> {
+//         if (sectionIncluded) {
+//             snippet+= `
+// \\input{${getWorkspaceDir()}/${sessionId}/${templateMappings[sectionTitle].slice(1)}}
+// `;
+//             console.log("INCLUDING: ", sectionTitle);
+//             if (sectionTitle=== "info"){
+//                 //Input summary after the info section
+//                 snippet+= `
+// \\input{${getWorkspaceDir()}/${sessionId}/${templateMappings["summary"].slice(1)}}
+// `;
+//             }
+//         }
+//     });
     snippet+= `
 \\end{document}
 `;
@@ -238,17 +265,40 @@ const buildReferencesSnippet= (references: singleReferenceType[])=> {
     return snippetString;
 };
 
+const buildExtraSnippets= (extras: singleExtraType[])=> {
+    let snippetString= `
+
+%----------------------%
+\\sectionline{Autres}
+\\begin{itemize}
+
+    `;
+    
+    extras.forEach(ext=> {
+        snippetString+= `
+\\item ${ext.title&& ext.title + ' -- '}${ext.description}
+
+`;
+    });
+
+    snippetString+= `
+\\end{itemize}
+
+`;
+    return snippetString;
+};
+
 //This maps the templates to the files in which they should be written
 const templateMappings= {
     info: "/parts/info.tex",
-    education: "/parts/education.tex",
+    summary: "/parts/summary.tex",
     experience: "/parts/experience.tex",
-    extra: "/parts/extra.tex",
+    education: "/parts/education.tex",
     lang: "/parts/lang.tex",
     portfolio: "/parts/portfolio.tex",
     references: "/parts/ref.tex",
     skills: "/parts/skills.tex",
-    summary: "/parts/summary.tex",
+    extra: "/parts/extra.tex",
 };
 
 export {
@@ -261,5 +311,6 @@ export {
     buildLangSnippet,
     buildPortfolioSnippet,
     buildReferencesSnippet,
+    buildExtraSnippets,
     templateMappings,
 };

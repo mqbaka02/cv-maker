@@ -43,7 +43,26 @@ const SingleExtraForm= ({value, currentValues, setter}: {
     currentValues: singleExtraType[],
     setter: SetterMap<valuesType>
 })=> {
-    return null;
+    const onTitleChange= (v: string)=> {
+        const newValues= currentValues.map(c_v=>
+            c_v.key=== value.key
+            ? {...c_v, title: v}
+            : c_v
+        );
+        setter["extras"](newValues);
+    };
+    const onDescChange= (v: string)=> {
+        const newValues= currentValues.map(c_v=>
+            c_v.key=== value.key
+            ? {...c_v, description: v}
+            : c_v
+        );
+        setter["extras"](newValues);
+    };
+    return <div className="flex flex-col gap-2">
+        <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} />
+        <Input label="Achievement Description" value={value.description} placeholder="Ex: Got first place at banana eating contest..." onChange={onDescChange} />
+    </div>;
 };
 
 export default OthersForm;

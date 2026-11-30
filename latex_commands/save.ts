@@ -1,7 +1,7 @@
 "use server";
 
 import { valuesType } from "@/app/types/data";
-import { createMainLatexFile, saveEducation, saveExperiences, saveInfo, saveLang, savePortfolio, saveReferences, saveSkills, saveSummary } from "@/lib/saverSnippets";
+import { createMainLatexFile, saveEducation, saveExperiences, saveExtras, saveInfo, saveLang, savePortfolio, saveReferences, saveSkills, saveSummary } from "@/lib/saverSnippets";
 
 export default async function save(data: valuesType) {
     
@@ -15,6 +15,7 @@ export default async function save(data: valuesType) {
         await saveLang(data.languages);
         await savePortfolio(data.portfolio);
         await saveReferences(data.references);
+        await saveExtras(data.extras);
 
         return {success: true, message: "Info have been saved!"};
     } catch (error: any) {
