@@ -10,6 +10,7 @@ import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 import {useMultipleOnScreen} from "@/app/hooks/useMultipleOnScreen";
 import CustomErrorBoundary from "@/app/components/ErrorBoundary/ErrorBoundary";
+import usePdfFetch from "@/app/hooks/usePdfFetch";
 
 pdfjs.GlobalWorkerOptions.workerSrc= `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -90,8 +91,9 @@ export default function PdfComponent({ path }: { path: string }) {
         onContext.setOn(false);
     };
 
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    // const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const fileUrl = `${path}?v=${context.version}`;
+    const {objUrl, loading, errorMessage, setErrorMessage} = usePdfFetch(fileUrl);
 
     function handleLoadError(error: any) {
         // pdf.js attaches the HTTP status to its response errors
@@ -179,38 +181,52 @@ export default function PdfComponent({ path }: { path: string }) {
                 >
                     <div className="w-fit mx-auto flex flex-col gap-4">
                         <CustomErrorBoundary title="Error during PDF fetching">
-                            <Document
-                                file={fileUrl}
-                                onLoadStart={() => setErrorMessage(null)}
-                                onLoadSuccess={({ numPages }) => {
-                                    setErrorMessage(null);
-                                    setNumPages(numPages);
-                                    setCurrentPage(1);
-                                }}
-                                onLoadError={handleLoadError}
-                                onSourceError={handleLoadError}
-                                loading={<div className="py-10 text-neutral-500">Loading PDF...</div>}
-                                error={
+                            {
+                                loading ? (
+                                    <div className="py-10 text-neutral-500">Loading PDF...</div>
+                                ) : errorMessage ? (
                                     <div role="alert" className="pdf-error">
-                                        {errorMessage ?? "Failed to load PDF."}
+                                        {errorMessage}
                                     </div>
-                                }
-                            >
-                                {Array.from(new Array(numPages), (_, index) => (
-                                    <div
-                                        key={`page_${index + 1}`}
-                                        ref={setRef(`page_${index + 1}`)}
-                                        className="shadow-md bg-white mb-4 last:mb-0"
+                                ) : objUrl && (
+                                    <Document
+                                        file={objUrl}
                                     >
-                                        <Page
-                                            pageNumber={index + 1}
-                                            width={containerWidth ? Math.floor(containerWidth * scale) : undefined}
-                                            renderTextLayer={true}
-                                            renderAnnotationLayer={true}
-                                        />
-                                    </div>
-                                ))}
-                            </Document>
+                                    </Document>
+                                // <Document
+                                //     file={objUrl}
+                                //     onLoadStart={() => setErrorMessage(null)}
+                                //     onLoadSuccess={({ numPages }) => {
+                                //         setErrorMessage(null);
+                                //         setNumPages(numPages);
+                                //         setCurrentPage(1);
+                                //     }}
+                                //     onLoadError={handleLoadError}
+                                //     onSourceError={handleLoadError}
+                                //     loading={<div className="py-10 text-neutral-500">Loading PDF...</div>}
+                                //     error={
+                                //         <div role="alert" className="pdf-error">
+                                //             {errorMessage ?? "Failed to load PDF."}
+                                //         </div>
+                                //     }
+                                // >
+                                //     {Array.from(new Array(numPages), (_, index) => (
+                                //         <div
+                                //             key={`page_${index + 1}`}
+                                //             ref={setRef(`page_${index + 1}`)}
+                                //             className="shadow-md bg-white mb-4 last:mb-0"
+                                //         >
+                                //             <Page
+                                //                 pageNumber={index + 1}
+                                //                 width={containerWidth ? Math.floor(containerWidth * scale) : undefined}
+                                //                 renderTextLayer={true}
+                                //                 renderAnnotationLayer={true}
+                                //             />
+                                //         </div>
+                                //     ))}
+                                // </Document>
+                                )
+                            }
                         </CustomErrorBoundary>
                     </div>
                 </div>
