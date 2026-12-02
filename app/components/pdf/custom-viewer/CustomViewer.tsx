@@ -1,18 +1,7 @@
 "use client";
 
-import {
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
-import type {
-    PDFDocumentLoadingTask,
-    PDFDocumentProxy,
-    PageViewport,
-} from "pdfjs-dist";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import "pdfjs-dist/web/pdf_viewer.css"; // text layer styles
 import "./pdf-viewer.css";
 import { loadPdfJs } from "./pdfjs";
@@ -33,6 +22,15 @@ interface PDFViewerProps {
      * viewer keeps its zoom, scroll position and search. Defaults to "v".
      */
     versionParam?: string;
+    /**
+     * Identity of the document being shown. Use this when `src` is a blob/object
+     * URL, which is different on every fetch. While `documentId` stays the same,
+     * a new `src` is treated as a refresh of the same document: zoom, scroll
+     * position and search are kept. They are also remembered if the component
+     * is unmounted and mounted again with the same `documentId`.
+     * Change it (or omit it for a different file) to start at page 1 again.
+     */
+    documentId?: string;
 }
 
 const PAGE_GAP = 16;
@@ -57,10 +55,22 @@ function escapeRegExp(value: string) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+interface SavedViewState {
+    zoom: number;
+    query: string;
+    page: number; // 0-based index of the page at the top of the viewer
+    frac: number; // how far down that page the top edge is
+}
+
+/** Survives unmounting; only used when a `documentId` is given. */
+const savedViewStates = new Map<string, SavedViewState>();
+
 /** The document's identity: its URL without the version parameter. */
 function documentKey(src: string, versionParam: string) {
     try {
         const url = new URL(src, window.location.href);
+        // Object URLs are unique per fetch and say nothing about the file.
+        if (url.protocol === "blob:") return "blob:";
         url.searchParams.delete(versionParam);
         return url.toString();
     } catch {
@@ -85,7 +95,10 @@ export default function CustomPDFViewer({
     fileName,
     height = "100vh",
     versionParam = "v",
+    documentId,
 }: PDFViewerProps) {
+    const saved = documentId ? savedViewStates.get(documentId) : undefined;
+
     const rootRef = useRef<HTMLDivElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const hoveredRef = useRef(false);
@@ -93,7 +106,10 @@ export default function CustomPDFViewer({
     const anchorRef = useRef<{ page: number; frac: number } | null>(null);
     const rafRef = useRef(0);
     const prevKeyRef = useRef<string | null>(null);
-    const searchedQueryRef = useRef("");
+    const searchedQueryRef = useRef(saved?.query.trim() ?? "");
+    const pendingRestoreRef = useRef<{ page: number; frac: number } | null>(
+        saved ? { page: saved.page, frac: saved.frac } : null
+    );
 
     const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
     const [containerWidth, setContainerWidth] = useState(0);
@@ -103,10 +119,10 @@ export default function CustomPDFViewer({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [zoom, setZoom] = useState(1); // 1 = fit to width
+    const [zoom, setZoom] = useState(saved?.zoom ?? 1); // 1 = fit to width
     const [currentPage, setCurrentPage] = useState(1);
 
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState(saved?.query ?? "");
     const [matches, setMatches] = useState<SearchMatch[]>([]);
     const [currentMatch, setCurrentMatch] = useState(-1);
     const [searching, setSearching] = useState(false);
@@ -147,6 +163,8 @@ export default function CustomPDFViewer({
         numPages,
         matches,
         currentMatch,
+        query,
+        documentId,
     });
     useLayoutEffect(() => {
         latest.current = {
@@ -160,6 +178,8 @@ export default function CustomPDFViewer({
             numPages,
             matches,
             currentMatch,
+            query,
+            documentId,
         };
     });
 
@@ -181,8 +201,9 @@ export default function CustomPDFViewer({
         // Same file, new version (only "?v=" changed): keep everything the
         // reader has set up and keep showing the old pages until the new
         // document is ready, then swap it in underneath the scroll position.
-        const key = documentKey(src, versionParam);
+        const key = documentId ?? documentKey(src, versionParam);
         const isRefresh = prevKeyRef.current === key && latest.current.pdf !== null;
+        const isFirstMount = prevKeyRef.current === null;
         prevKeyRef.current = key;
 
         let cancelled = false;
@@ -194,12 +215,16 @@ export default function CustomPDFViewer({
             setLoading(true);
             setPdf(null);
             setViewports([]);
-            setCurrentPage(1);
-            setZoom(1);
-            setQuery("");
             setMatches([]);
             setCurrentMatch(-1);
             textCacheRef.current = new Map();
+            if (!isFirstMount) {
+                // A different document: start from the top, fit to width.
+                pendingRestoreRef.current = null;
+                setCurrentPage(1);
+                setZoom(1);
+                setQuery("");
+            }
         }
 
         (async () => {
@@ -261,7 +286,7 @@ export default function CustomPDFViewer({
             // that did is destroyed by the effect below, once it is replaced.
             if (!committed) void loadingTask?.destroy();
         };
-    }, [src, versionParam]);
+    }, [src, versionParam, documentId]);
 
     // Destroy a document only after it has been replaced (or on unmount), so
     // pages still showing it never lose it mid-render during a refresh.
@@ -270,6 +295,38 @@ export default function CustomPDFViewer({
             void pdf?.loadingTask.destroy();
         };
     }, [pdf]);
+
+    // ---- Remember / restore the reader's position -----------------------------
+    const persistViewState = useCallback(() => {
+        const L = latest.current;
+        const el = L.scrollEl;
+        if (!L.documentId || !el || L.layout.offsets.length === 0) return;
+        if (pendingRestoreRef.current) return; // not restored yet
+        const i = pageAtOffset(L.layout.offsets, el.scrollTop);
+        savedViewStates.set(L.documentId, {
+            zoom: L.zoom,
+            query: L.query,
+            page: i,
+            frac: (el.scrollTop - L.layout.offsets[i]) / (L.viewports[i].height * L.scale),
+        });
+    }, []);
+
+    useEffect(() => {
+        persistViewState();
+    }, [zoom, query, persistViewState]);
+
+    // After a remount, scroll back to where the reader was.
+    useLayoutEffect(() => {
+        const target = pendingRestoreRef.current;
+        if (!target || !scrollEl || !pdf || containerWidth === 0 || viewports.length === 0) {
+            return;
+        }
+        pendingRestoreRef.current = null;
+        const viewport = viewports[target.page];
+        if (!viewport) return; // new file is shorter than the saved position
+        scrollEl.scrollTop =
+            layout.offsets[target.page] + target.frac * viewport.height * scale;
+    }, [pdf, viewports, layout, scale, scrollEl, containerWidth]);
 
     // ---- Navigation ---------------------------------------------------------
     const scrollToPageIndex = useCallback((index: number, yOffset = 0) => {
@@ -301,8 +358,9 @@ export default function CustomPDFViewer({
                 ? n
                 : pageAtOffset(l.offsets, el.scrollTop + el.clientHeight / 3) + 1;
             setCurrentPage((prev) => (prev === page ? prev : page));
+            persistViewState();
         });
-    }, []);
+    }, [persistViewState]);
 
     useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 

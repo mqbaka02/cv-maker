@@ -10,10 +10,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@embedpdf/viewer-react": "^3.5.0",
     "@heroicons/react": "^2.2.0",
     "@internationalized/date": "^3.12.4",
-    "@react-pdf-kit/viewer": "^2.11.2",
     "@react-stately/utils": "^3.12.1",
     "@tailwindcss/typography": "^0.5.20",
     "@untitledui/icons": "^0.0.23",
