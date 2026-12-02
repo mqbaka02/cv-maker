@@ -1,0 +1,204 @@
+/* ---------- Theme ---------- */
+.pdfv-root {
+    --pdfv-canvas: #e4e6ea;
+    --pdfv-bar: #ffffff;
+    --pdfv-fg: #1d2127;
+    --pdfv-muted: #6a727d;
+    --pdfv-border: #d3d7dd;
+    --pdfv-hover: #eceef1;
+    --pdfv-focus: #2f6fed;
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    background: var(--pdfv-canvas);
+    color: var(--pdfv-fg);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    .pdfv-root {
+        --pdfv-canvas: #1c1e22;
+        --pdfv-bar: #272a30;
+        --pdfv-fg: #e6e8eb;
+        --pdfv-muted: #99a1ac;
+        --pdfv-border: #3a3e46;
+        --pdfv-hover: #343840;
+        --pdfv-focus: #6b9bff;
+    }
+}
+
+/* ---------- Toolbar ---------- */
+.pdfv-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+    padding: 6px 12px;
+    background: var(--pdfv-bar);
+    border-bottom: 1px solid var(--pdfv-border);
+}
+
+.pdfv-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pdfv-right {
+    margin-left: auto;
+}
+
+.pdfv-muted {
+    color: var(--pdfv-muted);
+    white-space: nowrap;
+}
+
+.pdfv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pdfv-btn:hover:not(:disabled) {
+    background: var(--pdfv-hover);
+}
+
+.pdfv-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.pdfv-btn:focus-visible,
+.pdfv-input:focus-visible {
+    outline: 2px solid var(--pdfv-focus);
+    outline-offset: 1px;
+}
+
+.pdfv-zoom-label {
+    min-width: 56px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pdfv-input {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--pdfv-border);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.pdfv-page-input {
+    width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.pdfv-search {
+    flex: 1 1 260px;
+    max-width: 480px;
+}
+
+.pdfv-search-input {
+    flex: 1 1 auto;
+    min-width: 120px;
+}
+
+.pdfv-search-status {
+    min-width: 64px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Scroll area & pages ---------- */
+.pdfv-scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.pdfv-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px; /* keep in sync with PAGE_GAP in CustomPDFViewer.tsx */
+    padding: 16px; /* keep in sync with PAGE_GAP in CustomPDFViewer.tsx */
+    box-sizing: border-box;
+    /* Lets wider pages scroll horizontally without being clipped on the left. */
+    width: max-content;
+    min-width: 100%;
+}
+
+.pdfv-page {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.pdfv-layer-host {
+    position: absolute;
+    inset: 0;
+}
+
+.pdfv-no-pointer {
+    pointer-events: none;
+}
+
+.pdfv-status {
+    margin: 24px;
+    text-align: center;
+    color: var(--pdfv-muted);
+}
+
+.pdfv-error {
+    color: #d1242f;
+}
+
+/* ---------- Links ---------- */
+.pdfv-link-layer {
+    position: absolute;
+    inset: 0;
+}
+
+.pdfv-link-layer a {
+    position: absolute;
+    display: block;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.pdfv-link-layer a:hover {
+    background: rgba(47, 111, 237, 0.14);
+}
+
+/* ---------- Search highlights (inside pdf.js .textLayer) ---------- */
+.pdfv-page .textLayer mark.pdfv-hit {
+    padding: 0;
+    border-radius: 2px;
+    background: rgba(255, 213, 0, 0.5);
+    color: transparent;
+}
+
+.pdfv-page .textLayer mark.pdfv-hit-active {
+    background: rgba(255, 120, 0, 0.65);
+    outline: 2px solid rgba(255, 120, 0, 0.9);
+}

@@ -12,6 +12,8 @@ import {useMultipleOnScreen} from "@/app/hooks/useMultipleOnScreen";
 import CustomErrorBoundary from "@/app/components/ErrorBoundary/ErrorBoundary";
 import usePdfFetch from "@/app/hooks/usePdfFetch";
 import { PDFViewer } from '@embedpdf/viewer-react';
+import CustomPDFViewer from "./CustomPdfViewer";
+import CustomViewer from "./custom-viewer/CustomViewer";
 
 // pdfjs.GlobalWorkerOptions.workerSrc= `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -112,7 +114,8 @@ export default function PdfComponent({ path }: { path: string }) {
             <div className="absolute top-16 right-4 z-[999] lg:hidden">
                 <button className="bg-white p-2 rounded-full shadow-md"><XCircleIcon className="w-8 h-8" onClick={close} /></button>
             </div>
-            <PDFViewer src={objUrl} />
+            {/* <PDFViewer src={objUrl} /> */}
+            {objUrl && <CustomViewer src={objUrl} />}
     </div>
     );
 }
