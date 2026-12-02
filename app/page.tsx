@@ -4,8 +4,9 @@ import { useEffect } from "react";
 import MainForm from "./components/MainForm";
 import { PDFVersionProvider } from "./context/usePdfVersionContext";
 import dynamic from "next/dynamic";
+import PdfComponent from "./components/pdf/PdfComponent";
 
-const PdfComponent = dynamic(() => import('./components/pdf/PdfComponent'), { ssr: false });
+// const PdfComponent = dynamic(() => import('./components/pdf/PdfComponent'), { ssr: false });
 
 export default function Home() {
   return (

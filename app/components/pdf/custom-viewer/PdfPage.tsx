@@ -1,26 +1,14 @@
 "use client";
 
-import {
-    memo,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type CSSProperties,
-} from "react";
-import type {
-    PDFDocumentProxy,
-    PageViewport,
-    RenderTask,
-    TextLayer,
-} from "pdfjs-dist";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { PDFDocumentProxy, PageViewport, RenderTask, TextLayer } from "pdfjs-dist";
 import { loadPdfJs } from "./pdfjs";
 import { applyHighlights } from "./highlight";
 import type { LinkTarget, PageMatch } from "./types";
 
 // Browsers (notably iOS Safari) refuse or crash on very large canvases.
-const MAX_CANVAS_PIXELS = 16_777_216;
-const SAFE_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+const MAX_CANVAS_PIXELS= 16_777_216;
+const SAFE_PROTOCOLS= new Set(["http:", "https:", "mailto:", "tel:"]);
 
 interface LinkAnnotation {
     subtype?: string;
@@ -43,21 +31,21 @@ interface PDFPageProps {
     activeMatchIndex: number;
     /** Bumps every time the user navigates to a match. */
     focusNonce: number;
-    onLinkClick: (target: LinkTarget) => void;
+    onLinkClick: (target: LinkTarget)=> void;
 }
 
 function isCancellation(err: unknown) {
     return (
         err instanceof Error &&
-        (err.name === "RenderingCancelledException" ||
+        (err.name=== "RenderingCancelledException" ||
             /cancel|destroyed/i.test(err.message))
     );
 }
 
 function freeCanvas(canvas: HTMLCanvasElement) {
     // Setting the size to 0 makes browsers release the backing store.
-    canvas.width = 0;
-    canvas.height = 0;
+    canvas.width= 0;
+    canvas.height= 0;
 }
 
 function isSafeUrl(url: string) {
@@ -72,33 +60,33 @@ function isSafeUrl(url: string) {
 function buildLinkLayer(
     annotations: LinkAnnotation[],
     viewport: PageViewport,
-    onClick: (target: LinkTarget) => void
+    onClick: (target: LinkTarget)=> void
 ) {
-    const layer = document.createElement("div");
-    layer.className = "pdfv-link-layer";
+    const layer= document.createElement("div");
+    layer.className= "pdfv-link-layer";
 
     for (const annot of annotations) {
         if (annot.subtype !== "Link" || !Array.isArray(annot.rect)) continue;
 
-        const link = document.createElement("a");
+        const link= document.createElement("a");
 
         if (annot.url) {
             if (!isSafeUrl(annot.url)) continue;
-            link.href = annot.url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.title = annot.url;
+            link.href= annot.url;
+            link.target= "_blank";
+            link.rel= "noopener noreferrer";
+            link.title= annot.url;
         } else if (annot.dest) {
-            const dest = annot.dest;
-            link.href = "#";
-            link.addEventListener("click", (event) => {
+            const dest= annot.dest;
+            link.href= "#";
+            link.addEventListener("click", (event)=> {
                 event.preventDefault();
                 onClick({ dest });
             });
         } else if (annot.action) {
-            const action = annot.action;
-            link.href = "#";
-            link.addEventListener("click", (event) => {
+            const action= annot.action;
+            link.href= "#";
+            link.addEventListener("click", (event)=> {
                 event.preventDefault();
                 onClick({ action });
             });
@@ -107,128 +95,118 @@ function buildLinkLayer(
         }
 
         // Convert two opposite corners (works in every pdf.js version).
-        const [x1, y1] = viewport.convertToViewportPoint(annot.rect[0], annot.rect[1]);
-        const [x2, y2] = viewport.convertToViewportPoint(annot.rect[2], annot.rect[3]);
+        const [x1, y1]= viewport.convertToViewportPoint(annot.rect[0], annot.rect[1]);
+        const [x2, y2]= viewport.convertToViewportPoint(annot.rect[2], annot.rect[3]);
         // Percentages keep the links aligned while the page is being resized.
-        link.style.left = `${(Math.min(x1, x2) / viewport.width) * 100}%`;
-        link.style.top = `${(Math.min(y1, y2) / viewport.height) * 100}%`;
-        link.style.width = `${(Math.abs(x2 - x1) / viewport.width) * 100}%`;
-        link.style.height = `${(Math.abs(y2 - y1) / viewport.height) * 100}%`;
+        link.style.left= `${(Math.min(x1, x2) / viewport.width) * 100}%`;
+        link.style.top= `${(Math.min(y1, y2) / viewport.height) * 100}%`;
+        link.style.width= `${(Math.abs(x2 - x1) / viewport.width) * 100}%`;
+        link.style.height= `${(Math.abs(y2 - y1) / viewport.height) * 100}%`;
         layer.append(link);
     }
 
     return layer;
 }
 
-function PDFPageImpl({
-    pdf,
-    pageNumber,
-    baseViewport,
-    scale,
-    scrollRoot,
-    matches,
-    activeMatchIndex,
-    focusNonce,
-    onLinkClick,
-}: PDFPageProps) {
-    const wrapperRef = useRef<HTMLDivElement>(null);
-    const canvasHostRef = useRef<HTMLDivElement>(null);
-    const textHostRef = useRef<HTMLDivElement>(null);
-    const linkHostRef = useRef<HTMLDivElement>(null);
+function PDFPageImpl({ pdf, pageNumber, baseViewport, scale, scrollRoot, matches, activeMatchIndex, focusNonce, onLinkClick }: PDFPageProps) {
+    const wrapperRef= useRef<HTMLDivElement>(null);
+    const canvasHostRef= useRef<HTMLDivElement>(null);
+    const textHostRef= useRef<HTMLDivElement>(null);
+    const linkHostRef= useRef<HTMLDivElement>(null);
 
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
-    const textRef = useRef<{ divs: HTMLElement[]; strs: string[] } | null>(null);
-    const modifiedRef = useRef(new Set<number>());
-    const lastNonceRef = useRef(0);
-    const hasRenderedRef = useRef(false);
+    const canvasRef= useRef<HTMLCanvasElement | null>(null);
+    const textRef= useRef<{ divs: HTMLElement[]; strs: string[] } | null>(null);
+    const modifiedRef= useRef(new Set<number>());
+    const lastNonceRef= useRef(0);
+    const hasRenderedRef= useRef(false);
 
-    const onLinkClickRef = useRef(onLinkClick);
-    useEffect(() => {
-        onLinkClickRef.current = onLinkClick;
+    const onLinkClickRef= useRef(onLinkClick);
+    useEffect(()=> {
+        onLinkClickRef.current= onLinkClick;
     });
 
-    const [isNear, setIsNear] = useState(false);
+    const [isNear, setIsNear]= useState(false);
     // Incremented each time a fresh text layer is attached.
-    const [layerVersion, setLayerVersion] = useState(0);
+    const [layerVersion, setLayerVersion]= useState(0);
 
-    const width = baseViewport.width * scale;
-    const height = baseViewport.height * scale;
+    const width= baseViewport.width * scale;
+    const height= baseViewport.height * scale;
 
     // ---- Visibility: only pages near the viewport get rendered -------------
-    useEffect(() => {
-        const element = wrapperRef.current;
+    useEffect(()=> {
+        const element= wrapperRef.current;
         if (!element || !scrollRoot) return;
 
-        const observer = new IntersectionObserver(
-            ([entry]) => setIsNear(entry.isIntersecting),
+        const observer= new IntersectionObserver(
+            ([entry])=> setIsNear(entry.isIntersecting),
             // Render roughly three-quarters of a screen above and below.
             { root: scrollRoot, rootMargin: "75% 0px 75% 0px" }
         );
         observer.observe(element);
-        return () => observer.disconnect();
+        return ()=> observer.disconnect();
     }, [scrollRoot]);
 
     // ---- Releasing memory when the page is far away ------------------------
-    const release = useCallback(() => {
+    const release= useCallback(()=> {
         if (canvasRef.current) {
             freeCanvas(canvasRef.current);
-            canvasRef.current = null;
+            canvasRef.current= null;
         }
         canvasHostRef.current?.replaceChildren();
         textHostRef.current?.replaceChildren();
         linkHostRef.current?.replaceChildren();
-        textRef.current = null;
-        modifiedRef.current = new Set();
-        hasRenderedRef.current = false;
+        textRef.current= null;
+        modifiedRef.current= new Set();
+        hasRenderedRef.current= false;
     }, []);
 
-    useEffect(() => {
+    useEffect(()=> {
         if (!isNear) release();
     }, [isNear, release]);
 
-    useEffect(() => release, [release]); // on unmount
+    useEffect(()=> release, [release]); // on unmount
 
     // ---- Rendering: canvas + text layer + links ----------------------------
-    useEffect(() => {
+    useEffect(()=> {
         if (!isNear) return;
 
-        let cancelled = false;
-        let renderTask: RenderTask | null = null;
-        let textLayer: TextLayer | null = null;
+        let cancelled= false;
+        let renderTask: RenderTask | null= null;
+        let textLayer: TextLayer | null= null;
 
         // Small delay: skips pages that are scrolled past quickly, and
         // debounces re-renders while zooming. The old canvas stays visible
         // (stretched by CSS) until the new one is ready.
-        const timer = window.setTimeout(
-            async () => {
+        const timer= window.setTimeout(
+            async ()=> {
                 try {
-                    const pdfjs = await loadPdfJs();
-                    const page = await pdf.getPage(pageNumber);
+                    const pdfjs= await loadPdfJs();
+                    const page= await pdf.getPage(pageNumber);
                     if (cancelled) return;
 
-                    const viewport = page.getViewport({ scale });
+                    const viewport= page.getViewport({ scale });
 
-                    const textPromise = page.getTextContent().catch(() => null);
-                    const annotationsPromise = page
+                    const textPromise= page.getTextContent().catch(()=> null);
+                    const annotationsPromise= page
                         .getAnnotations({ intent: "display" })
-                        .catch(() => []);
+                        .catch(()=> []);
 
                     // --- Canvas (rendered off-screen, then swapped in) ------
-                    let ratio = Math.min(window.devicePixelRatio || 1, 3);
-                    const area = viewport.width * viewport.height;
+                    let ratio= Math.min(window.devicePixelRatio || 1, 3);
+                    const area= viewport.width * viewport.height;
                     if (area * ratio * ratio > MAX_CANVAS_PIXELS) {
-                        ratio = Math.sqrt(MAX_CANVAS_PIXELS / area);
+                        ratio= Math.sqrt(MAX_CANVAS_PIXELS / area);
                     }
 
-                    const canvas = document.createElement("canvas");
-                    canvas.width = Math.max(1, Math.floor(viewport.width * ratio));
-                    canvas.height = Math.max(1, Math.floor(viewport.height * ratio));
-                    canvas.style.cssText = "display:block;width:100%;height:100%";
+                    const canvas= document.createElement("canvas");
+                    canvas.width= Math.max(1, Math.floor(viewport.width * ratio));
+                    canvas.height= Math.max(1, Math.floor(viewport.height * ratio));
+                    canvas.style.cssText= "display:block;width:100%;height:100%";
 
-                    const context = canvas.getContext("2d");
+                    const context= canvas.getContext("2d");
                     if (!context) return;
 
-                    renderTask = page.render({
+                    renderTask= page.render({
                         canvas,
                         canvasContext: context,
                         viewport,
@@ -241,27 +219,27 @@ function PDFPageImpl({
                         return;
                     }
 
-                    const previous = canvasRef.current;
-                    canvasRef.current = canvas;
+                    const previous= canvasRef.current;
+                    canvasRef.current= canvas;
                     canvasHostRef.current?.replaceChildren(canvas);
                     if (previous) freeCanvas(previous);
-                    hasRenderedRef.current = true;
+                    hasRenderedRef.current= true;
 
                     // --- Links ---------------------------------------------
-                    const annotations = (await annotationsPromise) as LinkAnnotation[];
+                    const annotations= (await annotationsPromise) as LinkAnnotation[];
                     if (cancelled) return;
                     linkHostRef.current?.replaceChildren(
-                        buildLinkLayer(annotations, viewport, (target) =>
+                        buildLinkLayer(annotations, viewport, (target)=>
                             onLinkClickRef.current(target)
                         )
                     );
 
                     // --- Text layer (selection, copy, search) ---------------
-                    const textContent = await textPromise;
+                    const textContent= await textPromise;
                     if (cancelled || !textContent) return;
 
-                    const layerDiv = document.createElement("div");
-                    layerDiv.className = "textLayer";
+                    const layerDiv= document.createElement("div");
+                    layerDiv.className= "textLayer";
                     layerDiv.style.setProperty("--scale-factor", String(viewport.scale));
                     layerDiv.style.setProperty(
                         "--total-scale-factor",
@@ -269,7 +247,7 @@ function PDFPageImpl({
                     );
                     layerDiv.style.setProperty("--user-unit", "1");
 
-                    textLayer = new pdfjs.TextLayer({
+                    textLayer= new pdfjs.TextLayer({
                         textContentSource: textContent,
                         container: layerDiv,
                         viewport,
@@ -278,25 +256,25 @@ function PDFPageImpl({
                     if (cancelled) return;
 
                     // Makes dragging a selection across empty space behave.
-                    const endOfContent = document.createElement("div");
-                    endOfContent.className = "endOfContent";
+                    const endOfContent= document.createElement("div");
+                    endOfContent.className= "endOfContent";
                     layerDiv.append(endOfContent);
-                    layerDiv.addEventListener("mousedown", () => {
+                    layerDiv.addEventListener("mousedown", ()=> {
                         layerDiv.classList.add("selecting");
                         document.addEventListener(
                             "mouseup",
-                            () => layerDiv.classList.remove("selecting"),
+                            ()=> layerDiv.classList.remove("selecting"),
                             { once: true }
                         );
                     });
 
                     textHostRef.current?.replaceChildren(layerDiv);
-                    textRef.current = {
+                    textRef.current= {
                         divs: textLayer.textDivs,
                         strs: textLayer.textContentItemsStr,
                     };
-                    modifiedRef.current = new Set();
-                    setLayerVersion((v) => v + 1);
+                    modifiedRef.current= new Set();
+                    setLayerVersion((v)=> v + 1);
                 } catch (err) {
                     if (cancelled || isCancellation(err)) return;
                     console.error(`Error rendering PDF page ${pageNumber}:`, err);
@@ -305,8 +283,8 @@ function PDFPageImpl({
             hasRenderedRef.current ? 120 : 40
         );
 
-        return () => {
-            cancelled = true;
+        return ()=> {
+            cancelled= true;
             window.clearTimeout(timer);
             renderTask?.cancel();
             textLayer?.cancel();
@@ -314,11 +292,11 @@ function PDFPageImpl({
     }, [isNear, pdf, pageNumber, scale]);
 
     // ---- Search highlights --------------------------------------------------
-    useEffect(() => {
-        const text = textRef.current;
+    useEffect(()=> {
+        const text= textRef.current;
         if (!text) return;
 
-        const activeMark = applyHighlights(
+        const activeMark= applyHighlights(
             text.divs,
             text.strs,
             matches,
@@ -328,9 +306,9 @@ function PDFPageImpl({
 
         // Scroll the active hit to the centre of the viewer, once per navigation.
         if (activeMark && scrollRoot && focusNonce !== lastNonceRef.current) {
-            lastNonceRef.current = focusNonce;
-            const mark = activeMark.getBoundingClientRect();
-            const root = scrollRoot.getBoundingClientRect();
+            lastNonceRef.current= focusNonce;
+            const mark= activeMark.getBoundingClientRect();
+            const root= scrollRoot.getBoundingClientRect();
             scrollRoot.scrollTo({
                 top: Math.max(
                     0,
@@ -370,5 +348,5 @@ function PDFPageImpl({
     );
 }
 
-const PDFPage = memo(PDFPageImpl);
+const PDFPage= memo(PDFPageImpl);
 export default PDFPage;

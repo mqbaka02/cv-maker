@@ -14,4 +14,4 @@ export interface PageMatch {
 }
 
 /** What a click on a PDF link annotation asks the viewer to do. */
-export type LinkTarget = { dest: unknown } | { action: string };
+export type LinkTarget= { dest: unknown } | { action: string };

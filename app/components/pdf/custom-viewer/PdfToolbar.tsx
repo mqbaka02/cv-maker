@@ -1,35 +1,29 @@
 "use client";
 
-import {
-    useEffect,
-    useState,
-    type KeyboardEvent,
-    type ReactNode,
-    type RefObject,
-} from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 interface PDFToolbarProps {
     // Pages
     pageNumber: number;
     numPages: number;
-    onPageChange: (page: number) => void;
+    onPageChange: (page: number)=> void;
     // Zoom
     zoom: number;
-    onZoomIn: () => void;
-    onZoomOut: () => void;
-    onZoomReset: () => void;
+    onZoomIn: ()=> void;
+    onZoomOut: ()=> void;
+    onZoomReset: ()=> void;
     // Search
     query: string;
-    onQueryChange: (query: string) => void;
+    onQueryChange: (query: string)=> void;
     matchCount: number;
     /** 0-based index of the active match, or -1. */
     matchIndex: number;
     searching: boolean;
-    onNextMatch: () => void;
-    onPrevMatch: () => void;
+    onNextMatch: ()=> void;
+    onPrevMatch: ()=> void;
     searchInputRef: RefObject<HTMLInputElement | null>;
     // Download
-    onDownload: () => void;
+    onDownload: ()=> void;
     disabled: boolean;
 }
 
@@ -51,14 +45,10 @@ function Icon({ children }: { children: ReactNode }) {
     );
 }
 
-function IconButton({
-    label,
-    onClick,
-    disabled,
-    children,
+function IconButton({ label, onClick, disabled, children
 }: {
     label: string;
-    onClick: () => void;
+    onClick: ()=> void;
     disabled?: boolean;
     children: ReactNode;
 }) {
@@ -95,14 +85,14 @@ export default function PDFToolbar({
     onDownload,
     disabled,
 }: PDFToolbarProps) {
-    const [draft, setDraft] = useState(String(pageNumber));
+    const [draft, setDraft]= useState(String(pageNumber));
 
-    useEffect(() => {
+    useEffect(()=> {
         setDraft(String(pageNumber));
     }, [pageNumber]);
 
-    const commitPage = () => {
-        const parsed = parseInt(draft, 10);
+    const commitPage= ()=> {
+        const parsed= parseInt(draft, 10);
         if (Number.isNaN(parsed)) {
             setDraft(String(pageNumber));
             return;
@@ -110,22 +100,22 @@ export default function PDFToolbar({
         onPageChange(Math.min(numPages, Math.max(1, parsed)));
     };
 
-    const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === "Enter") {
+    const onSearchKeyDown= (event: KeyboardEvent<HTMLInputElement>)=> {
+        if (event.key=== "Enter") {
             event.preventDefault();
             if (event.shiftKey) onPrevMatch();
             else onNextMatch();
-        } else if (event.key === "Escape") {
+        } else if (event.key=== "Escape") {
             onQueryChange("");
         }
     };
 
-    let searchStatus = "";
+    let searchStatus= "";
     if (query.trim()) {
         if (matchCount > 0) {
-            searchStatus = `${matchIndex + 1} / ${matchCount}${searching ? "…" : ""}`;
+            searchStatus= `${matchIndex + 1} / ${matchCount}${searching ? "…" : ""}`;
         } else {
-            searchStatus = searching ? "Searching…" : "No results";
+            searchStatus= searching ? "Searching…" : "No results";
         }
     }
 
@@ -134,7 +124,7 @@ export default function PDFToolbar({
             <div className="pdfv-group">
                 <IconButton
                     label="Previous page"
-                    onClick={() => onPageChange(pageNumber - 1)}
+                    onClick={()=> onPageChange(pageNumber - 1)}
                     disabled={disabled || pageNumber <= 1}
                 >
                     <Icon>
@@ -147,16 +137,16 @@ export default function PDFToolbar({
                     aria-label="Page number"
                     value={draft}
                     disabled={disabled}
-                    onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))}
-                    onKeyDown={(e) => {
-                        if (e.key === "Enter") commitPage();
+                    onChange={(e)=> setDraft(e.target.value.replace(/[^0-9]/g, ""))}
+                    onKeyDown={(e)=> {
+                        if (e.key=== "Enter") commitPage();
                     }}
-                    onBlur={() => setDraft(String(pageNumber))}
+                    onBlur={()=> setDraft(String(pageNumber))}
                 />
                 <span className="pdfv-muted">of {numPages || "–"}</span>
                 <IconButton
                     label="Next page"
-                    onClick={() => onPageChange(pageNumber + 1)}
+                    onClick={()=> onPageChange(pageNumber + 1)}
                     disabled={disabled || pageNumber >= numPages}
                 >
                     <Icon>
@@ -201,7 +191,7 @@ export default function PDFToolbar({
                     aria-label="Search in document"
                     value={query}
                     disabled={disabled}
-                    onChange={(e) => onQueryChange(e.target.value)}
+                    onChange={(e)=> onQueryChange(e.target.value)}
                     onKeyDown={onSearchKeyDown}
                 />
                 <span className="pdfv-muted pdfv-search-status" aria-live="polite">
@@ -210,7 +200,7 @@ export default function PDFToolbar({
                 <IconButton
                     label="Previous match"
                     onClick={onPrevMatch}
-                    disabled={disabled || matchCount === 0}
+                    disabled={disabled || matchCount=== 0}
                 >
                     <Icon>
                         <path d="M18 15l-6-6-6 6" />
@@ -219,7 +209,7 @@ export default function PDFToolbar({
                 <IconButton
                     label="Next match"
                     onClick={onNextMatch}
-                    disabled={disabled || matchCount === 0}
+                    disabled={disabled || matchCount=== 0}
                 >
                     <Icon>
                         <path d="M6 9l6 6 6-6" />

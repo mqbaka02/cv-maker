@@ -2,22 +2,41 @@ import { useState, useEffect } from "react";
 
 export default function usePdfFetch(path: string) {
     const [objUrl, setObjUrl]= useState<string | null>(null);
-    const [loading, setLoading]= useState(false);
+    const [loading, setLoading]= useState(true);
     const [errorMessage, setErrorMessage]= useState<string | null>(null);
 
     useEffect(()=> {
         setLoading(true);
-        fetch(path)
-            .then(res=> res.blob())
-            .then(blob=> {
-                setObjUrl(URL.createObjectURL(blob));
-                console.log("URL TAY: ", URL.createObjectURL(blob));
-                setLoading(false);
-            })
-            .catch(err=> {
-                setErrorMessage(err.message);
-                setLoading(false);
-            });
+        async function doTheFetch (url: string) {
+            const response= await fetch(url);
+            if (!response.ok) {
+                if (response.status=== 401){
+                    setErrorMessage("No active sessions.");
+                    return;
+                }
+                if (response.status=== 404){
+                    setErrorMessage("No PDF not generated yet. Compile first.");
+                    return;
+                }
+                else{
+                    setErrorMessage("Unknown Error happened.");
+                    return;
+                }
+            }
+
+            const blob= await response.blob();
+
+            const objectUrl= URL.createObjectURL(blob);
+            console.log("OBJ URL : ", objectUrl);
+            setObjUrl(objectUrl);
+        }
+        try{
+            doTheFetch(path);
+        } catch (error: unknown) {
+            setErrorMessage((error as any).message || String(error));
+        } finally {
+            setLoading(false);
+        }
     }, [path]);
 
     return {objUrl, loading, errorMessage, setErrorMessage};
