@@ -11,8 +11,9 @@ import 'react-pdf/dist/Page/TextLayer.css';
 import {useMultipleOnScreen} from "@/app/hooks/useMultipleOnScreen";
 import CustomErrorBoundary from "@/app/components/ErrorBoundary/ErrorBoundary";
 import usePdfFetch from "@/app/hooks/usePdfFetch";
+import { PDFViewer } from '@embedpdf/viewer-react';
 
-pdfjs.GlobalWorkerOptions.workerSrc= `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+// pdfjs.GlobalWorkerOptions.workerSrc= `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 
 export default function PdfComponent({ path }: { path: string }) {
@@ -111,126 +112,7 @@ export default function PdfComponent({ path }: { path: string }) {
             <div className="absolute top-16 right-4 z-[999] lg:hidden">
                 <button className="bg-white p-2 rounded-full shadow-md"><XCircleIcon className="w-8 h-8" onClick={close} /></button>
             </div>
-            <div className="flex flex-col w-full min-w-0 h-full max-h-screen border bg-neutral-100 overflow-hidden">
-                {/* Sticky Control Toolbar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white border-b text-sm text-neutral-700 shrink-0">
-                    {/* Page Navigation */}
-                    <div className="flex items-center gap-1.5">
-                        <button
-                            type="button"
-                            onClick={()=> scrollToPage(currentPage - 1)}
-                            disabled={currentPage <= 1}
-                            className="px-2 py-1 border rounded hover:bg-neutral-100 disabled:opacity-40"
-                        >
-                            <ChevronLeftIcon className="w-5 h-5" />
-                        </button>
-                        <span className="px-2 font-medium">
-                            {numPages > 0 ? `${currentPage} / ${numPages}` : 'Loading...'}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={()=> scrollToPage(currentPage + 1)}
-                            disabled={currentPage >= numPages}
-                            className="px-2 py-1 border rounded hover:bg-neutral-100 disabled:opacity-40"
-                        >
-                            <ChevronRightIcon className="w-5 h-5" />
-                        </button>
-                    </div>
-
-                    {/* Zoom Controls */}
-                    <div className="flex items-center gap-1.5">
-                        <button
-                            type="button"
-                            onClick={()=> setScale((s)=> Math.max(0.5, +(s - 0.2).toFixed(1)))}
-                            className="px-2 py-1 border rounded hover:bg-neutral-100"
-                            aria-label="Zoom out"
-                        >
-                            <MinusIcon className="w-5 h-5" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={()=> setScale(1.0)}
-                            className="px-2 py-1 border rounded hover:bg-neutral-100 min-w-[3.5rem]"
-                        >
-                            {Math.round(scale * 100)}%
-                        </button>
-                        <button
-                            type="button"
-                            onClick={()=> setScale((s)=> Math.min(2.5, +(s + 0.2).toFixed(1)))}
-                            className="px-2 py-1 border rounded hover:bg-neutral-100"
-                            aria-label="Zoom in"
-                        >
-                            <PlusIcon className="w-5 h-5" />
-                        </button>
-                    </div>
-
-                    {/* Download Link */}
-                        <a
-                            href={"/api/resume"}
-                            download="resume.pdf"
-                            className="px-2 py-1 border rounded hover:bg-neutral-100"
-                        >
-                            <ArrowDownTrayIcon className="w-5 h-5" />
-                        </a>
-                </div>
-
-                {/* Scrollable PDF Viewport */}
-                <div
-                    ref={containerRef}
-                    className="flex-1 w-full min-w-0 overflow-auto p-4"
-                >
-                    <div className="w-fit mx-auto flex flex-col gap-4">
-                        <CustomErrorBoundary title="Error during PDF fetching">
-                            {
-                                loading ? (
-                                    <div className="py-10 text-neutral-500">Loading PDF...</div>
-                                ) : errorMessage ? (
-                                    <div role="alert" className="pdf-error">
-                                        {errorMessage}
-                                    </div>
-                                ) : objUrl && (
-                                    <Document
-                                        file={objUrl}
-                                    >
-                                    </Document>
-                                // <Document
-                                //     file={objUrl}
-                                //     onLoadStart={() => setErrorMessage(null)}
-                                //     onLoadSuccess={({ numPages }) => {
-                                //         setErrorMessage(null);
-                                //         setNumPages(numPages);
-                                //         setCurrentPage(1);
-                                //     }}
-                                //     onLoadError={handleLoadError}
-                                //     onSourceError={handleLoadError}
-                                //     loading={<div className="py-10 text-neutral-500">Loading PDF...</div>}
-                                //     error={
-                                //         <div role="alert" className="pdf-error">
-                                //             {errorMessage ?? "Failed to load PDF."}
-                                //         </div>
-                                //     }
-                                // >
-                                //     {Array.from(new Array(numPages), (_, index) => (
-                                //         <div
-                                //             key={`page_${index + 1}`}
-                                //             ref={setRef(`page_${index + 1}`)}
-                                //             className="shadow-md bg-white mb-4 last:mb-0"
-                                //         >
-                                //             <Page
-                                //                 pageNumber={index + 1}
-                                //                 width={containerWidth ? Math.floor(containerWidth * scale) : undefined}
-                                //                 renderTextLayer={true}
-                                //                 renderAnnotationLayer={true}
-                                //             />
-                                //         </div>
-                                //     ))}
-                                // </Document>
-                                )
-                            }
-                        </CustomErrorBoundary>
-                    </div>
-                </div>
-            </div>
+            <PDFViewer src={objUrl} />
     </div>
     );
 }
