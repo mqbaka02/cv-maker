@@ -37,6 +37,11 @@ export default function usePdfFetch(path: string) {
         } finally {
             setLoading(false);
         }
+
+        return ()=> {
+            if (objUrl)
+                URL.revokeObjectURL(objUrl);
+        }
     }, [path]);
 
     return {objUrl, loading, errorMessage, setErrorMessage};

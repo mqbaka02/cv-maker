@@ -5,6 +5,7 @@ import { InputTagsOuter } from "@/untitledui/base/input/input-tags-outer";
 import { TrashIcon } from "lucide-react";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
 const SkillsForm = ({values, setter}: {
@@ -38,6 +39,7 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
     setter: SetterMap<valuesType>,
     currentValues: singleSkillsetType[]
 })=> {
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
     const onSkillSetNameChange= (v: string)=> {
         const newSkillsets= currentValues.map(s=>
             s.key===value.key ?
@@ -61,7 +63,16 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
     };
     return <div className="flex flex-col gap-2">
         <div className="flex flex-row gap-2">
-            <Input label="Skillset Name" value={value.skillsetName} placeholder="Enter skillset name" onChange={onSkillSetNameChange} className={"grow w-full"}/>
+            <Input
+                label="Skillset
+                Name" value={value.skillsetName}
+                placeholder="Enter skillset name"
+                onChange={onSkillSetNameChange}
+                className={"grow w-full"}
+
+                isInvalid={validationResults.skillsets?.find(s=> s.key===value.key)?.skillsetName?.valid===false}
+                hint={validationResults.skillsets?.find(s=> s.key===value.key)?.skillsetName?.message || undefined}
+            />
             <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisSkillSet}><TrashIcon className="w-5 h-5" /></button>
         </div>
         <InputTagsOuter label="Skills" value={value.skills} onChange={onSkillChange} placeholder="Enter a skill" />

@@ -8,10 +8,13 @@ import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { AcademicCapIcon, BriefcaseIcon, DocumentIcon, FolderOpenIcon, GlobeEuropeAfricaIcon, IdentificationIcon, TrophyIcon, UsersIcon, WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
 import { Key } from "react-aria-components";
+import useFloatingPdfContext from "../context/useFloatingPdfViewer";
 import { useNotifications } from "../context/useNotificationContext";
 import { usePdfVersionContext } from "../context/usePdfVersionContext";
 import useValues from "../hooks/useValues";
 import { valuesType } from "../types/data";
+import { valuesValidationResultType } from "../types/errorTypes";
+import validateValues from "../validation/molecules";
 import BasicInfoForm from "./subforms/BasicInfoForm";
 import EducationForm from "./subforms/EducationForm";
 import ExperienceForm from "./subforms/ExperienceForm";
@@ -21,7 +24,7 @@ import PortfolioForm from "./subforms/PortfolioForm";
 import ReferencesForm from "./subforms/ReferencesForm";
 import SkillsForm from "./subforms/SkillsForm";
 import TabSwitcher from "./tabs/TabSwitcher";
-import useFloatingPdfContext from "../context/useFloatingPdfViewer";
+import { useValidationResultsContext } from "../context/useValidationResults";
 
 
 const initialValues: valuesType= {
@@ -78,14 +81,16 @@ type TabType= typeof tabs[number];
 
 export default function MainForm() {
 
-    const { values, setter } = useValues(initialValues, {useDraft: true, storageName:"TempData"});
+    const { values, setter }= useValues(initialValues, {useDraft: true, storageName:"TempData"});
+
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
 
     const {addNotification}= useNotifications();
     
     const {refreshPDF}= usePdfVersionContext();
 
-    const compile = async () => {
-        const result = await compileLatex();
+    const compile= async ()=> {
+        const result= await compileLatex();
         if (result.success) {
             addNotification({
                 title: "Done",
@@ -104,8 +109,8 @@ export default function MainForm() {
             });
         }
     };
-    const cleanOutput = async () => {
-        const result = await clean();
+    const cleanOutput= async ()=> {
+        const result= await clean();
         if (result.success) {
             addNotification({
                 title: "Done",
@@ -123,9 +128,11 @@ export default function MainForm() {
             });
         }
     };
-    const saveValues = async () => {
-        console.log(values);
-        const result = await save(values);
+    const saveValues= async ()=> {
+        const validation_results= validateValues(values) as valuesValidationResultType;
+        validationSetter(validation_results);
+        console.log("VALIDATION :", validation_results);
+        const result= await save(values);
         if (result.success) {
             addNotification({
                 title: "Done",
