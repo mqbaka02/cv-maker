@@ -60,6 +60,12 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
     const deleteThisExperience= ()=> {
         const newExperiences= currentValues.filter(s=> s.key!== value.key);
         setter["experiences"](newExperiences);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.experiences= newValidationResults.experiences?.filter(s=>
+            s.key!==value.key
+        );
+        validationSetter(newValidationResults);
     };
 
     const expChangeGeneric= (v: string, prop: keyof singleExperienceType)=> {

@@ -55,7 +55,7 @@ const SingleEducationForm= ({value, setter, currentValues}: {
         const newValidationResults= {...validationResults};
         newValidationResults.education= newValidationResults.education?.map(s=>
             s.key===value.key ?
-            {...s, [prop]: {valid: true, message: undefined}}
+            {...s, [prop]: {valid: true, message: ""}}
             : s
         );
         validationSetter(newValidationResults);
@@ -82,6 +82,12 @@ const SingleEducationForm= ({value, setter, currentValues}: {
             educ.key!== value.key
         );
         setter["education"](newEduc);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.education= newValidationResults.education?.filter(s=>
+            s.key!==value.key
+        );
+        validationSetter(newValidationResults);
     };
 
     return <div className="flex flex-col gap-2">

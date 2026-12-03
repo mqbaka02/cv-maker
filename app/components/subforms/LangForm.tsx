@@ -5,6 +5,7 @@ import { GlobeEuropeAfricaIcon, TrashIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { Select } from "@/untitledui/base/select/select";
 import { Key } from "react-aria-components";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
 
@@ -46,10 +47,19 @@ const SingleLangForm= ({value, currentValues, setter}: {
     currentValues: langType[],
     setter: SetterMap<valuesType>
 })=> {
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+
     const deleteThisLang= ()=> {
         const newValues= currentValues.filter(l=> l.key!== value.key);
         setter["languages"](newValues);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.languages= newValidationResults.languages?.filter(s=>
+            s.key!==value.key
+        );
+        validationSetter(newValidationResults);
     };
+
     const onLevelChange= (v: Key|null)=> {
         const newValues= currentValues.map(l=>
             l.key=== value.key?
@@ -67,11 +77,27 @@ const SingleLangForm= ({value, currentValues, setter}: {
             l
         );
         setter["languages"](newValues);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.languages= newValidationResults.languages?.map(s=>
+            s.key===value.key ?
+            {...s, lang: {valid: true, message: ""}}
+            : s
+        );
+        validationSetter(newValidationResults);
     };
 
     return <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2 @2xl:flex-row">
-            <Input label="Language" placeholder="Ex: English, French, etc..." value={value.lang} onChange={onLangChange} />
+            <Input
+                label="Language"
+                placeholder="Ex: English, French, etc..."
+                value={value.lang}
+                onChange={onLangChange}
+                
+                isInvalid={validationResults.languages?.find(s=> s.key===value.key)?.lang?.valid===false}
+                hint={validationResults.languages?.find(s=> s.key===value.key)?.lang?.message || undefined}
+            />
             <Select
                 label="Level"
                 items={[
