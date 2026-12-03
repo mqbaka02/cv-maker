@@ -2,10 +2,15 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { SetterMap } from "../types/data";
+import { validationResultType } from "../types/errorTypes";
+
 
 export default function useValues<T extends Record<string, any>>(
     initialValues: T,
-    options?: { useDraft: boolean; storageName: string }
+    options?: {
+        useDraft: boolean,
+        storageName: string,
+    }
 ) {
     // Always start with initialValues so SSR and initial client render match
     const [values, setValues] = useState<T>(initialValues);

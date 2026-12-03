@@ -81,9 +81,9 @@ type TabType= typeof tabs[number];
 
 export default function MainForm() {
 
-    const { values, setter }= useValues(initialValues, {useDraft: true, storageName:"TempData"});
-
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    
+    const { values, setter }= useValues(initialValues, {useDraft: true, storageName:"TempData"});
 
     const {addNotification}= useNotifications();
     

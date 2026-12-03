@@ -47,7 +47,14 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
             : s
         );
         setter["skillsets"](newSkillsets);
-        console.log(v);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.skillsets= newValidationResults.skillsets?.map(s=>
+            s.key===value.key ?
+            {...s, skillsetName: {valid: true, message: undefined}}
+            : s
+        );
+        validationSetter(newValidationResults);
     };
     const onSkillChange= (v: string[])=> {
         const newSkillsets= currentValues.map(s=>
@@ -60,6 +67,14 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
     const deleteThisSkillSet= ()=> {
         const newSkillsets= currentValues.filter(s=> s.key!== value.key);
         setter["skillsets"](newSkillsets);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.skillsets= newValidationResults.skillsets?.map(s=>
+            s.key===value.key ?
+            {...s, skillsetName: {valid: true, message: undefined}}
+            : s
+        );
+        validationSetter(newValidationResults);
     };
     return <div className="flex flex-col gap-2">
         <div className="flex flex-row gap-2">
