@@ -8,6 +8,7 @@ import { useState } from "react";
 import { DateValue } from "react-aria-components";
 import { AcademicCapIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { parseDate } from "@internationalized/date";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
 const EducationForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
@@ -40,6 +41,9 @@ const SingleEducationForm= ({value, setter, currentValues}: {
     setter: SetterMap<valuesType>,
     currentValues: singleEducationType[]
 })=> {
+
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+
     const educChangeGeneric= (v: string, prop: keyof singleEducationType)=> {
         const newEduc= currentValues.map(exp=>
             exp.key===value.key?
@@ -47,6 +51,14 @@ const SingleEducationForm= ({value, setter, currentValues}: {
             exp
         );
         setter["education"](newEduc);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.education= newValidationResults.education?.map(s=>
+            s.key===value.key ?
+            {...s, [prop]: {valid: true, message: undefined}}
+            : s
+        );
+        validationSetter(newValidationResults);
     };
     const onShcoolChange= (v: string)=> {
         educChangeGeneric(v, "school");
@@ -74,14 +86,38 @@ const SingleEducationForm= ({value, setter, currentValues}: {
 
     return <div className="flex flex-col gap-2">
         <div className="flex flex-col @2xl:flex-row gap-2">
-            <Input label="Degree" value={value.degree} onChange={onDegreeChange} className={"grow w-full"} />
+            <Input
+                label="Degree"
+                value={value.degree}
+                onChange={onDegreeChange}
+                className={"grow w-full"}
+
+                isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
+                hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
+            />
             <LabelAndField label="Graduation Date" identifier="date" >
                 <DatePicker name="date" id="date" value={date} onChange={onDateChange} />
             </LabelAndField>
             <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisEduc}><TrashIcon className="w-5 h-5" /></button>
         </div>
-        <Input label="School/Institution Name" value={value.school} onChange={onShcoolChange} className={"grow w-full"} />
-        <Input label="Location" value={value.location} onChange={onLocationChange} className={"grow w-full"} />
+        <Input
+            label="School/Institution Name"
+            value={value.school}
+            onChange={onShcoolChange}
+            className={"grow w-full"}
+
+            isInvalid={validationResults.education?.find(s=> s.key===value.key)?.school?.valid===false}
+            hint={validationResults.education?.find(s=> s.key===value.key)?.school?.message || undefined}
+        />
+        <Input
+            label="Location"
+            value={value.location}
+            onChange={onLocationChange}
+            className={"grow w-full"}
+
+            isInvalid={validationResults.education?.find(s=> s.key===value.key)?.location?.valid===false}
+            hint={validationResults.education?.find(s=> s.key===value.key)?.location?.message || undefined}
+        />
     </div>;
 };
 
