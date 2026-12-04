@@ -5,6 +5,7 @@ import { TrashIcon, UsersIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import LabelAndField from "./LabelAndField";
 import { PhoneInput } from "@/components/reui/phone-input";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
 const ReferencesForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
@@ -50,9 +51,17 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
     currentValues: singleReferenceType[],
     setter: SetterMap<valuesType>
 })=> {
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    
     const deleteThisItem= ()=> {
         const newValues= currentValues.filter(l=> l.key!== value.key);
         setter["references"](newValues);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.references= newValidationResults.references?.filter(s=>
+            s.key!==value.key
+        );
+        validationSetter(newValidationResults);
     };
     const genericReferenceChange= (v: string, property: keyof singleReferenceType)=> {
         const newValues= currentValues.map(c_v=>
@@ -60,8 +69,15 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
             ? {...c_v, [property]: v}
             : c_v
         );
-
         setter["references"](newValues);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.references= newValidationResults.references?.map(s=>
+            s.key===value.key ?
+            {...s, [property]: {valid: true, message: ""}}
+            : s
+        );
+        validationSetter(newValidationResults);
     };
     const onNameChange= (v: string)=> {
         genericReferenceChange(v, "referenceName");
@@ -80,11 +96,30 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
     };
     return <div className="flex flex-col gap-2">
         <div className="flex gap-2">
-            <Input label="Reference Name" value={value.referenceName} onChange={onNameChange} />
+            <Input
+                label="Reference Name"
+                value={value.referenceName}
+                onChange={onNameChange}
+                
+                isInvalid={validationResults.references?.find(s=> s.key===value.key)?.referenceName?.valid===false}
+                hint={validationResults.references?.find(s=> s.key===value.key)?.referenceName?.message || undefined}
+            />
             <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
         </div>
-        <Input label="Title" value={value.referenceTitle} placeholder="Mr/Mrs/Ms..." onChange={onTitleChange} />
-        <Input label="Company" value={value.companyName} onChange={onCompanyChange} />
+        <Input
+            label="Title"
+            value={value.referenceTitle}
+            placeholder="Mr/Mrs/Ms..."
+            onChange={onTitleChange}
+        />
+        <Input
+            label="Company"
+            value={value.companyName}
+            onChange={onCompanyChange}
+                
+            isInvalid={validationResults.references?.find(s=> s.key===value.key)?.companyName?.valid===false}
+            hint={validationResults.references?.find(s=> s.key===value.key)?.companyName?.message || undefined}
+        />
         <LabelAndField identifier="ref-phone" label="Phone number">
             <PhoneInput
                 value={value.phoneNumber}
@@ -94,7 +129,14 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
                 variant="lg"
             />
         </LabelAndField>
-        <Input label="Email adress" value={value.email} onChange={onEmailChange} />
+        <Input
+            label="Email adress"
+            value={value.email}
+            onChange={onEmailChange}
+                
+            isInvalid={validationResults.references?.find(s=> s.key===value.key)?.email?.valid===false}
+            hint={validationResults.references?.find(s=> s.key===value.key)?.email?.message || undefined}
+        />
     </div>;
 };
 

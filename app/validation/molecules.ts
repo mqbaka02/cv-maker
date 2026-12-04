@@ -117,7 +117,7 @@ const validateReferences= (references: singleReferenceType[])=> {
                 key: reference.key,
                 companyName: validateString(reference.companyName, "Company Name"),
                 referenceName: validateString(reference.referenceName, "Reference Name"),
-                referenceTitle: reference.referenceTitle ? validateString(reference.referenceTitle, "Reference Title") : undefined,
+                referenceTitle: {valid: true, message: ""},
                 phoneNumber: validatePhoneNumber(reference.phoneNumber, "Phone Number"),
                 email: validateEmail(reference.email, "Email"),
             };
