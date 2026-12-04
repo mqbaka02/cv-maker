@@ -77,10 +77,8 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
         setter["skillsets"](newSkillsets);
         
         const newValidationResults= {...validationResults};
-        newValidationResults.skillsets= newValidationResults.skillsets?.map(s=>
-            s.key===value.key ?
-            {...s, skillsetName: {valid: true, message: undefined}}
-            : s
+        newValidationResults.skillsets= newValidationResults.skillsets?.filter(s=>
+            s.key!==value.key
         );
         validationSetter(newValidationResults);
     };
