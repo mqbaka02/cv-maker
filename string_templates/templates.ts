@@ -232,7 +232,7 @@ const buildPortfolioSnippet= (portfolio: portfolioItemType[])=> {
 `;
     portfolio.forEach(item=> {
         snippetString+= `
-        \\item \\textbf{${item.portfolioType}:} \\href{${item.portfolioLink}}{${item.portfolioLink}}
+        \\item \\textbf{${item.portfolioType&& item.portfolioType + ":"}} \\href{${item.portfolioLink}}{${item.portfolioLink}}
 `;
     });
 

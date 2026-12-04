@@ -102,7 +102,7 @@ const validatePortfolio= (portfolio: portfolioItemType[])=> {
         portfolio: portfolio.map((item)=> {
             return {
                 key: item.key,
-                portfolioType: validateString(item.portfolioType, "Portfolio Type"),
+                portfolioType: {valid: true, message: ""},
                 portfolioLink: validateString(item.portfolioLink, "Portfolio Link"),
             };
         }),

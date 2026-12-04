@@ -4,6 +4,7 @@ import { Input } from "@/untitledui/base/input/input";
 import { FolderOpenIcon } from "lucide-react";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { TrashIcon } from "@heroicons/react/24/outline";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
 const PortfolioForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
@@ -45,9 +46,17 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
     currentValues: portfolioItemType[],
     setter: SetterMap<valuesType>
 })=> {
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    
     const deleteThisItem= ()=> {
         const newValues= currentValues.filter(l=> l.key!== value.key);
         setter["portfolio"](newValues);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.portfolio= newValidationResults.portfolio?.filter(s=>
+            s.key!==value.key
+        );
+        validationSetter(newValidationResults);
     };
     const onTypeChange= (v: string)=> {
         const newValues= currentValues.map(v_=>
@@ -64,13 +73,33 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
             v_
         );
         setter["portfolio"](newValues);
+        
+        const newValidationResults= {...validationResults};
+        newValidationResults.portfolio= newValidationResults.portfolio?.map(s=>
+            s.key===value.key ?
+            {...s, portfolioLink: {valid: true, message: ""}}
+            : s
+        );
+        validationSetter(newValidationResults);
     };
     return <div className="flex flex-col gap-2">
         <div className="flex gap-2">
-            <Input label="Type" placeholder="Ex: Github, Linkedin..." value={value.portfolioType} onChange={onTypeChange} />
+            <Input
+                label="Type"
+                placeholder="Ex: Github, Linkedin..."
+                value={value.portfolioType}
+                onChange={onTypeChange}
+            />
             <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
         </div>
-        <Input label="Link" value={value.portfolioLink} onChange={onLinkChange} />
+        <Input
+            label="Link"
+            value={value.portfolioLink}
+            onChange={onLinkChange}
+                
+            isInvalid={validationResults.portfolio?.find(s=> s.key===value.key)?.portfolioLink?.valid===false}
+            hint={validationResults.portfolio?.find(s=> s.key===value.key)?.portfolioLink?.message || undefined}
+        />
     </div>;
 };
 
