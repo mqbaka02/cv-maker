@@ -12,7 +12,7 @@ const validateInfo= (infoType: infoType)=> {
         county: validateString(infoType.county, "County"),
         zipcode: validateString(infoType.zipcode, "Zipcode"),
         number1: infoType.number1 ? validatePhoneNumber(infoType.number1, "Phone Number 1") : undefined,
-        number2: infoType.number2 ? validatePhoneNumber(infoType.number2, "Phone Number 2") : undefined,
+        number2: {valid: true, message: ""},
         email: validateEmail(infoType.email, "Email"),
     };
     return validationResults;
@@ -31,7 +31,9 @@ const validateSkillsets= (skillsets: skillsType)=> {
             return {
                 key: skillset.key,
                 skillsetName: validateString(skillset.skillsetName, "Skillset Name"),
-                skills: skillset.skills.map((skill)=> validateString(skill, "Skill")),
+                skills: skillset.skills.length=== 0
+                    ? {valid: false, message: "Add at least one skill in that skillset"}
+                    : {valid: true, message: ""},
             };
         })
     };

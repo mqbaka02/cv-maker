@@ -60,3 +60,12 @@
         background-image: linear-gradient(to right, #0002, transparent 10%);
     }
 }
+
+.invalid-number button,
+.invalid-number input {
+    border: 1px solid rgb(255, 81, 81);
+}
+
+.invalid-number input {
+    border-left-color: transparent;
+}

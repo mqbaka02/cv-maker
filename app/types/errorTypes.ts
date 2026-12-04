@@ -20,7 +20,7 @@ type summaryTypeValidationResult= {
 type singleSkillsetTypeValidationResult= {
     key: string;
     skillsetName: validationResultType;
-    skills: validationResultType[];
+    skills: validationResultType;
 };
 
 type skillsTypeValidationResult= {

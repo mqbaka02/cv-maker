@@ -127,6 +127,8 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
                 id="ref-phone"
                 name="ref-phone"
                 variant="lg"
+
+                className={`${validationResults.references?.find(s=> s.key===value.key)?.phoneNumber?.valid===false ? 'invalid-number': ''}`}
             />
         </LabelAndField>
         <Input
