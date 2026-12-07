@@ -90,6 +90,15 @@ export default function MainForm() {
     const {refreshPDF}= usePdfVersionContext();
 
     const compile= async ()=> {
+        if (!validationResults.allvalid) {
+            addNotification({
+                title: "Some fields are invalid",
+                message: "Please correct the mistakes before compiling",
+                type: "error",
+                duration: 5_000
+            });
+            return;
+        }
         const result= await compileLatex();
         if (result.success) {
             addNotification({
@@ -129,9 +138,20 @@ export default function MainForm() {
         }
     };
     const saveValues= async ()=> {
-        const validation_results= validateValues(values) as valuesValidationResultType;
+        const validation_results= validateValues(values);
         validationSetter(validation_results);
         console.log("VALIDATION :", validation_results);
+
+        if (!validation_results.allvalid) {
+            addNotification({
+                title: "Some of the fields are invalid",
+                message: "Validation failed. Please check the form for errors.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
+        
         const result= await save(values);
         if (result.success) {
             addNotification({

@@ -109,7 +109,9 @@ infoTypeValidationResult
 & portfolioValidationResultType
 & referencesValidationResultType
 & extrasValidationResultType
-& {};
+& {
+    allvalid: boolean;
+};
 
 export type {
     valuesValidationResultType,

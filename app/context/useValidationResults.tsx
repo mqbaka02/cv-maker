@@ -17,7 +17,7 @@ export function useValidationResultsContext() {
 };
 
 export function ValidationResultsProvider({children}: {children: React.ReactNode}) {
-    const [validationResults, setValidationResults]= useState<valuesValidationResultType>({});
+    const [validationResults, setValidationResults]= useState<valuesValidationResultType>({allvalid: true});
     return (
         <ValidationResultsContext.Provider value={{validationResults, setter: setValidationResults}}>
             {children}

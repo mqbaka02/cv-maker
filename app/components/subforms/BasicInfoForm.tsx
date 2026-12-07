@@ -8,7 +8,7 @@ import LabelAndField from "./LabelAndField";
 import { IdentificationIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
-type keysType= "firstname" | "lastname" | "jobTitle" | "country" | "city" | "county" | "zipcode" | "email";
+type keysType= "firstname" | "lastname" | "jobTitle" | "country" | "city" | "county" | "zipcode" | "email" | "summary";
 
 const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
 
@@ -138,7 +138,15 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
                 />
             </LabelAndField>
         </div>
-        <TextArea rows={5} value={values.summary} onChange={setter["summary"]} label="Summary" placeholder="Describe yourself in a paragraph" />
+        <TextArea
+            rows={5}
+            value={values.summary}
+            onChange={(value)=> onChange("summary", value)}
+            label="Summary"
+            placeholder="Describe yourself in a paragraph"
+            isInvalid={validationResults.summary?.valid===false}
+            hint={validationResults.summary?.message || undefined}
+        />
     </div>;
 };
 

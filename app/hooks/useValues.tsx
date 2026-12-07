@@ -42,7 +42,7 @@ export default function useValues<T extends Record<string, any>>(
             acc[key] = (value: T[typeof key]) => {
                 setValues((prev) => {
                     const newValues = { ...prev, [key]: value };
-                    console.log("key", value);
+                    // console.log("key", value);
                     return newValues;
                 });
             };
