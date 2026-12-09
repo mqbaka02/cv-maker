@@ -1,3 +1,5 @@
+"use server";
+
 import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { AuthActionState } from "./types";
 import { api } from "@/convex/_generated/api";
@@ -83,7 +85,7 @@ export async function registerAction(
 
         logUserIn(username, password);
         return {};
-        
+
     } catch (error) {
         console.log("ERROR: ", error);
         return {error: "Something went wrong"};

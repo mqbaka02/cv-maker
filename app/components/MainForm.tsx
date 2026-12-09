@@ -11,9 +11,9 @@ import { Key } from "react-aria-components";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
 import { useNotifications } from "../context/useNotificationContext";
 import { usePdfVersionContext } from "../context/usePdfVersionContext";
+import { useValidationResultsContext } from "../context/useValidationResults";
 import useValues from "../hooks/useValues";
 import { valuesType } from "../types/data";
-import { valuesValidationResultType } from "../types/errorTypes";
 import validateValues from "../validation/molecules";
 import BasicInfoForm from "./subforms/BasicInfoForm";
 import EducationForm from "./subforms/EducationForm";
@@ -24,7 +24,7 @@ import PortfolioForm from "./subforms/PortfolioForm";
 import ReferencesForm from "./subforms/ReferencesForm";
 import SkillsForm from "./subforms/SkillsForm";
 import TabSwitcher from "./tabs/TabSwitcher";
-import { useValidationResultsContext } from "../context/useValidationResults";
+import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 
 
 const initialValues: valuesType= {
@@ -184,41 +184,57 @@ export default function MainForm() {
     };
 
     return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
-        <div className="flex flex-col gap-6 bg-white/30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
-            <div className="flex gap-2">
-                <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={compile}>Compile</button>
-                <button className="bg-green-500 text-black active:bg-red-500 p-1 px-2 rounded-sm" onClick={saveValues}>Save</button>
-                <button className="active:bg-white text-black bg-red-500 p-1 px-2 rounded-sm" onClick={cleanOutput}>Clean</button>
-                <button className="active:bg-red text-black bg-white border border-black p-1 px-2 rounded-sm lg:hidden block" onClick={displayDocument}><DocumentIcon className="w-6 h-6" /></button>
+        <SignupModalContextProvider>
+            <div className="flex flex-col gap-6 bg-white/30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
+                <div className="flex flex-col sm:flex-row justify-between">
+                    <div className="flex gap-2">
+                        <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={compile}>Compile</button>
+                        <button className="bg-green-500 text-black active:bg-red-500 p-1 px-2 rounded-sm" onClick={saveValues}>Save</button>
+                        <button className="active:bg-white text-black bg-red-500 p-1 px-2 rounded-sm" onClick={cleanOutput}>Clean</button>
+                        <button className="active:bg-red text-black bg-white border border-black p-1 px-2 rounded-sm lg:hidden block" onClick={displayDocument}><DocumentIcon className="w-6 h-6" /></button>
+                    </div>
+                    <AccountButtons />
+                </div>
+                
+                <Tabs selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} className={"overflow-parent grow-0"}>
+                    <Tabs.List type="button-border" items={tabs} className={"w-full overflow-x-auto overflow-indicator"}>
+                        {
+                            (tab)=> <Tabs.Item id={tab.id}>
+                                {
+                                ({isSelected})=> 
+                                    <TabLabel text={(tab as unknown as TabType).text} icon={(tab as unknown as TabType).icon} isActive={isSelected} />
+                                }
+                            </Tabs.Item>
+                        }
+                    </Tabs.List>
+                </Tabs>
             </div>
-            
-            <Tabs selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} className={"overflow-parent grow-0"}>
-                <Tabs.List type="button-border" items={tabs} className={"w-full overflow-x-auto overflow-indicator"}>
-                    {
-                        (tab)=> <Tabs.Item id={tab.id}>
-                            {
-                            ({isSelected})=> 
-                                <TabLabel text={(tab as unknown as TabType).text} icon={(tab as unknown as TabType).icon} isActive={isSelected} />
-                            }
-                        </Tabs.Item>
-                    }
-                </Tabs.List>
-            </Tabs>
-        </div>
-        <div className="h-full overflow-y-auto pb-8">
-            <TabSwitcher
-                activeKey={selectedTabKey}
-                tabContents={[
-                    {element: <BasicInfoForm values={values} setter={setter}/>, key:"thing1"},
-                    {element: <SkillsForm values={values} setter={setter}/>, key:"thing3"},
-                    {element: <ExperienceForm values={values} setter={setter}/>, key:"thing2"},
-                    {element: <EducationForm values={values} setter={setter}/>, key:"thing4"},
-                    {element: <LangForm values={values} setter={setter}/>, key:"thing5"},
-                    {element: <PortfolioForm values={values} setter={setter}/>, key:"thing6"},
-                    {element: <ReferencesForm values={values} setter={setter}/>, key:"thing7"},
-                    {element: <OthersForm values={values} setter={setter}/>, key:"thing8"},
-                ]}
-            />
-        </div>
+            <div className="h-full overflow-y-auto pb-8">
+                <TabSwitcher
+                    activeKey={selectedTabKey}
+                    tabContents={[
+                        {element: <BasicInfoForm values={values} setter={setter}/>, key:"thing1"},
+                        {element: <SkillsForm values={values} setter={setter}/>, key:"thing3"},
+                        {element: <ExperienceForm values={values} setter={setter}/>, key:"thing2"},
+                        {element: <EducationForm values={values} setter={setter}/>, key:"thing4"},
+                        {element: <LangForm values={values} setter={setter}/>, key:"thing5"},
+                        {element: <PortfolioForm values={values} setter={setter}/>, key:"thing6"},
+                        {element: <ReferencesForm values={values} setter={setter}/>, key:"thing7"},
+                        {element: <OthersForm values={values} setter={setter}/>, key:"thing8"},
+                    ]}
+                />
+            </div>
+        </SignupModalContextProvider>
+    </div>;
+};
+
+const AccountButtons= ()=> {
+    const context= useSignupModalContext();
+    const openModal= ()=> {
+        context.setOpen(true);
+    };
+    return <div className="flex gap-2">
+        <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={openModal}>Sign In</button>
+        <button className="bg-green-500 text-black active:bg-red-500 p-1 px-2 rounded-sm" onClick={openModal}>Sign Up</button>
     </div>;
 };
