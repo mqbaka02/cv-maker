@@ -96,7 +96,7 @@ const validateExperiences= (experiences: singleExperienceType[])=> {
     let validExperiences= true;
     const validationResults= {
         experiences: experiences.map((experience)=> {
-            const {validationResults, validExperience} = validateSingleExperience(experience);
+            const {validationResults, validExperience}= validateSingleExperience(experience);
             if (!validExperience) validExperiences= false;
             return validationResults;
         }),
@@ -134,7 +134,7 @@ const validateEducations= (educations: singleEducationType[])=> {
     let validEducations= true;
     const validationResults= {
         education: educations.map((education)=> {
-            const {validationResults, validEducation} = validateSingleEducation(education);
+            const {validationResults, validEducation}= validateSingleEducation(education);
 
             if (!validEducation) validEducations= false;
             return validationResults;

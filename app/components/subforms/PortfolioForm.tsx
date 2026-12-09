@@ -7,7 +7,7 @@ import { TrashIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
-const PortfolioForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const PortfolioForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addItem= ()=> {
         const newPortfolio= [...values.portfolio];

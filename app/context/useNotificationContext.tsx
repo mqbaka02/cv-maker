@@ -12,7 +12,7 @@ type NotificationContextType= {
 
 const NotificationContext= createContext<NotificationContextType|undefined>(undefined);
 
-export const NotificationContextProvider: React.FC<{children: React.ReactNode}> = ({children})=> {
+export const NotificationContextProvider: React.FC<{children: React.ReactNode}>= ({children})=> {
     const [notifications, setNotifications]= React.useState<notificationItem[]|[]>([]);
 
     const timers= React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -54,7 +54,7 @@ export const NotificationContextProvider: React.FC<{children: React.ReactNode}> 
 
 export const useNotifications= ()=> {
     const context= React.useContext(NotificationContext);
-    if (context === undefined) {
+    if (context=== undefined) {
         throw new Error("useNotifications must be used within a NotificationContextProvider");
     }
     return context;

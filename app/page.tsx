@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import PdfComponent from "./components/pdf/PdfComponent";
 import { ValidationResultsProvider } from "./context/useValidationResults";
 
-// const PdfComponent = dynamic(() => import('./components/pdf/PdfComponent'), { ssr: false });
+// const PdfComponent= dynamic(()=> import('./components/pdf/PdfComponent'), { ssr: false });
 
 export default function Home() {
   return (

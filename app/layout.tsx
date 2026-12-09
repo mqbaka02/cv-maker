@@ -4,17 +4,17 @@ import "./globals.css";
 import Providers from "./components/Providers";
 import NotificationsHolder from "./components/NotificationsHolder";
 
-const geistSans = Geist({
+const geistSans= Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
+const geistMono= Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export const metadata: Metadata= {
   title: "Latex CV Maker",
   description: "Generated A Latex ready-to-use resume without writting any Latex code.",
   other: {

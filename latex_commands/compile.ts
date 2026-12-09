@@ -17,7 +17,7 @@ export default async function compileLatex() {
 
     if (!sessionId) return {success: false, message: "No session created yet!"};
     
-    const outputDir = path.resolve(process.cwd(), `${getWorkspaceDir()}/${sessionId}/latex_output`);
+    const outputDir= path.resolve(process.cwd(), `${getWorkspaceDir()}/${sessionId}/latex_output`);
     try{
         await fs.mkdir(outputDir, {recursive: true});
 

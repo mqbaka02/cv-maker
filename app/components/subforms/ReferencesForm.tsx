@@ -8,7 +8,7 @@ import { PhoneInput } from "@/components/reui/phone-input";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
-const ReferencesForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const ReferencesForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addReference= ()=> {
         const newReferences= [...values.references];

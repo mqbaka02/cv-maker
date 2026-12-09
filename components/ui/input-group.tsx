@@ -22,7 +22,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-const inputGroupAddonVariants = cva(
+const inputGroupAddonVariants= cva(
   "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -45,7 +45,7 @@ const inputGroupAddonVariants = cva(
 
 function InputGroupAddon({
   className,
-  align = "inline-start",
+  align= "inline-start",
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
   return (
@@ -54,7 +54,7 @@ function InputGroupAddon({
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
+      onClick={(e)=> {
         if ((e.target as HTMLElement).closest("button")) {
           return
         }
@@ -65,7 +65,7 @@ function InputGroupAddon({
   )
 }
 
-const inputGroupButtonVariants = cva(
+const inputGroupButtonVariants= cva(
   "flex items-center gap-2 text-sm shadow-none",
   {
     variants: {
@@ -85,9 +85,9 @@ const inputGroupButtonVariants = cva(
 
 function InputGroupButton({
   className,
-  type = "button",
-  variant = "ghost",
-  size = "xs",
+  type= "button",
+  variant= "ghost",
+  size= "xs",
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
   VariantProps<typeof inputGroupButtonVariants> & {

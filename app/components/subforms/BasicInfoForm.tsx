@@ -10,7 +10,7 @@ import { useValidationResultsContext } from "@/app/context/useValidationResults"
 
 type keysType= "firstname" | "lastname" | "jobTitle" | "country" | "city" | "county" | "zipcode" | "email" | "summary";
 
-const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
 
@@ -27,7 +27,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="First name"
                 value={values.firstname}
-                onChange={(value) => onChange("firstname", value)}
+                onChange={(value)=> onChange("firstname", value)}
                 name="firstname"
                 size="sm"
 
@@ -37,7 +37,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="Last name"
                 value={values.lastname}
-                onChange={(value) => onChange("lastname", value)}
+                onChange={(value)=> onChange("lastname", value)}
                 name="lastname"
                 size="sm"
 
@@ -49,7 +49,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="Job Title"
                 value={values.jobTitle}
-                onChange={(value) => onChange("jobTitle", value)}
+                onChange={(value)=> onChange("jobTitle", value)}
                 name="jobTitle"
                 size="sm"
 
@@ -61,7 +61,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="Country"
                 value={values.country}
-                onChange={(value) => onChange("country", value)}
+                onChange={(value)=> onChange("country", value)}
                 name="country"
                 size="sm"
                 
@@ -73,7 +73,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="Current City"
                 value={values.city}
-                onChange={(value) => onChange("city", value)}
+                onChange={(value)=> onChange("city", value)}
                 name="city"
                 size="sm"
                 
@@ -83,7 +83,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="County"
                 value={values.county}
-                onChange={(value) => onChange("county", value)}
+                onChange={(value)=> onChange("county", value)}
                 name="county"
                 size="sm"
 
@@ -93,7 +93,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="Postal code"
                 value={values.zipcode}
-                onChange={(value) => onChange("zipcode", value)}
+                onChange={(value)=> onChange("zipcode", value)}
                 name="zipcode"
                 size="sm"
 
@@ -105,7 +105,7 @@ const BasicInfoForm = ({values, setter}: {values: valuesType, setter: SetterMap<
             <Input
                 label="Email"
                 value={values.email}
-                onChange={(value) => onChange("email", value)}
+                onChange={(value)=> onChange("email", value)}
                 name="email"
                 className={"flex-1/3"}
                 size="sm"

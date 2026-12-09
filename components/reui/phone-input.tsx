@@ -21,9 +21,9 @@ import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { GlobeIcon } from "lucide-react"
 
-type PhoneInputSize = "sm" | "default" | "lg"
+type PhoneInputSize= "sm" | "default" | "lg"
 
-const PhoneInputContext = createContext<{
+const PhoneInputContext= createContext<{
   variant: PhoneInputSize
   popupClassName?: string
   scrollAreaClassName?: string
@@ -33,7 +33,7 @@ const PhoneInputContext = createContext<{
   scrollAreaClassName: undefined,
 })
 
-type PhoneInputProps = Omit<
+type PhoneInputProps= Omit<
   React.ComponentProps<"input">,
   "onChange" | "value" | "ref"
 > &
@@ -41,7 +41,7 @@ type PhoneInputProps = Omit<
     BasePhoneInput.Props<typeof BasePhoneInput.default>,
     "onChange" | "variant" | "popupClassName" | "scrollAreaClassName"
   > & {
-    onChange?: (value: BasePhoneInput.Value) => void
+    onChange?: (value: BasePhoneInput.Value)=> void
     variant?: PhoneInputSize
     popupClassName?: string
     scrollAreaClassName?: string
@@ -56,7 +56,7 @@ function PhoneInput({
   value,
   ...props
 }: PhoneInputProps) {
-  const phoneInputSize = variant || "default"
+  const phoneInputSize= variant || "default"
   return (
     <PhoneInputContext.Provider
       value={{ variant: phoneInputSize, popupClassName, scrollAreaClassName }}
@@ -73,7 +73,7 @@ function PhoneInput({
         inputComponent={InputComponent}
         smartCaret={false}
         value={value || undefined}
-        onChange={(value) => onChange?.(value || ("" as BasePhoneInput.Value))}
+        onChange={(value)=> onChange?.(value || ("" as BasePhoneInput.Value))}
         {...props}
       />
     </PhoneInputContext.Provider>
@@ -84,15 +84,15 @@ function InputComponent({
   className,
   ...props
 }: React.ComponentProps<typeof Input>) {
-  const { variant } = useContext(PhoneInputContext)
+  const { variant }= useContext(PhoneInputContext)
 
   return (
     <Input
       className={cn(
         "ring-none! rounded-s-none outline-none! focus:z-1",
-        variant === "sm" &&
+        variant=== "sm" &&
           "h-7",
-        variant === "lg" &&
+        variant=== "lg" &&
           "h-9",
         className
       )}
@@ -101,13 +101,13 @@ function InputComponent({
   )
 }
 
-type CountryEntry = { label: string; value: BasePhoneInput.Country | undefined }
+type CountryEntry= { label: string; value: BasePhoneInput.Country | undefined }
 
-type CountrySelectProps = {
+type CountrySelectProps= {
   disabled?: boolean
   value: BasePhoneInput.Country
   options: CountryEntry[]
-  onChange: (country: BasePhoneInput.Country) => void
+  onChange: (country: BasePhoneInput.Country)=> void
 }
 
 function CountrySelect({
@@ -116,16 +116,16 @@ function CountrySelect({
   options: countryList,
   onChange,
 }: CountrySelectProps) {
-  const { variant, popupClassName } = useContext(PhoneInputContext)
-  const [searchValue, setSearchValue] = useState("")
+  const { variant, popupClassName }= useContext(PhoneInputContext)
+  const [searchValue, setSearchValue]= useState("")
 
   // Only countries with a code render as rows (the library's "International"
   // option has none), so the rows, the empty state and the list's guard below
   // count the same entries.
-  const filteredCountries = useMemo(() => {
-    const query = searchValue.toLowerCase()
+  const filteredCountries= useMemo(()=> {
+    const query= searchValue.toLowerCase()
     return countryList.filter(
-      ({ value, label }) => value && label.toLowerCase().includes(query)
+      ({ value, label })=> value && label.toLowerCase().includes(query)
     )
   }, [countryList, searchValue])
 
@@ -133,7 +133,7 @@ function CountrySelect({
     <Combobox
       items={filteredCountries}
       value={selectedCountry || ""}
-      onValueChange={(country: BasePhoneInput.Country | null) => {
+      onValueChange={(country: BasePhoneInput.Country | null)=> {
         if (country) {
           onChange(country)
         }
@@ -169,7 +169,7 @@ function CountrySelect({
         <ComboboxInput
           placeholder="e.g. United States"
           value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
+          onChange={(e)=> setSearchValue(e.target.value)}
           showTrigger={false}
           className="border-input focus-visible:border-border rounded-none border-0 px-0 py-2.5 shadow-none ring-0! outline-none! focus-visible:ring-0 focus-visible:ring-offset-0"
         />
@@ -186,7 +186,7 @@ function CountrySelect({
             <div className="relative flex max-h-[inherit]">
               <div className="p-1 flex max-h-[inherit] w-full scroll-pt-2 scroll-pb-2 flex-col overscroll-contain">
                 <ScrollArea className="size-full min-h-0 **:data-[slot=scroll-area-scrollbar]:m-0 [&_[data-slot=scroll-area-viewport]]:h-full [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
-                  {filteredCountries.map((item: CountryEntry) =>
+                  {filteredCountries.map((item: CountryEntry)=>
                     item.value ? (
                       <ComboboxItem
                         key={item.value}
@@ -215,7 +215,7 @@ function CountrySelect({
 }
 
 function FlagComponent({ country, countryName }: BasePhoneInput.FlagProps) {
-  const Flag = flags[country]
+  const Flag= flags[country]
 
   return (
     <span className="flex h-4 w-4 items-center justify-center [&_svg:not([class*='size-'])]:size-full! [&_svg:not([class*='size-'])]:rounded-[5px]">

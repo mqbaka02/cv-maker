@@ -6,7 +6,7 @@ import ExtensibleFormArray from "./ExtensibleFormArray";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
-const OthersForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const OthersForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addItem= ()=> {
         const newExtras= [...values.extras];

@@ -9,7 +9,7 @@ import { useValidationResultsContext } from "@/app/context/useValidationResults"
 
 
 
-const LangForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const LangForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addLang= ()=> {
         const newLanguages= [...values.languages];
@@ -109,7 +109,7 @@ const SingleLangForm= ({value, currentValues, setter}: {
                 value={value.level}
                 onChange={onLevelChange}
             >
-                {(item) => (
+                {(item)=> (
                     <Select.Item id={item.id}>
                         {item.label}
                     </Select.Item>

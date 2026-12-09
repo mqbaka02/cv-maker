@@ -29,7 +29,7 @@ function ScrollArea({
 
 function ScrollBar({
   className,
-  orientation = "vertical",
+  orientation= "vertical",
   ...props
 }: ScrollAreaPrimitive.Scrollbar.Props) {
   return (

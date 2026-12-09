@@ -17,8 +17,8 @@ const validatePhoneNumber= (s: string, identifier?: string)=> {
     }
 };
 
-const validateEmail = (s: string, identifier?: string) => {
-    const EMAIL_REGEX = /^[A-Za-z0-9_%+'-]+(?:\.[A-Za-z0-9_%+'-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
+const validateEmail= (s: string, identifier?: string)=> {
+    const EMAIL_REGEX= /^[A-Za-z0-9_%+'-]+(?:\.[A-Za-z0-9_%+'-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 
     if (s.split('@')[0].length > 64) return {message: `${identifier ? identifier : "Email"} is not a valid email`, valid: false};
 

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/input-group"
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
 
-const Combobox = ComboboxPrimitive.Root
+const Combobox= ComboboxPrimitive.Root
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
@@ -52,9 +52,9 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
 function ComboboxInput({
   className,
   children,
-  disabled = false,
-  showTrigger = true,
-  showClear = false,
+  disabled= false,
+  showTrigger= true,
+  showClear= false,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean
@@ -86,10 +86,10 @@ function ComboboxInput({
 
 function ComboboxContent({
   className,
-  side = "bottom",
-  sideOffset = 6,
-  align = "start",
-  alignOffset = 0,
+  side= "bottom",
+  sideOffset= 6,
+  align= "start",
+  alignOffset= 0,
   anchor,
   ...props
 }: ComboboxPrimitive.Popup.Props &
@@ -232,7 +232,7 @@ function ComboboxChips({
 function ComboboxChip({
   className,
   children,
-  showRemove = true,
+  showRemove= true,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean

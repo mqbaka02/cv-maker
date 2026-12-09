@@ -12,7 +12,7 @@ function hasResizeObserver() {
 /**
  * The options for the useResizeObserver hook.
  */
-type useResizeObserverOptionsType<T> = {
+type useResizeObserverOptionsType<T>= {
     /**
      * The ref to the element to observe.
      */
@@ -24,7 +24,7 @@ type useResizeObserverOptionsType<T> = {
     /**
      * The callback function to call when the size changes.
      */
-    onResize: () => void;
+    onResize: ()=> void;
 };
 
 /**
@@ -32,10 +32,10 @@ type useResizeObserverOptionsType<T> = {
  * @param options - The options for the hook.
  */
 export function useResizeObserver<T extends Element>(options: useResizeObserverOptionsType<T>) {
-    const { ref, box, onResize } = options;
+    const { ref, box, onResize }= options;
 
-    useEffect(() => {
-        const element = ref?.current;
+    useEffect(()=> {
+        const element= ref?.current;
         if (!element) {
             return;
         }
@@ -43,11 +43,11 @@ export function useResizeObserver<T extends Element>(options: useResizeObserverO
         if (!hasResizeObserver()) {
             window.addEventListener("resize", onResize, false);
 
-            return () => {
+            return ()=> {
                 window.removeEventListener("resize", onResize, false);
             };
         } else {
-            const resizeObserverInstance = new window.ResizeObserver((entries) => {
+            const resizeObserverInstance= new window.ResizeObserver((entries)=> {
                 if (!entries.length) {
                     return;
                 }
@@ -57,7 +57,7 @@ export function useResizeObserver<T extends Element>(options: useResizeObserverO
 
             resizeObserverInstance.observe(element, { box });
 
-            return () => {
+            return ()=> {
                 if (element) {
                     resizeObserverInstance.unobserve(element);
                 }

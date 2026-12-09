@@ -13,14 +13,14 @@ export default function useValues<T extends Record<string, any>>(
     }
 ) {
     // Always start with initialValues so SSR and initial client render match
-    const [values, setValues] = useState<T>(initialValues);
+    const [values, setValues]= useState<T>(initialValues);
 
     // Load from localStorage AFTER hydration completes
-    useEffect(() => {
+    useEffect(()=> {
         if (!options?.useDraft) return;
-        const saved = getLocalStorage<T>(options.storageName);
+        const saved= getLocalStorage<T>(options.storageName);
         if (saved) {
-            setValues((prev) => ({ ...prev, ...saved }));
+            setValues((prev)=> ({ ...prev, ...saved }));
         }
     }, [options?.useDraft, options?.storageName]);
 
@@ -37,11 +37,11 @@ export default function useValues<T extends Record<string, any>>(
     },[values]);
 
     // Memoize setter so function references stay stable across renders
-    const setter= useMemo(() => {
-        return (Object.keys(initialValues) as Array<keyof T>).reduce((acc, key) => {
-            acc[key] = (value: T[typeof key]) => {
-                setValues((prev) => {
-                    const newValues = { ...prev, [key]: value };
+    const setter= useMemo(()=> {
+        return (Object.keys(initialValues) as Array<keyof T>).reduce((acc, key)=> {
+            acc[key]= (value: T[typeof key])=> {
+                setValues((prev)=> {
+                    const newValues= { ...prev, [key]: value };
                     // console.log("key", value);
                     return newValues;
                 });
@@ -54,12 +54,12 @@ export default function useValues<T extends Record<string, any>>(
 }
 
 function updateLocalStorage<T>(data: T, name: string) {
-    if (typeof window === "undefined") return;
+    if (typeof window=== "undefined") return;
     localStorage.setItem(name, JSON.stringify(data));
 }
 
 function getLocalStorage<T>(name: string): T | undefined {
-    if (typeof window === "undefined") return undefined;
-    const stringifiedData = localStorage.getItem(name);
+    if (typeof window=== "undefined") return undefined;
+    const stringifiedData= localStorage.getItem(name);
     return stringifiedData ? (JSON.parse(stringifiedData) as T) : undefined;
 }

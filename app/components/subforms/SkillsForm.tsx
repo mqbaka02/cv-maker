@@ -8,10 +8,10 @@ import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
-const SkillsForm = ({values, setter}: {
+const SkillsForm= ({values, setter}: {
     values: valuesType,
     setter: SetterMap<valuesType>
-}) => {
+})=> {
     const addSkillSet= ()=> {
         const newSkillsets= [...values.skillsets];
         newSkillsets.push({

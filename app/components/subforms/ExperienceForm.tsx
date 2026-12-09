@@ -13,7 +13,7 @@ import { useValidationResultsContext } from "@/app/context/useValidationResults"
 
 
 
-const ExperienceForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const ExperienceForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addExperience= ()=> {
         const newExperiences= [...values.experiences];

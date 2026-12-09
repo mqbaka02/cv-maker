@@ -11,7 +11,7 @@ import { parseDate } from "@internationalized/date";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 
 
-const EducationForm = ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>}) => {
+const EducationForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addEducation= ()=> {
         const newEducation= [...values.education];

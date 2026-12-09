@@ -1,24 +1,24 @@
 "use client";
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
-type PdfVersionContextType = {
+type PdfVersionContextType= {
     version: string;
-    refreshPDF: () => void;
+    refreshPDF: ()=> void;
 };
 
 
-const PDFVersionContext = createContext<PdfVersionContextType | null>(null);
+const PDFVersionContext= createContext<PdfVersionContextType | null>(null);
 
 function PDFVersionProvider({ children }: { children: React.ReactNode }) {
-    const [version, setVersion] = useState("0");
+    const [version, setVersion]= useState("0");
 
-    const refreshPDF = useCallback(() => {
+    const refreshPDF= useCallback(()=> {
         setVersion(String(Date.now()));
     }, []);
 
 
-    const value = useMemo(
-        () => ({ version, refreshPDF }),
+    const value= useMemo(
+        ()=> ({ version, refreshPDF }),
         [version, refreshPDF],
     );
 
@@ -26,7 +26,7 @@ function PDFVersionProvider({ children }: { children: React.ReactNode }) {
 }
 
 function usePdfVersionContext() {
-    const context = useContext(PDFVersionContext);
+    const context= useContext(PDFVersionContext);
     if (!context) throw new Error("Context missing!");
     return context;
 }
