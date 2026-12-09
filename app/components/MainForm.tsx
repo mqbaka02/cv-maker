@@ -26,6 +26,10 @@ import SkillsForm from "./subforms/SkillsForm";
 import TabSwitcher from "./tabs/TabSwitcher";
 import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
+import useAuthContext from "../context/useAuthContext";
+import { Avatar } from "@/untitledui/base/avatar/avatar";
+import { AvatarLabelGroup } from "@/untitledui/base/avatar/avatar-label-group";
+import { capitalizeFirstLetter } from "@/lib/utils";
 
 
 const initialValues: valuesType= {
@@ -184,6 +188,8 @@ export default function MainForm() {
         setOn(true);
     };
 
+    const authContext= useAuthContext();
+
     return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
         <SignupModalContextProvider>
         <SigninModalContextProvider>
@@ -195,7 +201,18 @@ export default function MainForm() {
                         <button className="active:bg-white text-black bg-red-500 p-1 px-2 rounded-sm" onClick={cleanOutput}>Clean</button>
                         <button className="active:bg-red text-black bg-white border border-black p-1 px-2 rounded-sm lg:hidden block" onClick={displayDocument}><DocumentIcon className="w-6 h-6" /></button>
                     </div>
-                    <AccountButtons />
+                    <div className="grow-1 shrink-0 w-full flex-1"></div>
+                    {
+                        authContext.user?
+                        <AvatarLabelGroup
+                            size="md"
+                            title={authContext.user.firstname && authContext.user.lastname ? `${capitalizeFirstLetter(authContext.user.firstname)} ${capitalizeFirstLetter(authContext.user.lastname)}` : capitalizeFirstLetter(authContext.user.username)}
+                            subtitle={`@${authContext.user.username}`}
+                            className="ml-auto w-max"
+                        />
+                        :
+                        <AccountButtons />
+                    }
                 </div>
                 
                 <Tabs selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} className={"overflow-parent grow-0"}>

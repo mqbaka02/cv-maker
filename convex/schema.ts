@@ -8,7 +8,7 @@ export default defineSchema({
         firstname: v.optional((v.string())),
         lastname: v.optional((v.string())),
         passwordHash: v.string(),
-        emailVerified: v.optional(v.number()), // Unix timestamp
+        emailVerified: v.optional(v.number()), // Unix timestamp, undefined means not verified and the value is the time when it was verified
         createdAt: v.number(),
         modifiedAt: v.number(),
     })
