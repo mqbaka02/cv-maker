@@ -32,7 +32,7 @@ export default function usePdfFetch(path: string) {
             const blob= await response.blob();
 
             const objectUrl= URL.createObjectURL(blob);
-            console.log("OBJ URL : ", objectUrl);
+            // console.log("OBJ URL : ", objectUrl);
             setObjUrl(objectUrl);
         }
         try{

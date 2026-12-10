@@ -5,8 +5,6 @@ import PdfComponent from "./components/pdf/PdfComponent";
 import { PDFVersionProvider } from "./context/usePdfVersionContext";
 import { ValidationResultsProvider } from "./context/useValidationResults";
 
-// const PdfComponent= dynamic(()=> import('./components/pdf/PdfComponent'), { ssr: false });
-
 export default function Home() {
   return (
     <div className="h-full w-full min-h-[100dvh] flex items-center justify-center">

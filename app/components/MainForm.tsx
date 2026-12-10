@@ -122,6 +122,7 @@ export default function MainForm() {
             });
             return;
         }
+        
         const result= await compileLatex();
         if (result.success) {
             addNotification({

@@ -6,19 +6,11 @@ import { writeIntoFile } from "./writeFile";
 
 const WORKSPACE_DIR= getWorkspaceDir();
 
-// const getSessionId= async ()=> {
-//     const cookieStore= await cookies();
-
-//     const sessionId= cookieStore.get("public_session_id")?.value;
-//     if (!sessionId) throw new Error("Missing cookie");
-
-//     return sessionId;
-// };
-
 const createMainLatexFile= async (sections: includedSectionsType)=> {
     const sessionId= await getSessionId();
 
     if (!sessionId) throw new Error("SESSION ID IS MISSING!");
+    
     // Read the content to write from the one in the main folder
     const latex_snippet= buildMainSnippet(sections, sessionId);
 
