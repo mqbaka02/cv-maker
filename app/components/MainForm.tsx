@@ -209,12 +209,6 @@ export default function MainForm() {
                             title={authContext.user.firstname && authContext.user.lastname ? [authContext.user.firstname, authContext.user.lastname] : [authContext.user.username]}
                             subtitle={authContext.user.username}
                         />
-                        // <AvatarLabelGroup
-                        //     size="md"
-                        //     title={authContext.user.firstname && authContext.user.lastname ? `${capitalizeFirstLetter(authContext.user.firstname)} ${capitalizeFirstLetter(authContext.user.lastname)}` : capitalizeFirstLetter(authContext.user.username)}
-                        //     subtitle={`@${authContext.user.username}`}
-                        //     className="ml-auto w-max"
-                        // />
                         :
                         <AccountButtons />
                     }

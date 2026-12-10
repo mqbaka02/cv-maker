@@ -6,8 +6,8 @@ export default function usePdfFetch(path: string) {
     const [errorMessage, setErrorMessage]= useState<string | null>(null);
 
     useEffect(()=> {
-        setLoading(true);
         async function doTheFetch (url: string) {
+            setLoading(true);
             const response= await fetch(url);
             if (!response.ok) {
                 if (response.status=== 401){
@@ -23,6 +23,7 @@ export default function usePdfFetch(path: string) {
                     return;
                 }
             }
+            setErrorMessage(null);
 
             const blob= await response.blob();
 
