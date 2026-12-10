@@ -30,6 +30,7 @@ import useAuthContext from "../context/useAuthContext";
 import { Avatar } from "@/untitledui/base/avatar/avatar";
 import { AvatarLabelGroup } from "@/untitledui/base/avatar/avatar-label-group";
 import { capitalizeFirstLetter } from "@/lib/utils";
+import AvatarButton from "./ui/AvatarButton";
 
 
 const initialValues: valuesType= {
@@ -195,7 +196,7 @@ export default function MainForm() {
         <SigninModalContextProvider>
             <div className="flex flex-col gap-6 bg-white/30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
                 <div className="flex flex-col sm:flex-row justify-between">
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 items-center">
                         <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={compile}>Compile</button>
                         <button className="bg-green-500 text-black active:bg-red-500 p-1 px-2 rounded-sm" onClick={saveValues}>Save</button>
                         <button className="active:bg-white text-black bg-red-500 p-1 px-2 rounded-sm" onClick={cleanOutput}>Clean</button>
@@ -204,12 +205,16 @@ export default function MainForm() {
                     <div className="grow-1 shrink-0 w-full flex-1"></div>
                     {
                         authContext.user?
-                        <AvatarLabelGroup
-                            size="md"
-                            title={authContext.user.firstname && authContext.user.lastname ? `${capitalizeFirstLetter(authContext.user.firstname)} ${capitalizeFirstLetter(authContext.user.lastname)}` : capitalizeFirstLetter(authContext.user.username)}
-                            subtitle={`@${authContext.user.username}`}
-                            className="ml-auto w-max"
+                        <AvatarButton
+                            title={authContext.user.firstname && authContext.user.lastname ? [authContext.user.firstname, authContext.user.lastname] : [authContext.user.username]}
+                            subtitle={authContext.user.username}
                         />
+                        // <AvatarLabelGroup
+                        //     size="md"
+                        //     title={authContext.user.firstname && authContext.user.lastname ? `${capitalizeFirstLetter(authContext.user.firstname)} ${capitalizeFirstLetter(authContext.user.lastname)}` : capitalizeFirstLetter(authContext.user.username)}
+                        //     subtitle={`@${authContext.user.username}`}
+                        //     className="ml-auto w-max"
+                        // />
                         :
                         <AccountButtons />
                     }

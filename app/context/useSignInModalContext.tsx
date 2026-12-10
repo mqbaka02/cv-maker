@@ -46,6 +46,7 @@ export function SigninModalContextProvider({children}: {children: React.ReactNod
 
         startTransition(()=> {
             formAction(formData);
+            setOpen(false);
         });
     };
 
