@@ -4,8 +4,9 @@ import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { AuthActionState } from "./types";
 import { api } from "@/convex/_generated/api";
 import crypto from "node:crypto";
-import { hashToken, SESSION_COOKIE_NAME, SESSION_TTL_MS } from "../api/auth/constants";
+import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from "../api/auth/constants";
 import { cookies } from "next/headers";
+import { hashToken } from "../api/auth/hashToken";
 
 const logUserIn= async (identifier: string, password: string)=> {
     const authResult= await fetchQuery(api.users.verifyLogin, {

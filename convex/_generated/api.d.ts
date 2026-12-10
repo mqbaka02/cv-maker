@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as hash from "../hash.js";
+import type * as resumes from "../resumes.js";
 import type * as sessions from "../sessions.js";
 import type * as users from "../users.js";
 
@@ -18,6 +20,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  hash: typeof hash;
+  resumes: typeof resumes;
   sessions: typeof sessions;
   users: typeof users;
 }>;
