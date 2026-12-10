@@ -91,8 +91,60 @@ export default function MainForm() {
     const {addNotification}= useNotifications();
     
     const {refreshPDF}= usePdfVersionContext();
+    const saveValues= async ()=> {
+        const validation_results= validateValues(values);
+        validationSetter(validation_results);
+        console.log("VALIDATION :", validation_results);
+
+        if (!validation_results.allvalid) {
+            addNotification({
+                title: "Some of the fields are invalid",
+                message: "Validation failed. Please check the form for errors.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
+
+        // Mandatory sections: skills, education
+        if (values.skillsets.length=== 0){
+            addNotification({
+                title: "The Skills section is empty",
+                message: "Your changes has been saved but you need to add some skills before compiling.",
+                type: "error",
+                duration: 0,
+            });
+        }
+        if (values.education.length=== 0){
+            addNotification({
+                title: "The Education section is empty",
+                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
+                type: "error",
+                duration: 0,
+            });
+        }
+        
+        const result= await save(values);
+        if (result.success) {
+            addNotification({
+                title: "Saved",
+                message: "The latex file has been saved successfully.",
+                type: "success",
+                duration: 5_000
+            });
+        } else {
+            console.error("Save failed:", result.message);
+            addNotification({
+                title: "Error",
+                message: "Save failed:" + result.message,
+                type: "error",
+                duration: 5_000
+            });
+        }
+    };
 
     const compile= async ()=> {
+        await saveValues();
         if (!validationResults.allvalid) {
             addNotification({
                 title: "Some fields are invalid",
@@ -156,57 +208,6 @@ export default function MainForm() {
             addNotification({
                 title: "Error",
                 message: "Cleaning failed:" + result.message,
-                type: "error",
-                duration: 5_000
-            });
-        }
-    };
-    const saveValues= async ()=> {
-        const validation_results= validateValues(values);
-        validationSetter(validation_results);
-        console.log("VALIDATION :", validation_results);
-
-        if (!validation_results.allvalid) {
-            addNotification({
-                title: "Some of the fields are invalid",
-                message: "Validation failed. Please check the form for errors.",
-                type: "error",
-                duration: 0,
-            });
-            return;
-        }
-
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Your changes has been saved but you need to add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
-        }
-        
-        const result= await save(values);
-        if (result.success) {
-            addNotification({
-                title: "Done",
-                message: "The latex file has been saved successfully.",
-                type: "success",
-                duration: 5_000
-            });
-        } else {
-            console.error("Save failed:", result.message);
-            addNotification({
-                title: "Error",
-                message: "Save failed:" + result.message,
                 type: "error",
                 duration: 5_000
             });
