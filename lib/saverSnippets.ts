@@ -1,23 +1,24 @@
-import { buildEducationSnippet, buildExperienceSnippet, buildExtraSnippets, buildInfoSnipet, buildLangSnippet, buildMainSnippet, buildPortfolioSnippet, buildReferencesSnippet, buildSkillsSnippet, buildSummarySnippet, templateMappings } from "@/string_templates/templates";
-import { writeIntoFile } from "./writeFile";
 import { includedSectionsType, infoType, langType, portfolioItemType, singleEducationType, singleExperienceType, singleExtraType, singleReferenceType, singleSkillsetType } from "@/app/types/data";
-import { cookies } from "next/headers";
+import { buildEducationSnippet, buildExperienceSnippet, buildExtraSnippets, buildInfoSnipet, buildLangSnippet, buildMainSnippet, buildPortfolioSnippet, buildReferencesSnippet, buildSkillsSnippet, buildSummarySnippet, templateMappings } from "@/string_templates/templates";
+import { getSessionId } from "./auth";
 import getWorkspaceDir from "./getWorkspaceDir";
+import { writeIntoFile } from "./writeFile";
 
 const WORKSPACE_DIR= getWorkspaceDir();
 
-const getSessionId= async ()=> {
-    const cookieStore= await cookies();
+// const getSessionId= async ()=> {
+//     const cookieStore= await cookies();
 
-    const sessionId= cookieStore.get("public_session_id")?.value;
-    if (!sessionId) throw new Error("Missing cookie");
+//     const sessionId= cookieStore.get("public_session_id")?.value;
+//     if (!sessionId) throw new Error("Missing cookie");
 
-    return sessionId;
-};
+//     return sessionId;
+// };
 
 const createMainLatexFile= async (sections: includedSectionsType)=> {
     const sessionId= await getSessionId();
 
+    if (!sessionId) throw new Error("SESSION ID IS MISSING!");
     // Read the content to write from the one in the main folder
     const latex_snippet= buildMainSnippet(sections, sessionId);
 
@@ -89,14 +90,7 @@ const saveExtras= async (extras: singleExtraType[])=> {
 };
 
 export {
-    createMainLatexFile,
-    saveInfo,
-    saveSummary,
-    saveSkills,
-    saveExperiences,
-    saveEducation,
-    saveLang,
+    createMainLatexFile, saveEducation, saveExperiences, saveExtras, saveInfo, saveLang,
     savePortfolio,
-    saveReferences,
-    saveExtras,
+    saveReferences, saveSkills, saveSummary
 };

@@ -1,5 +1,6 @@
 "use server";
 
+import { getSessionId } from "@/lib/auth";
 import getWorkspaceDir from "@/lib/getWorkspaceDir";
 import { cookies } from "next/headers";
 import { execFile } from "node:child_process";
@@ -13,7 +14,8 @@ export default async function compileLatex() {
 
     const cookieStore= await cookies();
 
-    const sessionId= cookieStore.get("public_session_id")?.value;
+    // const sessionId= cookieStore.get("public_session_id")?.value;
+    const sessionId= await getSessionId();
 
     if (!sessionId) return {success: false, message: "No session created yet!"};
     

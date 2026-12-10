@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import MainForm from "./components/MainForm";
-import { PDFVersionProvider } from "./context/usePdfVersionContext";
-import dynamic from "next/dynamic";
 import PdfComponent from "./components/pdf/PdfComponent";
+import { PDFVersionProvider } from "./context/usePdfVersionContext";
 import { ValidationResultsProvider } from "./context/useValidationResults";
 
 // const PdfComponent= dynamic(()=> import('./components/pdf/PdfComponent'), { ssr: false });

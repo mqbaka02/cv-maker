@@ -8,9 +8,12 @@ import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { AcademicCapIcon, BriefcaseIcon, DocumentIcon, FolderOpenIcon, GlobeEuropeAfricaIcon, IdentificationIcon, TrophyIcon, UsersIcon, WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
 import { Key } from "react-aria-components";
+import useAuthContext from "../context/useAuthContext";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
 import { useNotifications } from "../context/useNotificationContext";
 import { usePdfVersionContext } from "../context/usePdfVersionContext";
+import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
+import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import { useValidationResultsContext } from "../context/useValidationResults";
 import useValues from "../hooks/useValues";
 import { valuesType } from "../types/data";
@@ -24,12 +27,6 @@ import PortfolioForm from "./subforms/PortfolioForm";
 import ReferencesForm from "./subforms/ReferencesForm";
 import SkillsForm from "./subforms/SkillsForm";
 import TabSwitcher from "./tabs/TabSwitcher";
-import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
-import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
-import useAuthContext from "../context/useAuthContext";
-import { Avatar } from "@/untitledui/base/avatar/avatar";
-import { AvatarLabelGroup } from "@/untitledui/base/avatar/avatar-label-group";
-import { capitalizeFirstLetter } from "@/lib/utils";
 import AvatarButton from "./ui/AvatarButton";
 
 
@@ -105,6 +102,26 @@ export default function MainForm() {
             });
             return;
         }
+
+        // Mandatory sections: skills, education
+        if (values.skillsets.length=== 0){
+            addNotification({
+                title: "The Skills section is empty",
+                message: "Please add some skills before compiling.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
+        if (values.education.length=== 0){
+            addNotification({
+                title: "The Education section is empty",
+                message: "Please indicate your cursus before compiling.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
         const result= await compileLatex();
         if (result.success) {
             addNotification({
@@ -156,6 +173,24 @@ export default function MainForm() {
                 duration: 0,
             });
             return;
+        }
+
+        // Mandatory sections: skills, education
+        if (values.skillsets.length=== 0){
+            addNotification({
+                title: "The Skills section is empty",
+                message: "Your changes has been saved but you need to add some skills before compiling.",
+                type: "error",
+                duration: 0,
+            });
+        }
+        if (values.education.length=== 0){
+            addNotification({
+                title: "The Education section is empty",
+                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
+                type: "error",
+                duration: 0,
+            });
         }
         
         const result= await save(values);

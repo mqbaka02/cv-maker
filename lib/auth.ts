@@ -17,3 +17,19 @@ export async function getCurrentUser () {
 
     return user;
 };
+
+/**
+ * Returns the session cookie which will be the public_session_id cookie value if
+ * the user is not logged in and the app_session cookie oitherwise
+ */
+export const getSessionId= async ()=> {
+    const cookieStore= await cookies();
+
+    const rawToken= cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (rawToken) return rawToken;
+
+    const sessionId= cookieStore.get("public_session_id")?.value;
+    if (!sessionId) return null;
+
+    return sessionId;
+};

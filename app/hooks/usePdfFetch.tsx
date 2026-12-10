@@ -23,6 +23,10 @@ export default function usePdfFetch(path: string) {
                     return;
                 }
             }
+
+            // Set this back to null when everything is alright
+            // In the PdfComponent, error message gets displayed anytime it is non-null
+            // So forgetting the next line would prevent any future succesful fetches from showing up
             setErrorMessage(null);
 
             const blob= await response.blob();
