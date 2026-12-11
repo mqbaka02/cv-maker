@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { internalQuery, mutation } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { SESSION_TTL_MS } from "@/app/api/auth/constants";
 
 export const createSession= mutation({
@@ -33,6 +33,42 @@ export const deleteSession= mutation({
 
         const result= await context.db.delete("sessions", theSession._id);
         return result;
+    },
+});
+
+export const deleteExpiredSessions= internalMutation({
+    args: {},
+
+    handler: async (context, args)=> {
+        const now= Date.now();
+
+        const allSessions= await context.db.query("sessions").collect();
+        allSessions.forEach(async session=> {
+            // This should be safe since a session is refreshed everytime the user visits the page
+            // And An user cannot use an expired session anyway since
+            // Session expiration is checked before the user uses it
+            if (session.expireAt< now) {
+                await context.db.delete("sessions", session._id);
+                return null;
+            }
+        });
+    },
+});
+
+export const getActiveIds= query({
+    args: {
+        secret: v.string(),
+    },
+
+    handler: async (context, args)=> {
+        if (args.secret!== process.env.LCM_CLEANUP_SECRET)
+            throw new Error("Secret is missing, check .env");
+
+        const allSessions= await context.db.query("sessions").collect();
+
+        return allSessions.map(s=> ({
+            tokenHash: s.tokenHash,
+        }));
     },
 });
 
