@@ -1,4 +1,6 @@
-import { getCurrentUser } from "@/lib/auth";
+"use server";
+
+import { getCurrentUser } from "../actions/auth";
 import { AuthContextProvider } from "../context/useAuthContext";
 
 export default async function AuthProviderWrapper({children}: {children: React.ReactNode}) {

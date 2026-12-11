@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from "../api/auth/constants";
 import { cookies } from "next/headers";
 import { hashToken } from "../api/auth/hashToken";
+import { connection } from "next/server";
 
 const logUserIn= async (identifier: string, password: string)=> {
     const authResult= await fetchQuery(api.users.verifyLogin, {
@@ -85,7 +86,7 @@ export async function registerAction(
             lastname,
         });
 
-        logUserIn(username, password);
+        await logUserIn(username, password);
         return {};
 
     } catch (error) {
@@ -118,4 +119,31 @@ export async function logoutAction (): Promise<void> {
     });
 
     //redirect??
+};
+
+
+export async function getCurrentUser () {
+    await connection();
+    const cookieStore= await cookies();
+
+    const rawToken= cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (!rawToken) return null;
+
+    const user= await fetchMutation(api.sessions.checkSession, {
+        tokenHash: hashToken(rawToken),
+    });
+
+    // Add 7 more days to cookie lifeTime:
+    // const expireAt= Date.now() + SESSION_TTL_MS;
+
+    // cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
+    //     httpOnly: true,
+    //     sameSite: "lax",
+    //     secure: process.env.NODE_ENV=== "production",
+    //     path: "/",
+    //     expires: new Date(expireAt),
+    //     maxAge: 60 * 60 * 24 * 7,
+    // });
+
+    return user;
 };

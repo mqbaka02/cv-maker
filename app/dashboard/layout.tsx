@@ -1,7 +1,7 @@
-import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Loader from "../components/Loader";
+import { getCurrentUser } from "../actions/auth";
 
 export default function Layout({ children }: LayoutProps<"/">) {
     return (
@@ -15,7 +15,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
 };
 
 async function RedirectIfNotConnected({ children }: {children: React.ReactNode}) {
-    
+
     const user= await getCurrentUser();
     if (!user)
         redirect("/");

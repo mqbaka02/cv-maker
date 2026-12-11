@@ -3,9 +3,11 @@ import { hashToken } from "@/app/api/auth/hashToken";
 import { api } from "@/convex/_generated/api";
 import { fetchMutation } from "convex/nextjs";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import "server-only";
 
 export async function getCurrentUser () {
+    await connection();
     const cookieStore= await cookies();
 
     const rawToken= cookieStore.get(SESSION_COOKIE_NAME)?.value;
