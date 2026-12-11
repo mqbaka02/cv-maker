@@ -3,7 +3,8 @@ import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { hashToken, SESSION_COOKIE_NAME, SESSION_TTL_MS } from "../constants";
+import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from "../constants";
+import { hashToken } from "../hashToken";
 
 
 export async function POST(req: Request) {
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
             secure: process.env.NODE_ENV=== "production",
             path: "/",
             expires: new Date(expireAt),
+            maxAge: 60 * 60 * 24 * 7,
         });
 
         return NextResponse.json({ ok: true });

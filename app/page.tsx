@@ -1,11 +1,18 @@
 "use client";
 
+import { redirect } from "next/navigation";
 import MainForm from "./components/MainForm";
 import PdfComponent from "./components/pdf/PdfComponent";
+import useAuthContext from "./context/useAuthContext";
 import { PDFVersionProvider } from "./context/usePdfVersionContext";
 import { ValidationResultsProvider } from "./context/useValidationResults";
 
 export default function Home() {
+  
+  const userContext= useAuthContext();
+  if (!!userContext.user)
+    redirect("/dashboard");
+
   return (
     <div className="h-full w-full min-h-[100dvh] flex items-center justify-center">
       <main className="w-full flex flex-col gap-0">

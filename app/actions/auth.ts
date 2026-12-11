@@ -37,6 +37,7 @@ const logUserIn= async (identifier: string, password: string)=> {
         secure: process.env.NODE_ENV=== "production",
         path: "/",
         expires: new Date(expireAt),
+        maxAge: 60 * 60 * 24 * 7,
     });
 };
 

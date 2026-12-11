@@ -94,8 +94,10 @@ export default defineSchema({
         userId: v.id("users"),
         tokenHash: v.string(),
         expireAt: v.number(),
+        lastActivity: v.number(),
     })
     .index("by_user_id", ["userId"])
+    .index("by_expiration", ["expireAt"])
     .index("by_token", ["tokenHash"]),
 
     resumes: defineTable({

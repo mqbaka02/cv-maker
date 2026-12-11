@@ -1,4 +1,4 @@
-import { SESSION_COOKIE_NAME } from "@/app/api/auth/constants";
+import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from "@/app/api/auth/constants";
 import { hashToken } from "@/app/api/auth/hashToken";
 import { api } from "@/convex/_generated/api";
 import { fetchMutation } from "convex/nextjs";
@@ -13,6 +13,18 @@ export async function getCurrentUser () {
 
     const user= await fetchMutation(api.sessions.checkSession, {
         tokenHash: hashToken(rawToken),
+    });
+
+    // Add 7 more days to cookie lifeTime:
+    const expireAt= Date.now() + SESSION_TTL_MS;
+
+    cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV=== "production",
+        path: "/",
+        expires: new Date(expireAt),
+        maxAge: 60 * 60 * 24 * 7,
     });
 
     return user;

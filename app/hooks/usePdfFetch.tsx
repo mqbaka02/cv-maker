@@ -11,7 +11,7 @@ export default function usePdfFetch(path: string) {
             const response= await fetch(url);
             if (!response.ok) {
                 if (response.status=== 401){
-                    setErrorMessage("No active sessions.");
+                    setErrorMessage("No active sessions. A session has been created automatically for you, you can start filling the form out and save.");
                     return;
                 }
                 if (response.status=== 404){
