@@ -105,6 +105,7 @@ export const checkSession= mutation({
             firstname: result.firstname,
             email: result.email,
             emailVerified: result.emailVerified,
+            id: result._id,
         }
         : null;
     },

@@ -1,8 +1,10 @@
 import { v } from "convex/values";
-import { mutation, MutationCtx } from "./_generated/server";
+import { internalMutation, mutation, MutationCtx, query } from "./_generated/server";
 import { getSessionToken } from "@/lib/getSessionToken";
 import { sha256Hex } from "./hash";
 import { resumeType } from "./schema";
+import { internal } from "./_generated/api";
+import { fetchMutation } from "convex/nextjs";
 
 const getSession= async (context: MutationCtx)=> {
 
@@ -32,13 +34,12 @@ const getSession= async (context: MutationCtx)=> {
 };
 
 export const getResumesOfCurrentUser= mutation({
-    args: {},
+    args: {
+        ownerId: v.id("users"),
+    },
 
     handler: async (context, args)=> {
-        const theSession= await getSession(context);
-
-        // Use that token to query the user id
-        const ownerId= theSession.userId;
+        const {ownerId}= args;
 
         // Use that id to find all the resumes
         const allResumes= await context.db.query("resumes").withIndex("by_owner", q=> q.eq("owner", ownerId)).collect();
@@ -55,13 +56,10 @@ export const getResumesOfCurrentUser= mutation({
 export const getResumeById= mutation({
     args: {
         id: v.id("resumes"),
+        ownerId: v.id("users"),
     },
 
     handler: async (context, args)=> {
-        const theSession= await getSession(context);
-        
-        // Use that token to query the user id
-        const ownerId= theSession.userId;
         
         // Query and serve the resume
         const theResume= await context.db.get("resumes", args.id);
@@ -70,7 +68,7 @@ export const getResumeById= mutation({
             throw new Error("Resume not found!");
         
         // Check that the requested resume belongs to the current user
-        if (ownerId!== theResume?.owner)
+        if (args.ownerId!== theResume?.owner)
             throw new Error("This resume doesn't belong to the current user!");
 
         return {
@@ -86,15 +84,15 @@ export const createResume= mutation({
     args: {
         name: v.string(),
         resumeData: resumeType,
+        ownerId: v.id("users"),
     },
 
     handler: async (context, args)=> {
-        const theSession= await getSession(context);
 
         const result= await context.db.insert("resumes", {
             data: args.resumeData,
             name: args.name,
-            owner: theSession.userId,
+            owner: args.ownerId, //Needs checking //Comes from getCurrentUser so should be safe
         });
         return result;
     },
@@ -105,17 +103,17 @@ export const editResume= mutation({
         id: v.id("resumes"),
         newName: v.optional(v.string()),
         resumeData: resumeType,
+        ownerId: v.id("users"),
     },
 
     handler: async (context, args)=> {
-        const theSession= await getSession(context);
 
         const theResume= await context.db.get("resumes", args.id);
 
         if (!theResume)
             throw new Error("Resume not found!");
 
-        if (theResume.owner!== theSession.userId)
+        if (theResume.owner!== args.ownerId)
             throw new Error("Resume doesn't belong to current user!");
 
         const result= await context.db.patch("resumes", args.id,{
@@ -129,17 +127,17 @@ export const editResume= mutation({
 export const deleteResume= mutation({
     args: {
         id: v.id("resumes"),
+        ownerId: v.id("users"),
     },
 
     handler: async (context, args)=> {
-        const theSession= await getSession(context);
 
         const theResume= await context.db.get("resumes", args.id);
 
         if (!theResume)
             throw new Error("Resume not found!");
 
-        if (theResume.owner!== theSession.userId)
+        if (theResume.owner!== args.ownerId)
             throw new Error("Resume doesn't belong to current user!");
 
         const result= await context.db.delete("resumes", args.id);

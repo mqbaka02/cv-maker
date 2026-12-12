@@ -12,6 +12,7 @@ import type * as cron from "../cron.js";
 import type * as hash from "../hash.js";
 import type * as resumes from "../resumes.js";
 import type * as sessions from "../sessions.js";
+import type * as types from "../types.js";
 import type * as users from "../users.js";
 
 import type {
@@ -25,6 +26,7 @@ declare const fullApi: ApiFromModules<{
   hash: typeof hash;
   resumes: typeof resumes;
   sessions: typeof sessions;
+  types: typeof types;
   users: typeof users;
 }>;
 
