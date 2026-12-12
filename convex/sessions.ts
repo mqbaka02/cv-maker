@@ -61,6 +61,10 @@ export const getActiveIds= query({
     },
 
     handler: async (context, args)=> {
+        console.log("PROVIDED SECRET: ", args.secret);
+        // console.log("ENV SECRET: ", process.env.LCM_CLEANUP_SECRET);
+        // console.log("ENV CONVEX URL: ", process.env.NEXT_PUBLIC_CONVEX_URL);
+        // console.log("ENV WKSPCE PATH: ", process.env.LCM_WORKSPACES_PATH);
         if (args.secret!== process.env.LCM_CLEANUP_SECRET)
             throw new Error("Secret is missing, check .env");
 

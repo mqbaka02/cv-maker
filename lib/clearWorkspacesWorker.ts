@@ -3,6 +3,7 @@ import { cleanUpWorkspaces } from "./clearWorkspacesFunctions";
 let cleanupStarted= false;
 
 export function startCleanWorkspaces() {
+    console.log("WORKSPACE CLEANING SCHEDULE STARTED");
     if (cleanupStarted) return;
 
     cleanupStarted= true;

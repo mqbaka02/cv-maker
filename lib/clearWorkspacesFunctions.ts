@@ -16,7 +16,7 @@ export const deleteWorkspace= async (sessionId: string)=> {
     });
 };
 
-const convex= new ConvexHttpClient(process.env.NNEXT_PUBLIC_CONVEX_URL!);
+const convex= new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function cleanUpWorkspaces () {
 
