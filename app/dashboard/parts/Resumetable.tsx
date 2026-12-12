@@ -1,15 +1,14 @@
 "use client";
 
-import { api } from "@/convex/_generated/api";
+import Loader from "@/app/components/Loader";
 import { resumeType } from "@/convex/types";
-import { PaginationPageMinimalCenter } from "@/untitledui/application/pagination/pagination";
+import { EmptyState } from "@/untitledui/application/empty-state/empty-state";
 import { Table, TableCard } from "@/untitledui/application/table/table";
+import { Button } from "@/untitledui/base/buttons/button";
 import { ButtonUtility } from "@/untitledui/base/buttons/button-utility";
-import { DocumentDuplicateIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import { DocumentDuplicateIcon, DocumentPlusIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Edit01, Trash01 } from "@untitledui/icons";
-import { useMutation, useQuery } from "convex/react";
-import { useEffect, useMemo, useState } from "react";
-import { type SortDescriptor } from "react-aria-components";
+import { useEffect, useState } from "react";
 
 type responseType= {
     id: string,
@@ -19,45 +18,45 @@ type responseType= {
 };
 
 export const Table01DividerLine = () => {
-    // const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
-    //     column: "status",
-    //     direction: "ascending",
-    // });
-
-    // const sortedItems = useMemo(() => {
-    //     return teamMembers.items.sort((a, b) => {
-    //         const first = a[sortDescriptor.column as keyof typeof a];
-    //         const second = b[sortDescriptor.column as keyof typeof b];
-
-    //         // Compare numbers or booleans
-    //         if ((typeof first === "number" && typeof second === "number") || (typeof first === "boolean" && typeof second === "boolean")) {
-    //             return sortDescriptor.direction === "descending" ? second - first : first - second;
-    //         }
-
-    //         // Compare strings
-    //         if (typeof first === "string" && typeof second === "string") {
-    //             let cmp = first.localeCompare(second);
-    //             if (sortDescriptor.direction === "descending") {
-    //                 cmp *= -1;
-    //             }
-    //             return cmp;
-    //         }
-
-    //         return 0;
-    //     });
-    // }, [sortDescriptor]);
 
     const [resumes, setResumes]= useState<responseType[]>([]);
+    const [loading, setLoading]= useState<boolean>(true);
     useEffect(()=> {
+        setLoading(true);
         fetch("api/resumes/get")
         .then(r=> r.json())
         .then(obj=> {
             console.log("RESPONSE: ", obj);
             setResumes(obj.data);
+            setLoading(false);
+        })
+        .catch((error)=>{
+            console.log(error);
+            setLoading(false);
         });
     }, []);
 
     return (
+        loading ?
+        <Loader />
+        :
+        resumes.length=== 0
+        ?
+        <EmptyState size="sm">
+            <EmptyState.Content>
+                <EmptyState.Title>You don't have any resumes yet</EmptyState.Title>
+                <EmptyState.Description>
+                    Your can create your first resume to get started.
+                </EmptyState.Description>
+            </EmptyState.Content>
+
+            <EmptyState.Footer>
+                <Button size="sm" iconLeading={DocumentPlusIcon}>
+                    Create your First Resume
+                </Button>
+            </EmptyState.Footer>
+        </EmptyState>
+        :
         <TableCard.Root className="w-full">
             {/* <Table aria-label="Team members" selectionMode="none" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}> */}
             <Table aria-label="Team members" selectionMode="none" >
@@ -93,168 +92,3 @@ export const Table01DividerLine = () => {
         </TableCard.Root>
     );
 };
-
-const teamMembers= {
-    "items": [
-        {
-            "name": "Olivia Rhye",
-            "username": "@olivia",
-            "status": "active",
-            "role": "Product Designer",
-            "email": "olivia@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" },
-                { "name": "Engineering", "color": "warning" },
-                { "name": "Finance", "color": "orange" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/olivia-rhye?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Phoenix Baker",
-            "username": "@phoenix",
-            "status": "active",
-            "role": "Product Manager",
-            "email": "phoenix@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" },
-                { "name": "Engineering", "color": "warning" },
-                { "name": "Finance", "color": "orange" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/phoenix-baker?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Lana Steiner",
-            "username": "@lana",
-            "status": "active",
-            "role": "Frontend Developer",
-            "email": "lana@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/lana-steiner?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Demi Wilkinson",
-            "username": "@demi",
-            "status": "active",
-            "role": "Backend Developer",
-            "email": "demi@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Support", "color": "success" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/demi-wilkinson?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Candice Wu",
-            "username": "@candice",
-            "status": "active",
-            "role": "Fullstack Developer",
-            "email": "candice@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/candice-wu"
-        },
-        {
-            "name": "Natali Craig",
-            "username": "@natali",
-            "status": "active",
-            "role": "UX Designer",
-            "email": "natali@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/natali-craig?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Drew Cano",
-            "username": "@drew",
-            "status": "active",
-            "role": "UX Copywriter",
-            "email": "drew@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" },
-                { "name": "Engineering", "color": "warning" },
-                { "name": "Finance", "color": "orange" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/drew-cano"
-        },
-        {
-            "name": "Orlando Diggs",
-            "username": "@orlando",
-            "status": "active",
-            "role": "UI Designer",
-            "email": "orlando@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" },
-                { "name": "Engineering", "color": "warning" },
-                { "name": "Finance", "color": "orange" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/orlando-diggs?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Andi Lane",
-            "username": "@andi",
-            "status": "active",
-            "role": "Product Manager",
-            "email": "andi@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" },
-                { "name": "Engineering", "color": "warning" },
-                { "name": "Finance", "color": "orange" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/andi-lane?fm=webp&q=80&w=100"
-        },
-        {
-            "name": "Kate Morrison",
-            "username": "@kate",
-            "status": "active",
-            "role": "QA Engineer",
-            "email": "kate@untitledui.com",
-            "teams": [
-                { "name": "Design", "color": "purple" },
-                { "name": "Product", "color": "sky" },
-                { "name": "Marketing", "color": "indigo" },
-                { "name": "Sales", "color": "error" },
-                { "name": "Support", "color": "success" }
-            ],
-            "avatarUrl": "https://www.untitledui.com/images/avatars/kate-morrison?fm=webp&q=80&w=100"
-        }
-    ],
-    "total": 10
-}

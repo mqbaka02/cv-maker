@@ -5,8 +5,8 @@ import compileLatex from "@/latex_commands/compile";
 import save from "@/latex_commands/save";
 import clean from "@/lib/clean";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
-import { AcademicCapIcon, BriefcaseIcon, DocumentIcon, FolderOpenIcon, GlobeEuropeAfricaIcon, IdentificationIcon, TrophyIcon, UsersIcon, WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
-import React, { useEffect, useState } from "react";
+import { DocumentIcon } from "@heroicons/react/24/outline";
+import { useEffect, useState } from "react";
 import { Key } from "react-aria-components";
 import useAuthContext from "../context/useAuthContext";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
@@ -16,7 +16,6 @@ import useSigninModalContext, { SigninModalContextProvider } from "../context/us
 import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import { useValidationResultsContext } from "../context/useValidationResults";
 import useValues from "../hooks/useValues";
-import { valuesType } from "../types/data";
 import validateValues from "../validation/molecules";
 import BasicInfoForm from "./subforms/BasicInfoForm";
 import EducationForm from "./subforms/EducationForm";
@@ -26,61 +25,10 @@ import OthersForm from "./subforms/OthersForm";
 import PortfolioForm from "./subforms/PortfolioForm";
 import ReferencesForm from "./subforms/ReferencesForm";
 import SkillsForm from "./subforms/SkillsForm";
+import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
 import AvatarButton from "./ui/AvatarButton";
 
-
-const initialValues: valuesType= {
-    firstname: "",
-    lastname: "",
-    jobTitle: "",
-    city: "",
-    country: "",
-    county: "",
-    zipcode: "",
-    number1: "",
-    number2: "",
-    email: "",
-    summary: "",
-    skillsets: [],
-    experiences: [],
-    education: [],
-    languages: [],
-    includedSections: {
-        info: true,
-        skills: true,
-        experience: false,
-        education: true,
-        lang: false,
-        portfolio: false,
-        extra: false,
-        references: false,
-    },
-    portfolio: [],
-    references: [],
-    extras: [],
-};
-
-const TabLabel= ({text, icon, isActive= false}:{text: string, icon: React.ReactElement, isActive?: boolean})=> {
-    return <div className={`items-center sss gap-1 grid ${isActive? 'grid-cols-[auto_1fr]' : 'grid-cols-[auto_0fr]'} transition-all duration-300 overflow-hidden`}>
-        {icon}
-        <div className="hidden xl:block">{text}</div>
-        <div className="block xl:hidden">{isActive && text}</div>
-    </div>;
-};
-
-const tabs= [
-    {id: "thing1", label: <TabLabel text="Basic Info" icon={<IdentificationIcon className="h-5 w-5" />} />, text: "Basic Info", icon: <IdentificationIcon className="h-5 w-5" />},
-    {id: "thing3", label: <TabLabel text="Basic Info" icon={<WrenchScrewdriverIcon className="h-5 w-5" />} />, text: "Skills", icon: <WrenchScrewdriverIcon className="h-5 w-5" />},
-    {id: "thing2", label: <TabLabel text="Experience" icon={<BriefcaseIcon className="h-5 w-5" />} />, text: "Experience", icon: <BriefcaseIcon className="h-5 w-5" />},
-    {id: "thing4", label: <TabLabel text="Education" icon={<AcademicCapIcon className="h-5 w-5" />} />, text: "Education", icon: <AcademicCapIcon className="h-5 w-5" />},
-    {id: "thing5", label: <TabLabel text="Languages" icon={<GlobeEuropeAfricaIcon className="h-5 w-5" />} />, text: "Languages", icon: <GlobeEuropeAfricaIcon className="h-5 w-5" />},
-    {id: "thing6", label: <TabLabel text="Portfolio" icon={<FolderOpenIcon className="h-5 w-5" />} />, text: "Portfolio", icon: <FolderOpenIcon className="h-5 w-5" />},
-    {id: "thing7", label: <TabLabel text="References" icon={<UsersIcon className="h-5 w-5" />} />, text: "References", icon: <UsersIcon className="h-5 w-5" />},
-    {id: "thing8", label: <TabLabel text="Others" icon={<TrophyIcon className="h-5 w-5" />} />, text: "Others", icon: <TrophyIcon className="h-5 w-5" />},
-];
-
-type TabType= typeof tabs[number];
 
 export default function MainForm() {
 

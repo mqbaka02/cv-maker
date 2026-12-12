@@ -39,7 +39,7 @@ export default function AvatarButton ({title, subtitle, imageURL}: {title: strin
                 <UserCircleIcon className="w-full" />
             }
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 @xl:flex hidden">
             <div className="font-semibold text-black leading-[100%] text-[.90rem]">{title.map(t=> capitalizeFirstLetter(t)).join(" ")}</div>
             <div className="text-black/40 leading-[100%] text-[.90rem]">@{subtitle}</div>
         </div>

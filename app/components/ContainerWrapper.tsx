@@ -1,9 +1,10 @@
-export default function ContainerWrapper({children, additionalClsName}: {
+export default function ContainerWrapper({children, additionalClsName, innerClassName}: {
     children: React.ReactNode,
-    additionalClsName?: string
+    additionalClsName?: string,
+    innerClassName?: string,
 }) {
     return <div className={"w-full " + (additionalClsName?? "")}>
-        <div className="w-full max-w-[112rem] mx-auto">
+        <div className={"w-[96%] max-w-[112rem] mx-auto overflow-hidden " + (innerClassName?? "")}>
             {children}
         </div>
     </div>;
