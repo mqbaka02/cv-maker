@@ -4,6 +4,7 @@ import { Key } from "react-aria-components";
 import TabTitle from "./TabTitle";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import FormSegmentWrapper from "./FormSegmentWrapper";
 
 function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleForm, values, addText, setter, icon, optional, paragraph}: {
     addOne: ()=> void,
@@ -19,7 +20,7 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
     },
     paragraph?: string,
 }) {
-    return <div className="flex flex-col gap-6 py-2 px-4">
+    return <div className="flex flex-col gap-6 py-2 sm:px-4 px-2">
         <TabTitle title={title} icon={icon} />
         {!!optional && <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />}
         {
@@ -33,8 +34,10 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
             {
                 values.map((s, i)=>
                     <React.Fragment key={s.key} >
-                        {i> 0 && <hr />}
-                        <SingleForm value={s} setter={setter} currentValues={values} />
+                        {/* {i> 0 && <hr />} */}
+                        <FormSegmentWrapper>
+                            <SingleForm value={s} setter={setter} currentValues={values} />
+                        </FormSegmentWrapper>
                     </React.Fragment>
                 )
             }

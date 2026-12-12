@@ -6,8 +6,7 @@ import { getCurrentUser } from "../actions/auth";
 export default function Layout({ children }: LayoutProps<"/">) {
     return (<Suspense fallback={<Loader />}>
         <RedirectIfNotConnected>
-            <div className="flex flex-col gap-2">
-                Layout
+            <div className="h-screen w-full min-h-screen overfow-hidden">
                 {children}
             </div>
         </RedirectIfNotConnected>
@@ -22,6 +21,5 @@ async function RedirectIfNotConnected({ children }: {children: React.ReactNode})
 
     return <>
         {children}
-    </>
-    ;
+    </>;
 };
