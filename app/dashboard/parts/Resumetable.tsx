@@ -2,6 +2,7 @@
 
 import Loader from "@/app/components/Loader";
 import PopUpConfirm from "@/app/components/ui/PopUpConfirm";
+import "@/app/styles.css";
 import { resumeType } from "@/convex/types";
 import { EmptyState } from "@/untitledui/application/empty-state/empty-state";
 import { Button } from "@/untitledui/base/buttons/button";
@@ -10,7 +11,7 @@ import { DocumentDuplicateIcon, DocumentPlusIcon, PencilSquareIcon } from "@hero
 import { Edit01, Trash01 } from "@untitledui/icons";
 import { redirect } from "next/navigation";
 import { useEffect, useState } from "react";
-import "@/app/styles.css";
+import { useThreeModalContext } from "./Modals";
 
 type responseType= {
     id: string,
@@ -43,6 +44,8 @@ export const Table01DividerLine = () => {
         redirect(`/dashboard/${id}`);
     };
 
+    const {rename, duplicate, create}= useThreeModalContext();
+
     return (
         <div className="w-full @xl:overflow-x-visible @xl:overflow-y-visible overflow-x-auto">
         {
@@ -60,49 +63,71 @@ export const Table01DividerLine = () => {
                 </EmptyState.Content>
 
                 <EmptyState.Footer>
-                    <Button size="sm" iconLeading={DocumentPlusIcon}>
+                    <Button
+                        size="sm"
+                        iconLeading={DocumentPlusIcon}
+                        onClick={()=> create.setOpen(true)}
+                    >
                         Create your First Resume
                     </Button>
                 </EmptyState.Footer>
             </EmptyState>
             :
-                <table aria-label="Team members" className="w-full lcm-table">
-                    <thead>
-                        <tr>
-                            <th className="text-left">Name</th>
-                            <th className="text-left">Creation Date</th>
-                            <th className="text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white">
-                        {
-                            resumes.map(resume=>
-                                <tr key={resume.id}>
-                                    <td className="truncate">
-                                        <p className="text-md font-medium text-primary">{resume.name}</p>
-                                    </td>
-                                    <td>
-                                        {resume.createdAt}
-                                    </td>
-                                    <td>
-                                        <div className="flex justify-end gap-0.5">
-                                            <ButtonUtility size="sm" color="tertiary" tooltip="Duplicate" icon={DocumentDuplicateIcon} />
-                                            <ButtonUtility size="sm" color="tertiary" tooltip="Rename" icon={Edit01} />
-                                            <ButtonUtility size="sm" color="tertiary" tooltip="Edit" icon={PencilSquareIcon} onClick={()=> editResume(resume.id)} />
-                                            <PopUpConfirm
-                                                command={async ()=> {await new Promise((resolve) => setTimeout(resolve, 5000)); return}}
-                                                portalContainerId="resume-page-container"
-                                                identifier={resume.id}
-                                            >
-                                                <ButtonUtility size="sm" color="tertiary" tooltip="Delete" icon={Trash01} className="text-red-500/70 hover:text-red-500/100" onClick={()=> console.log("ButtonClicked!")} />
-                                            </PopUpConfirm>
-                                        </div>
-                                    </td>
-                                </tr>
-                            )
-                        }
-                    </tbody>
-                </table>
+            <table aria-label="Team members" className="w-full lcm-table">
+                <thead>
+                    <tr>
+                        <th className="text-left">Name</th>
+                        <th className="text-left">Creation Date</th>
+                        <th className="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody className="bg-white">
+                    {
+                        resumes.map(resume=>
+                            <tr key={resume.id}>
+                                <td className="truncate">
+                                    <p className="text-md font-medium text-primary">{resume.name}</p>
+                                </td>
+                                <td>
+                                    {resume.createdAt}
+                                </td>
+                                <td>
+                                    <div className="flex justify-end gap-0.5">
+                                        <ButtonUtility
+                                            size="sm"
+                                            color="tertiary"
+                                            tooltip="Duplicate"
+                                            icon={DocumentDuplicateIcon}
+                                            onClick={()=> duplicate.setOpen(true)}
+                                        />
+                                        <ButtonUtility
+                                            size="sm"
+                                            color="tertiary"
+                                            tooltip="Rename"
+                                            icon={Edit01}
+                                            onClick={()=> rename.setOpen(true)}
+                                        />
+                                        <ButtonUtility
+                                            size="sm"
+                                            color="tertiary"
+                                            tooltip="Edit"
+                                            icon={PencilSquareIcon}
+                                            onClick={()=> editResume(resume.id)}
+                                        />
+                                        <PopUpConfirm
+                                            command={async ()=> {await new Promise((resolve) => setTimeout(resolve, 5000)); return}}
+                                            portalContainerId="resume-page-container"
+                                            identifier={resume.id}
+                                        >
+                                            <ButtonUtility size="sm" color="tertiary" tooltip="Delete" icon={Trash01} className="text-red-500/70 hover:text-red-500/100" onClick={()=> console.log("ButtonClicked!")} />
+                                        </PopUpConfirm>
+                                    </div>
+                                </td>
+                            </tr>
+                        )
+                    }
+                </tbody>
+            </table>
         }
         </div>
     );

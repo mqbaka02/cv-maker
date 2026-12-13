@@ -102,6 +102,30 @@ export const createResume= mutation({
     },
 });
 
+export const duplicateResume= mutation({
+    args: {
+        name: v.string(),
+        ownerId: v.id("users"),
+        sourceResumeId: v.id("resumes"),
+    },
+
+    handler: async (context, args)=> {
+        const sourceResume= await context.db.get("resumes", args.sourceResumeId);
+        if (!sourceResume)
+            throw new Error("Resume not found!");
+
+        if (sourceResume.owner!== args.ownerId)
+            throw new Error("The source resume do not belong to this user!");
+
+        const result= await context.db.insert("resumes", {
+            data: sourceResume.data,
+            name: args.name,
+            owner: args.ownerId, //Needs checking //Comes from getCurrentUser so should be safe
+        });
+        return result;
+    },
+});
+
 export const editResume= mutation({
     args: {
         id: v.id("resumes"),
