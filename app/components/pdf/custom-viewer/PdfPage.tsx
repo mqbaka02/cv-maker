@@ -1,7 +1,19 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import type { PDFDocumentProxy, PageViewport, RenderTask, TextLayer } from "pdfjs-dist";
+import {
+    memo,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type CSSProperties,
+} from "react";
+import type {
+    PDFDocumentProxy,
+    PageViewport,
+    RenderTask,
+    TextLayer,
+} from "pdfjs-dist";
 import { loadPdfJs } from "./pdfjs";
 import { applyHighlights } from "./highlight";
 import type { LinkTarget, PageMatch } from "./types";
@@ -38,7 +50,7 @@ function isCancellation(err: unknown) {
     return (
         err instanceof Error &&
         (err.name=== "RenderingCancelledException" ||
-            /cancel|destroyed/i.test(err.message))
+            /cancel|destroyed|sendWithPromise/i.test(err.message))
     );
 }
 
@@ -108,7 +120,17 @@ function buildLinkLayer(
     return layer;
 }
 
-function PDFPageImpl({ pdf, pageNumber, baseViewport, scale, scrollRoot, matches, activeMatchIndex, focusNonce, onLinkClick }: PDFPageProps) {
+function PDFPageImpl({
+    pdf,
+    pageNumber,
+    baseViewport,
+    scale,
+    scrollRoot,
+    matches,
+    activeMatchIndex,
+    focusNonce,
+    onLinkClick,
+}: PDFPageProps) {
     const wrapperRef= useRef<HTMLDivElement>(null);
     const canvasHostRef= useRef<HTMLDivElement>(null);
     const textHostRef= useRef<HTMLDivElement>(null);
@@ -181,6 +203,10 @@ function PDFPageImpl({ pdf, pageNumber, baseViewport, scale, scrollRoot, matches
             async ()=> {
                 try {
                     const pdfjs= await loadPdfJs();
+                    // The document can be destroyed while this page still holds
+                    // it (e.g. React re-running effects in development, or a
+                    // refresh replacing it). A newer document will re-render us.
+                    if (pdf.loadingTask.destroyed) return;
                     const page= await pdf.getPage(pageNumber);
                     if (cancelled) return;
 
