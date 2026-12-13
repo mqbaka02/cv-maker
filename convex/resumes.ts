@@ -1,10 +1,8 @@
-import { v } from "convex/values";
-import { internalMutation, mutation, MutationCtx, query } from "./_generated/server";
 import { getSessionToken } from "@/lib/getSessionToken";
+import { v } from "convex/values";
+import { mutation, MutationCtx, query } from "./_generated/server";
 import { sha256Hex } from "./hash";
 import { resumeType } from "./schema";
-import { internal } from "./_generated/api";
-import { fetchMutation } from "convex/nextjs";
 
 const getSession= async (context: MutationCtx)=> {
 
@@ -19,27 +17,33 @@ const getSession= async (context: MutationCtx)=> {
     const theSession= await context.db.query("sessions").withIndex("by_token", q=> q.eq("tokenHash", hashToken)).unique();
     
     if (!theSession)
-        throw new Error("User's session not found!");
+        return null
+        // throw new Error("User's session not found!");
 
 
     const now= Date.now();
     if (theSession.expireAt< now) {
         //delete the session
         await context.db.delete("sessions", theSession._id);
-        throw new Error ("Session has expired!");
+        return null
+        // throw new Error ("Session has expired!");
     }
     
     // Use that token to query the user id
     return theSession;
 };
 
-export const getResumesOfCurrentUser= mutation({
+export const getResumesOfCurrentUser= query({
     args: {
         ownerId: v.id("users"),
     },
 
     handler: async (context, args)=> {
         const {ownerId}= args;
+
+        // ownerId comes from the NextJs server who retrieves is from checkSession mutation function
+        // the latter already checks if the session is expired and refreshes it or deletes it so
+        // threre is no need for checking here
 
         // Use that id to find all the resumes
         const allResumes= await context.db.query("resumes").withIndex("by_owner", q=> q.eq("owner", ownerId)).collect();
@@ -53,7 +57,7 @@ export const getResumesOfCurrentUser= mutation({
     },
 });
 
-export const getResumeById= mutation({
+export const getResumeById= query({
     args: {
         id: v.id("resumes"),
         ownerId: v.id("users"),
@@ -119,6 +123,30 @@ export const editResume= mutation({
         const result= await context.db.patch("resumes", args.id,{
             data: args.resumeData,
             ...(args.newName && {name: args.newName}),
+        });
+        return result;
+    },
+});
+
+export const renameResume= mutation({
+    args: {
+        id: v.id("resumes"),
+        newName: v.string(),
+        ownerId: v.id("users"),
+    },
+
+    handler: async (context, args)=> {
+
+        const theResume= await context.db.get("resumes", args.id);
+
+        if (!theResume)
+            throw new Error("Resume not found!");
+
+        if (theResume.owner!== args.ownerId)
+            throw new Error("Resume doesn't belong to current user!");
+
+        const result= await context.db.patch("resumes", args.id,{
+            name: args.newName,
         });
         return result;
     },

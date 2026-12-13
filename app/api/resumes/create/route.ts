@@ -12,9 +12,6 @@ export async function POST(req: NextRequest) {
 
     try{
         const body= await req.json();
-        const resumeId: string= typeof body.resumeId=== "string"
-            ? body.resumeId
-            : "";
         const resumeData: resumeType | undefined= typeof body.resumeData=== "object"
             ? body.resumeData
             : undefined;
@@ -23,8 +20,8 @@ export async function POST(req: NextRequest) {
             ? body.resumeName
             : String(Date.now());
         
-        if (!resumeId || !resumeData)
-            return NextResponse.json({success: false, error: "Bad request, you need to provide valid resume data and resume id."}, {status: 400});
+        if (!resumeData)
+            return NextResponse.json({success: false, error: "Bad request, you need to provide valid resume data."}, {status: 400});
 
         const result= await fetchMutation(
             api.resumes.createResume,

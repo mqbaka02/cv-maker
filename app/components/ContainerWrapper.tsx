@@ -4,7 +4,7 @@ export default function ContainerWrapper({children, additionalClsName, innerClas
     innerClassName?: string,
 }) {
     return <div className={"w-full " + (additionalClsName?? "")}>
-        <div className={"w-[96%] max-w-[112rem] mx-auto overflow-hidden " + (innerClassName?? "")}>
+        <div className={"w-[96%] max-w-[112rem] mx-auto " + (innerClassName?? "")}>
             {children}
         </div>
     </div>;

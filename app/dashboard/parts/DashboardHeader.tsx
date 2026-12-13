@@ -12,7 +12,7 @@ export default function DashboardHeader() {
     if (!authContext.user)
         redirect("/");
 
-    return <ContainerWrapper additionalClsName="bg-white border-b border-black/10">
+    return <ContainerWrapper additionalClsName="bg-white border-b border-black/10 @container">
         <div className="flex justify-between py-4">
             <div className="font-bold text-[1.2rem]">LCM</div>
             <AvatarButton

@@ -87,3 +87,53 @@
         transform: rotate(1turn)
     }
 }
+
+table.lcm-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid rgba(0, 0, 0, 0.137);
+    border-radius: .6rem;
+}
+
+table.lcm-table tr:last-child,
+table.lcm-table tr:last-child td:first-child,
+table.lcm-table tbody {
+    border-bottom-left-radius: .6rem;
+}
+table.lcm-table tr:last-child,
+table.lcm-table tr:last-child td:last-child,
+table.lcm-table tbody {
+    border-bottom-right-radius: .6rem;
+}
+
+table.lcm-table th,
+table.lcm-table td {
+    padding: 1rem 2rem;
+}
+table.lcm-table th{
+    border-bottom: 1px solid rgba(0, 0, 0, 0.137);
+}
+
+table.lcm-table td {
+    padding: .5rem 2rem;
+}
+
+table.lcm-table tbody tr {
+    transition: all 300ms;
+}
+
+table.lcm-table tbody tr:nth-child(even),
+table.lcm-table tbody tr:hover {
+    background: rgba(0, 0, 0, 0.034);
+}
+
+@media only screen and (max-width: 48rem) {
+    table.lcm-table th,
+    table.lcm-table td {
+        padding: 1rem .8rem;
+    }
+
+    table.lcm-table td {
+        padding: .5rem .8rem;
+    }
+}

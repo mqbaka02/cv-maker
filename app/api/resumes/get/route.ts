@@ -1,6 +1,6 @@
 import { api } from "@/convex/_generated/api";
 import { getCurrentUser } from "@/lib/auth";
-import { fetchMutation } from "convex/nextjs";
+import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { NextResponse } from "next/server";
 
 export async function GET() {
@@ -10,7 +10,7 @@ export async function GET() {
 
     const userId= user.id;
     try{
-        const allResumes= await fetchMutation(api.resumes.getResumesOfCurrentUser, {ownerId: userId});
+        const allResumes= await fetchQuery(api.resumes.getResumesOfCurrentUser, {ownerId: userId});
         const res= NextResponse.json({success: true, data: allResumes}, {status: 200});
         return res;
     } catch(error){
