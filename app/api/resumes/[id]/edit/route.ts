@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { fetchMutation } from "convex/nextjs";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest, {params}: {params: Promise<{id: Id<"resumes">}>}) {
 
     const user= await getCurrentUser();
     if (!user)
@@ -13,9 +13,7 @@ export async function POST(req: NextRequest) {
 
     try{
         const body= await req.json();
-        const resumeId: Id<"resumes">= typeof body.resumeId=== "string"
-            ? body.resumeId
-            : "";
+        const resumeId= (await params).id;
         const resumeData: resumeType | undefined= typeof body.resumeData=== "object"
             ? body.resumeData
             : undefined;

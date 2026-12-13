@@ -1,14 +1,27 @@
 "use client";
 
+import Button from "@/app/components/ui/Button";
 import Modal from "@/app/components/ui/Modal";
-import { createContext, SetStateAction, useContext, useState } from "react";
+import { Input } from "@/untitledui/base/input/input";
+import { CheckCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { createContext, SetStateAction, useCallback, useContext, useEffect, useState } from "react";
+
+type setter<T>= React.Dispatch<SetStateAction<T>>;
 
 type modalContextType= {
     open: boolean,
-    setOpen: React.Dispatch<SetStateAction<boolean>>,
+    setOpen: setter<boolean>,
 };
 
-const RenameModalContext= createContext<modalContextType|null>(null);
+type renameModalContextType= modalContextType&
+{
+    oldname: string|null, // They will be null if the modal is not open but as soon as it opens, they have values
+    resumeId: string|null, // They will be null if the modal is not open but as soon as it opens, they have values
+    setOldname: setter<string|null>, // They will be null if the modal is not open but as soon as it opens, they have values
+    setResumeId: setter<string|null>, // They will be null if the modal is not open but as soon as it opens, they have values,
+};
+
+const RenameModalContext= createContext<renameModalContextType|null>(null);
 
 function useRenameModalContext() {
     const context= useContext(RenameModalContext);
@@ -19,15 +32,74 @@ function useRenameModalContext() {
 };
 
 function RenameModal() {
+
     const context= useRenameModalContext();
-    return <Modal open={context.open} setOpen={context.setOpen}>
-        RenameModal
+    const [nameValue, setNameValue]= useState<string>("");
+    const [loading, setLoading]= useState<boolean>(false);
+
+    useEffect(()=> {
+        console.log("OLD NAME: ", nameValue);
+        console.log("CONTEXT: ", context);
+        if (context.oldname)
+            setNameValue(context.oldname);
+    }, [context.oldname]);
+
+    const submit= useCallback(()=> {
+        setLoading(true);
+        fetch(`/api/resumes/${context.resumeId}/rename`)
+        .then(res=> res.json())
+        .then(obj=> console.log(obj))
+        .catch(error=> console.log(error))
+        .finally(()=> {
+            setLoading(false);
+        });
+    }, [context.resumeId]);
+
+    return <Modal open={context.open} setOpen={context.setOpen} title="Enter a new name for this modal">
+        <form className="flex flex-col gap-4">
+            <input type="hidden" value={`${context.resumeId}`} name="resumeId" />
+            <Input
+                label="New Name for the Resume"
+                name="resumeName"
+                placeholder="New resume name"
+                isRequired
+                value={nameValue}
+                onChange={setNameValue}
+            />
+
+            <div className="flex justify-between w-full gap-2">
+                <Button onClick={()=> context.setOpen(false)} >
+                    <XMarkIcon className="w-5 h-5" />
+                    Cancel
+                </Button>
+                <Button loading={loading} type="submit">
+                    <CheckCircleIcon className="w-5 h-5" />
+                    Rename
+                </Button>
+            </div>
+        </form>
     </Modal>;
 };
 
-const RenameModalContextProvider= ({children}: {children: React.ReactNode})=> {
-    const [open, setOpen]= useState<boolean>(false);
-    return <RenameModalContext.Provider value={{open, setOpen}}>{children}</RenameModalContext.Provider>;
+const RenameModalContextProvider= ({children, open, setOpen}: {
+    children: React.ReactNode,
+    open: boolean,
+    setOpen: setter<boolean>,
+})=> {
+    const [name, setname]= useState<string|null>(null);
+    const [resumeId, setresumeId]= useState<string|null>(null);
+    return <RenameModalContext.Provider
+        value={{
+            open,
+            setOpen,
+            oldname: name,
+            resumeId,
+            setOldname: setname,
+            setResumeId: setresumeId,
+        }}
+    >
+        {children}
+    </RenameModalContext.Provider>;
 };
 
 const DuplicateModalContext= createContext<modalContextType|null>(null);
@@ -47,8 +119,11 @@ function DuplicateModal() {
     </Modal>;
 };
 
-const DuplicateModalContextProvider= ({children}: {children: React.ReactNode})=> {
-    const [open, setOpen]= useState<boolean>(false);
+const DuplicateModalContextProvider= ({children, open, setOpen}: {
+    children: React.ReactNode,
+    open: boolean,
+    setOpen: setter<boolean>,
+})=> {
     return <DuplicateModalContext.Provider value={{open, setOpen}}>{children}</DuplicateModalContext.Provider>;
 };
 
@@ -69,15 +144,23 @@ function CreateModal() {
     </Modal>;
 };
 
-const CreateModalContextProvider= ({children}: {children: React.ReactNode})=> {
-    const [open, setOpen]= useState<boolean>(false);
+const CreateModalContextProvider= ({children, open, setOpen}: {
+    children: React.ReactNode,
+    open: boolean,
+    setOpen: setter<boolean>,
+})=> {
     return <CreateModalContext.Provider value={{open, setOpen}}>{children}</CreateModalContext.Provider>;
 };
 
 const ModalProviders= ({children}: {children: React.ReactNode})=> {
-    return <RenameModalContextProvider>
-        <DuplicateModalContextProvider>
-            <CreateModalContextProvider>
+
+    const [renameOpen, setrenameOpen]= useState<boolean>(false);
+    const [createOpen, setcreateOpen]= useState<boolean>(false);
+    const [duplicateopen, setduplicateOpen]= useState<boolean>(false);
+
+    return <RenameModalContextProvider open={renameOpen} setOpen={setrenameOpen}>
+        <DuplicateModalContextProvider open={duplicateopen} setOpen={setduplicateOpen}>
+            <CreateModalContextProvider open={createOpen} setOpen={setcreateOpen}>
                 <CreateModal />
                 <RenameModal />
                 <DuplicateModal />

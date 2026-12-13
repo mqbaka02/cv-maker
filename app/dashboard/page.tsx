@@ -17,7 +17,7 @@ export default function Page() {
         <DashboardHeader />
         <ContainerWrapper additionalClsName="bg-[#fbf9fa] grow-1 self-stretch overflow-y-auto">
             <div className="flex flex-col gap-8 items-center py-12 @container" id="resume-page-container">
-                <ModalProviders>
+                <ModalProviders >
                     <MainContentTitle />
                     <Table01DividerLine />
                 </ModalProviders>

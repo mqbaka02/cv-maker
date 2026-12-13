@@ -105,7 +105,11 @@ export const Table01DividerLine = () => {
                                             color="tertiary"
                                             tooltip="Rename"
                                             icon={Edit01}
-                                            onClick={()=> rename.setOpen(true)}
+                                            onClick={()=> {
+                                                rename.setOldname(resume.name);
+                                                rename.setResumeId(resume.id);
+                                                rename.setOpen(true);
+                                            }}
                                         />
                                         <ButtonUtility
                                             size="sm"
