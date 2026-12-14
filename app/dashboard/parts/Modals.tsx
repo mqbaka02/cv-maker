@@ -1,12 +1,13 @@
 "use client";
 
+import { initialValues } from "@/app/components/Tabs";
 import Button from "@/app/components/ui/Button";
 import Modal from "@/app/components/ui/Modal";
 import { useNotifications } from "@/app/context/useNotificationContext";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Input } from "@/untitledui/base/input/input";
-import { CheckCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, DocumentPlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useMutation } from "convex/react";
 import { createContext, SetStateAction, SubmitEventHandler, useCallback, useContext, useEffect, useState } from "react";
 
@@ -86,7 +87,6 @@ function RenameModal() {
 
     return <Modal open={context.open} setOpen={context.setOpen} title="Enter a new name for this modal">
         <form className="flex flex-col gap-4" onSubmit={submit}>
-            {/* <input type="hidden" value={`${context.resumeId}`} name="resumeId" /> */}
             <Input
                 label="New Name for the Resume"
                 name="resumeName"
@@ -167,9 +167,68 @@ function useCreateModalContext() {
 };
 
 function CreateModal() {
+
+    const [nameValue, setNameValue]= useState<string>("");
+    const [loading, setLoading]= useState<boolean>(false);
+    const createResume= useMutation(api.resumes.createResume);
+    const {addNotification}= useNotifications();
     const context= useCreateModalContext();
-    return <Modal open={context.open} setOpen={context.setOpen}>
-        CreateModal
+
+    const submit: SubmitEventHandler<HTMLFormElement>= useCallback((event)=> {
+        event.preventDefault();
+        setLoading(true);
+        createResume({
+            name: nameValue,
+            resumeData: initialValues,
+        })
+        .then(()=> {
+            //Close modal
+            context.setOpen(false);
+            //Show notification
+            addNotification({
+                message: "The resume has been created.",
+                title: "Done!",
+                type: "success",
+                duration: 2000,
+            });
+            // Redirect ?
+        })
+        .catch((error)=> {
+            //show notification
+            addNotification({
+                message: String(error),
+                title: "Error",
+                type: "error",
+                duration: 2000,
+            });
+        })
+        .finally(()=> {
+            setLoading(false);
+        });
+    }, [nameValue]);
+
+    return <Modal open={context.open} setOpen={context.setOpen} title="Create new Resume">
+        <form className="flex flex-col gap-4" onSubmit={submit}>
+            <Input
+                label="Name for the New Resume"
+                name="resumeName"
+                placeholder="New resume name"
+                isRequired
+                value={nameValue}
+                onChange={setNameValue}
+            />
+
+            <div className="flex justify-between w-full gap-2">
+                <Button onClick={()=> context.setOpen(false)} >
+                    <XMarkIcon className="w-5 h-5" />
+                    Cancel
+                </Button>
+                <Button loading={loading} type="submit">
+                    <DocumentPlusIcon className="w-5 h-5" />
+                    Create
+                </Button>
+            </div>
+        </form>
     </Modal>;
 };
 
