@@ -4,7 +4,7 @@ import Button from "@/app/components/ui/Button";
 import Modal from "@/app/components/ui/Modal";
 import { Input } from "@/untitledui/base/input/input";
 import { CheckCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { createContext, SetStateAction, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, SetStateAction, SubmitEventHandler, useCallback, useContext, useEffect, useState } from "react";
 
 type setter<T>= React.Dispatch<SetStateAction<T>>;
 
@@ -44,20 +44,30 @@ function RenameModal() {
             setNameValue(context.oldname);
     }, [context.oldname]);
 
-    const submit= useCallback(()=> {
+    const submit: SubmitEventHandler<HTMLFormElement>= useCallback((event)=> {
+        event.preventDefault();
+        // console.log("NEW NAME: ", nameValue);
         setLoading(true);
-        fetch(`/api/resumes/${context.resumeId}/rename`)
+        fetch(`/api/resumes/${context.resumeId}/rename`, {
+            method: 'POST',
+            body: JSON.stringify({
+                resumeName: nameValue,
+            })
+        })
         .then(res=> res.json())
-        .then(obj=> console.log(obj))
+        .then(obj=> {
+            console.log(obj);
+            context.setOpen(false);
+        })
         .catch(error=> console.log(error))
         .finally(()=> {
             setLoading(false);
         });
-    }, [context.resumeId]);
+    }, [context.resumeId, nameValue]);
 
     return <Modal open={context.open} setOpen={context.setOpen} title="Enter a new name for this modal">
-        <form className="flex flex-col gap-4">
-            <input type="hidden" value={`${context.resumeId}`} name="resumeId" />
+        <form className="flex flex-col gap-4" onSubmit={submit}>
+            {/* <input type="hidden" value={`${context.resumeId}`} name="resumeId" /> */}
             <Input
                 label="New Name for the Resume"
                 name="resumeName"

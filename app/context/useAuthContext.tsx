@@ -1,5 +1,6 @@
 "use client";
 
+import { Id } from "@/convex/_generated/dataModel";
 import { createContext, useContext } from "react";
 
 type SessionUser = {
@@ -8,6 +9,7 @@ type SessionUser = {
     lastname?: string,
     firstname?: string,
     email: string,
+    id: Id<"users">,
     emailVerified?: number,
 } | null;
 

@@ -162,13 +162,15 @@ export const renameResume= mutation({
     handler: async (context, args)=> {
 
         const theResume= await context.db.get("resumes", args.id);
-
+        // console.log("RESUME: ", theResume);
+        
         if (!theResume)
             throw new Error("Resume not found!");
-
+        
         if (theResume.owner!== args.ownerId)
             throw new Error("Resume doesn't belong to current user!");
-
+        
+        // console.log("RESUME OWNER CHECKED: ", theResume.owner);
         const result= await context.db.patch("resumes", args.id,{
             name: args.newName,
         });

@@ -12,6 +12,9 @@ import { Edit01, Trash01 } from "@untitledui/icons";
 import { redirect } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useThreeModalContext } from "./Modals";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import useAuthContext from "@/app/context/useAuthContext";
 
 type responseType= {
     id: string,
@@ -44,15 +47,19 @@ export const Table01DividerLine = () => {
         redirect(`/dashboard/${id}`);
     };
 
+    const userContext= useAuthContext();
+
+    const resumesData= useQuery(api.resumes.getResumesOfCurrentUser, {ownerId: userContext.user!.id});
+
     const {rename, duplicate, create}= useThreeModalContext();
 
     return (
         <div className="w-full @xl:overflow-x-visible @xl:overflow-y-visible overflow-x-auto">
         {
-            loading ?
+            !resumesData ?
             <Loader />
             :
-            resumes.length=== 0
+            resumesData.length=== 0
             ?
             <EmptyState size="sm">
                 <EmptyState.Content>
@@ -83,7 +90,7 @@ export const Table01DividerLine = () => {
                 </thead>
                 <tbody className="bg-white">
                     {
-                        resumes.map(resume=>
+                        resumesData.map(resume=>
                             <tr key={resume.id}>
                                 <td className="truncate">
                                     <p className="text-md font-medium text-primary">{resume.name}</p>
