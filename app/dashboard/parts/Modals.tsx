@@ -2,8 +2,12 @@
 
 import Button from "@/app/components/ui/Button";
 import Modal from "@/app/components/ui/Modal";
+import { useNotifications } from "@/app/context/useNotificationContext";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { Input } from "@/untitledui/base/input/input";
 import { CheckCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useMutation } from "convex/react";
 import { createContext, SetStateAction, SubmitEventHandler, useCallback, useContext, useEffect, useState } from "react";
 
 type setter<T>= React.Dispatch<SetStateAction<T>>;
@@ -16,9 +20,9 @@ type modalContextType= {
 type renameModalContextType= modalContextType&
 {
     oldname: string|null, // They will be null if the modal is not open but as soon as it opens, they have values
-    resumeId: string|null, // They will be null if the modal is not open but as soon as it opens, they have values
+    resumeId: Id<"resumes">|null, // They will be null if the modal is not open but as soon as it opens, they have values
     setOldname: setter<string|null>, // They will be null if the modal is not open but as soon as it opens, they have values
-    setResumeId: setter<string|null>, // They will be null if the modal is not open but as soon as it opens, they have values,
+    setResumeId: setter<Id<"resumes">|null>, // They will be null if the modal is not open but as soon as it opens, they have values,
 };
 
 const RenameModalContext= createContext<renameModalContextType|null>(null);
@@ -36,6 +40,8 @@ function RenameModal() {
     const context= useRenameModalContext();
     const [nameValue, setNameValue]= useState<string>("");
     const [loading, setLoading]= useState<boolean>(false);
+    const renameResume= useMutation(api.resumes.renameResume);
+    const {addNotification}= useNotifications();
 
     useEffect(()=> {
         console.log("OLD NAME: ", nameValue);
@@ -46,20 +52,33 @@ function RenameModal() {
 
     const submit: SubmitEventHandler<HTMLFormElement>= useCallback((event)=> {
         event.preventDefault();
-        // console.log("NEW NAME: ", nameValue);
+        if (!context.resumeId)
+            return;
         setLoading(true);
-        fetch(`/api/resumes/${context.resumeId}/rename`, {
-            method: 'POST',
-            body: JSON.stringify({
-                resumeName: nameValue,
-            })
+        renameResume({
+            id: context.resumeId,
+            newName: nameValue,
         })
-        .then(res=> res.json())
-        .then(obj=> {
-            console.log(obj);
+        .then(()=> {
+            //Close modal
             context.setOpen(false);
+            //Show notification
+            addNotification({
+                message: "The resume has been renamed.",
+                title: "Renamed",
+                type: "success",
+                duration: 2000,
+            });
         })
-        .catch(error=> console.log(error))
+        .catch((error)=> {
+            //show notification
+            addNotification({
+                message: String(error),
+                title: "Error",
+                type: "error",
+                duration: 2000,
+            });
+        })
         .finally(()=> {
             setLoading(false);
         });
@@ -97,7 +116,7 @@ const RenameModalContextProvider= ({children, open, setOpen}: {
     setOpen: setter<boolean>,
 })=> {
     const [name, setname]= useState<string|null>(null);
-    const [resumeId, setresumeId]= useState<string|null>(null);
+    const [resumeId, setresumeId]= useState<Id<"resumes">|null>(null);
     return <RenameModalContext.Provider
         value={{
             open,
