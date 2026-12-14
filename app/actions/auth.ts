@@ -8,6 +8,7 @@ import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from "../api/auth/constants";
 import { cookies } from "next/headers";
 import { hashToken } from "../api/auth/hashToken";
 import { connection } from "next/server";
+import { cleanUpWorkspaces } from "@/lib/clearWorkspacesFunctions";
 
 const logUserIn= async (identifier: string, password: string)=> {
     const authResult= await fetchQuery(api.users.verifyLogin, {
@@ -105,6 +106,8 @@ export async function logoutAction (): Promise<void> {
             await fetchMutation(api.sessions.deleteSession, {
                 tokenHash: hashToken(rawToken),
             });
+            //May be delete the workspace, right here ?
+            await cleanUpWorkspaces();
         } catch (error) {
             console.log("LOGOUT ERROR: ", error);
         }
@@ -132,18 +135,6 @@ export async function getCurrentUser () {
     const user= await fetchMutation(api.sessions.checkSession, {
         tokenHash: hashToken(rawToken),
     });
-
-    // Add 7 more days to cookie lifeTime:
-    // const expireAt= Date.now() + SESSION_TTL_MS;
-
-    // cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
-    //     httpOnly: true,
-    //     sameSite: "lax",
-    //     secure: process.env.NODE_ENV=== "production",
-    //     path: "/",
-    //     expires: new Date(expireAt),
-    //     maxAge: 60 * 60 * 24 * 7,
-    // });
 
     return user;
 };

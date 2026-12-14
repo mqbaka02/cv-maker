@@ -50,3 +50,6 @@ next-env.d.ts
 # latex sessions
 /workspaces/
 /workspaces/*
+
+# keys
+private.pem
