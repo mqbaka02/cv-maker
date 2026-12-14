@@ -7,7 +7,7 @@ import { useNotifications } from "@/app/context/useNotificationContext";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Input } from "@/untitledui/base/input/input";
-import { CheckCircleIcon, DocumentPlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, DocumentDuplicateIcon, DocumentPlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useMutation } from "convex/react";
 import { createContext, SetStateAction, SubmitEventHandler, useCallback, useContext, useEffect, useState } from "react";
 
@@ -131,7 +131,15 @@ const RenameModalContextProvider= ({children, open, setOpen}: {
     </RenameModalContext.Provider>;
 };
 
-const DuplicateModalContext= createContext<modalContextType|null>(null);
+type duplicateModalContextType= modalContextType&
+{
+    name: string|null,
+    resumeId: Id<"resumes">|null,
+    setName: setter<string|null>,
+    setResumeId: setter<Id<"resumes">|null>,
+};
+
+const DuplicateModalContext= createContext<duplicateModalContextType|null>(null);
 
 function useDuplicateModalContext() {
     const context= useContext(DuplicateModalContext);
@@ -143,8 +151,74 @@ function useDuplicateModalContext() {
 
 function DuplicateModal() {
     const context= useDuplicateModalContext();
+    const [nameValue, setNameValue]= useState<string>("");
+    const [loading, setLoading]= useState<boolean>(false);
+    const duplicateResume= useMutation(api.resumes.duplicateResume);
+    const {addNotification}= useNotifications();
+
+    useEffect(()=> {
+        console.log("OLD NAME: ", nameValue);
+        console.log("CONTEXT: ", context);
+        if (context.name)
+            setNameValue(`${context.name} (Copy)`);
+    }, [context.name]);
+
+    const submit: SubmitEventHandler<HTMLFormElement>= useCallback((event)=> {
+        event.preventDefault();
+        if (!context.resumeId)
+            return;
+        setLoading(true);
+        duplicateResume({
+            name: nameValue,
+            sourceResumeId: context.resumeId,
+        })
+        .then(()=> {
+            //Close modal
+            context.setOpen(false);
+            //Show notification
+            addNotification({
+                message: "The duplicate resume has been created.",
+                title: "Done!",
+                type: "success",
+                duration: 2000,
+            });
+        })
+        .catch((error)=> {
+            //show notification
+            addNotification({
+                message: String(error),
+                title: "Error",
+                type: "error",
+                duration: 2000,
+            });
+        })
+        .finally(()=> {
+            setLoading(false);
+        });
+    }, [context.resumeId, nameValue]);
+
     return <Modal open={context.open} setOpen={context.setOpen}>
-        DuplicateModal
+        <form className="flex flex-col gap-4" onSubmit={submit}>
+            <Input
+                label="New Name for the Resume"
+                name="resumeName"
+                placeholder="New resume name"
+                isRequired
+                value={nameValue}
+                onChange={setNameValue}
+            />
+
+            <div className="flex justify-between w-full gap-2">
+                <Button onClick={()=> context.setOpen(false)} >
+                    <XMarkIcon className="w-5 h-5" />
+                    Cancel
+                </Button>
+                <Button loading={loading} type="submit">
+                    <DocumentDuplicateIcon className="w-5 h-5" />
+                    Duplicate
+                </Button>
+            </div>
+        </form>
     </Modal>;
 };
 
@@ -153,7 +227,20 @@ const DuplicateModalContextProvider= ({children, open, setOpen}: {
     open: boolean,
     setOpen: setter<boolean>,
 })=> {
-    return <DuplicateModalContext.Provider value={{open, setOpen}}>{children}</DuplicateModalContext.Provider>;
+    const [name, setname]= useState<string|null>(null);
+    const [resumeId, setresumeId]= useState<Id<"resumes">|null>(null);
+    return <DuplicateModalContext.Provider
+        value={{
+            open,
+            setOpen,
+            name,
+            resumeId,
+            setName: setname,
+            setResumeId: setresumeId,
+        }}
+    >
+        {children}
+    </DuplicateModalContext.Provider>;
 };
 
 const CreateModalContext= createContext<modalContextType|null>(null);

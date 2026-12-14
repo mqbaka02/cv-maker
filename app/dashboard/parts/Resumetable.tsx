@@ -10,7 +10,7 @@ import { Button } from "@/untitledui/base/buttons/button";
 import { ButtonUtility } from "@/untitledui/base/buttons/button-utility";
 import { DocumentDuplicateIcon, DocumentPlusIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Edit01, Trash01 } from "@untitledui/icons";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { redirect } from "next/navigation";
 import { useThreeModalContext } from "./Modals";
 
@@ -23,6 +23,8 @@ export const Table01DividerLine = () => {
     const resumesData= useQuery(api.resumes.getResumesOfCurrentUser, {});
 
     const {rename, duplicate, create}= useThreeModalContext();
+
+    const deleteResume= useMutation(api.resumes.deleteResume);
 
     return (
         <div className="w-full @xl:overflow-x-visible @xl:overflow-y-visible overflow-x-auto">
@@ -76,7 +78,11 @@ export const Table01DividerLine = () => {
                                             color="tertiary"
                                             tooltip="Duplicate"
                                             icon={DocumentDuplicateIcon}
-                                            onClick={()=> duplicate.setOpen(true)}
+                                            onClick={()=> {
+                                                duplicate.setName(resume.name);
+                                                duplicate.setResumeId(resume.id);
+                                                duplicate.setOpen(true);
+                                            }}
                                         />
                                         <ButtonUtility
                                             size="sm"
@@ -97,11 +103,13 @@ export const Table01DividerLine = () => {
                                             onClick={()=> editResume(resume.id)}
                                         />
                                         <PopUpConfirm
-                                            command={async ()=> {await new Promise((resolve) => setTimeout(resolve, 5000)); return}}
+                                            command={async ()=> {
+                                                await deleteResume({id: resume.id});
+                                            }}
                                             portalContainerId="resume-page-container"
                                             identifier={resume.id}
                                         >
-                                            <ButtonUtility size="sm" color="tertiary" tooltip="Delete" icon={Trash01} className="text-red-500/70 hover:text-red-500/100" onClick={()=> console.log("ButtonClicked!")} />
+                                            <ButtonUtility size="sm" color="tertiary" tooltip="Delete" icon={Trash01} className="text-red-500/70 hover:text-red-500/100" />
                                         </PopUpConfirm>
                                     </div>
                                 </td>
