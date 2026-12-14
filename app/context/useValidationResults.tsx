@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, SetStateAction, useContext, useState } from "react";
 import { valuesValidationResultType } from "../types/errorTypes";
 

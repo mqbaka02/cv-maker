@@ -1,6 +1,5 @@
 "use client";
 
-import Loader from "@/app/components/Loader";
 import BasicInfoForm from "@/app/components/subforms/BasicInfoForm";
 import EducationForm from "@/app/components/subforms/EducationForm";
 import ExperienceForm from "@/app/components/subforms/ExperienceForm";
@@ -9,49 +8,42 @@ import OthersForm from "@/app/components/subforms/OthersForm";
 import PortfolioForm from "@/app/components/subforms/PortfolioForm";
 import ReferencesForm from "@/app/components/subforms/ReferencesForm";
 import SkillsForm from "@/app/components/subforms/SkillsForm";
-import { initialValues, TabLabel, tabs, TabType } from "@/app/components/Tabs";
+import { TabLabel, tabs, TabType } from "@/app/components/Tabs";
 import TabSwitcher from "@/app/components/tabs/TabSwitcher";
-import useValues from "@/app/hooks/useValues";
-import { resumeType } from "@/convex/types";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import { SetterMap, valuesType } from "@/app/types/data";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
-import { useEffect, useState } from "react";
+import { useQuery } from "convex/react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { Key } from "react-aria-components";
 
-type responseType= {
-    success: boolean,
-    data: {
-        name: string,
-        createdAt: number,
-        data: resumeType,
-    },
-};
 
-const TabAndForm= ({id}: {id: string})=> {
+const TabAndForm= ({id, valuesBundle}: {
+    id: Id<"resumes">,
+    valuesBundle: {
+        values: valuesType;
+        setValues: Dispatch<SetStateAction<valuesType>>;
+        setter: SetterMap<valuesType>;
+    }
+})=> {
 
     const [selectedTabKey, setSelectedTabKey]= useState<Key>("thing1");
         
-    const { values, setter, setValues }= useValues(initialValues);
-    const [loading, setLoading]= useState<boolean>(true);
+    const { values, setter, setValues }= valuesBundle;
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+
+    const resumeData= useQuery(api.resumes.getResumeById, {id: id});
 
     useEffect(()=> {
-        setLoading(true);
-        fetch(`/api/resumes/${id}`)
-        .then(response=> response.json())
-        .then((obj: responseType)=> {
-            console.log("RESPONSE: ", obj);
-            setValues(obj.data.data);
-        })
-        .catch((error)=> {
-            console.log(error);
-        })
-        .finally(()=>{
-            setLoading(false);
-        });
-    }, []);
+        if (resumeData)
+            setValues(resumeData.data);
+    }, [resumeData]);
     
 
     return <div className="flex flex-col w-full h-full overflow-hidden relative">
-        {loading && <div className="absolute top-0 left-0 right-0 bottom-0 z-[99] flex items-center justify-center text-center text-black/60">
+        {!resumeData && <div className="absolute top-0 left-0 right-0 bottom-0 z-[99] flex items-center justify-center text-center text-black/60">
             <div className="p-6 py-4 bg-white rounded-lg shadow-md flex flex-col gap-2 items-center justify-center">
                 <div className="loader"></div>
                 Loading saved data...

@@ -7,6 +7,7 @@ import getWorkspaceDir from "@/lib/getWorkspaceDir";
 
 
 //There would be a risk of seg fault for invalid pĥone numbers
+//Need to be improved because this only works for 3 digit country codes
 const formatPhoneNumberForLatex= (phoneNumber?: string)=> {
     if (!phoneNumber) return undefined;
     //We want to format the number like this +261 00 00 000 00 or 000 00 000 00
@@ -109,7 +110,7 @@ const buildInfoSnipet= (info: infoType)=> {
     {\\LARGE \\textbf{${info.firstname} ${info.lastname}}} \\\\[6pt]
     {\\Large{${info.jobTitle}}}\\\\
     ${info.county} ${info.city}, ${info.country} ${info.zipcode} \\\\
-    ${formatPhoneNumberForLatex(info.number1) || ''} | ${formatPhoneNumberForLatex(info.number2) || ''} \\\\
+    ${formatPhoneNumberForLatex(info.number1) || ''}  ${formatPhoneNumberForLatex(info.number2)? '| ' + formatPhoneNumberForLatex(info.number2) : ''} \\\\
     \\href{mailto:${info.email}}{${info.email}} \\\\[6pt]
     \\rule{\\textwidth}{0.4pt} % horizontal separation line
 \\end{center}

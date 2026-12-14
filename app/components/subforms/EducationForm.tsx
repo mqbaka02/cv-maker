@@ -92,19 +92,22 @@ const SingleEducationForm= ({value, setter, currentValues}: {
 
     return <div className="flex flex-col gap-2">
         <div className="flex flex-col @2xl:flex-row gap-2">
-            <Input
-                label="Degree"
-                value={value.degree}
-                onChange={onDegreeChange}
-                className={"grow w-full"}
 
-                isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
-                hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
-            />
+            <div className="flex flex-row gap-2">
+                <Input
+                    label="Degree"
+                    value={value.degree}
+                    onChange={onDegreeChange}
+                    className={"grow w-full"}
+
+                    isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
+                    hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
+                />
+                <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisEduc}><TrashIcon className="w-5 h-5" /></button>
+            </div>
             <LabelAndField label="Graduation Date" identifier="date" >
                 <DatePicker name="date" id="date" value={date} onChange={onDateChange} />
             </LabelAndField>
-            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisEduc}><TrashIcon className="w-5 h-5" /></button>
         </div>
         <Input
             label="School/Institution Name"

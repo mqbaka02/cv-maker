@@ -1,0 +1,214 @@
+"use client";
+
+import ContainerWrapper from "@/app/components/ContainerWrapper";
+import { FileEyeIcon, HammerIcon, SaveIcon } from "@/app/components/icons";
+import AvatarButton from "@/app/components/ui/AvatarButton";
+import useAuthContext from "@/app/context/useAuthContext";
+import useFloatingPdfContext from "@/app/context/useFloatingPdfViewer";
+import { useNotifications } from "@/app/context/useNotificationContext";
+import { usePdfVersionContext } from "@/app/context/usePdfVersionContext";
+import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import { SetterMap, valuesType } from "@/app/types/data";
+import validateValues from "@/app/validation/molecules";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
+import compileLatex from "@/latex_commands/compile";
+import save from "@/latex_commands/save";
+import { Button } from "@/untitledui/base/buttons/button";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { useMutation } from "convex/react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Dispatch, SetStateAction } from "react";
+
+const EditorHeader= ({valuesBundle, resumeId}: {
+    valuesBundle: {
+        values: valuesType;
+        setValues: Dispatch<SetStateAction<valuesType>>;
+        setter: SetterMap<valuesType>;
+    },
+    resumeId: Id<"resumes">,
+})=> {
+
+    const authContext= useAuthContext();
+    
+    if (!authContext.user)
+        redirect("/");
+
+    const {setOn}= useFloatingPdfContext();
+    const showDocument= ()=> {
+        setOn(true);
+    };
+
+    const {addNotification}= useNotifications();
+
+    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {refreshPDF}= usePdfVersionContext();
+    const {values,}= valuesBundle;
+    const editResume= useMutation(api.resumes.editResume);
+    const saveValues= async ()=> {
+        editResume({
+            id: resumeId,
+            resumeData: values,
+        }).then(()=> {
+            addNotification({
+                message: "Changes have been saved to the database.",
+                title: "Saved",
+                type: "success",
+                duration: 2_000
+            });
+        }).catch((error: unknown)=> {
+            addNotification({
+                message: String(error),
+                title: "Error",
+                type: "error",
+                duration: 2_000
+            });
+        });
+        const validation_results= validateValues(values);
+        validationSetter(validation_results);
+        console.log("VALIDATION :", validation_results);
+
+        if (!validation_results.allvalid) {
+            addNotification({
+                title: "Some of the fields are invalid",
+                message: "Validation failed. Please check the form for errors.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
+
+        // Mandatory sections: skills, education
+        if (values.skillsets.length=== 0){
+            addNotification({
+                title: "The Skills section is empty",
+                message: "Your changes has been saved but you need to add some skills before compiling.",
+                type: "error",
+                duration: 0,
+            });
+        }
+        if (values.education.length=== 0){
+            addNotification({
+                title: "The Education section is empty",
+                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
+                type: "error",
+                duration: 0,
+            });
+        }
+        
+        const result= await save(values);
+        if (result.success) {
+            addNotification({
+                title: "Saved",
+                message: "The latex file has been saved successfully.",
+                type: "success",
+                duration: 5_000
+            });
+        } else {
+            console.error("Save failed:", result.message);
+            addNotification({
+                title: "Error",
+                message: "Save failed:" + result.message,
+                type: "error",
+                duration: 5_000
+            });
+        }
+    };
+
+    const compile= async ()=> {
+        await saveValues();
+        if (!validationResults.allvalid) {
+            addNotification({
+                title: "Some fields are invalid",
+                message: "Please correct the mistakes before compiling",
+                type: "error",
+                duration: 5_000
+            });
+            return;
+        }
+
+        // Mandatory sections: skills, education
+        if (values.skillsets.length=== 0){
+            addNotification({
+                title: "The Skills section is empty",
+                message: "Please add some skills before compiling.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
+        if (values.education.length=== 0){
+            addNotification({
+                title: "The Education section is empty",
+                message: "Please indicate your cursus before compiling.",
+                type: "error",
+                duration: 0,
+            });
+            return;
+        }
+        
+        const result= await compileLatex();
+        if (result.success) {
+            addNotification({
+                title: "Done",
+                message: "The latex file has been compiled successfully.",
+                type: "success",
+                duration: 5_000
+            });
+            refreshPDF();
+        } else {
+            console.error("Compilation failed:", result.message);
+            addNotification({
+                title: "Error",
+                message: "Compilation failed:" + result.message,
+                type: "error",
+                duration: 5_000
+            });
+        }
+    };
+
+    return <ContainerWrapper additionalClsName="bg-white border-b border-black/10">
+        <div className="flex items-center justify-between py-4 gap-4 @container">
+            <Link href={"/dashboard"} className="">
+                {/* <ChevronLeftIcon className="w-6 h-6" /> */}
+                <ArrowLeftIcon className="w-6 h-6" />
+            </Link>
+            <div className="font-bold text-[1.2rem] leading-[100%]">LCM</div>
+            <div className="ml-auto flex gap-2">
+                <div className="lg:hidden block">
+                    <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={showDocument}>
+                    </Button>
+                </div>
+                <div className="@xl:block hidden">
+                    <Button iconLeading={<SaveIcon addCLSname="w-6 h-6" />} onClick={saveValues}>
+                        Save
+                    </Button>
+                </div>
+                <div className="@xl:hidden block">
+                    <Button iconLeading={<SaveIcon addCLSname="w-6 h-6" />} onClick={saveValues}>
+                    </Button>
+                </div>
+                <div className="@xl:block hidden">
+                    <Button iconLeading={<HammerIcon addCLSname="w-6 h-6" />} onClick={compile}>
+                        Compile
+                    </Button>
+                </div>
+                <div className="@xl:hidden block">
+                    <Button iconLeading={<HammerIcon addCLSname="w-6 h-6" />} onClick={compile}>
+                    </Button>
+                </div>
+            </div>
+            <AvatarButton
+                title={
+                    authContext.user.firstname && authContext.user.lastname
+                    ? [authContext.user.firstname, authContext.user.lastname]
+                    : [authContext.user.username]
+                }
+                subtitle={authContext.user.username}
+            />
+        </div>
+    </ContainerWrapper>;
+};
+
+export default EditorHeader;
