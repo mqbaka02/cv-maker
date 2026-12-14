@@ -1,6 +1,6 @@
 import { getSessionToken } from "@/lib/getSessionToken";
 import { v } from "convex/values";
-import { mutation, MutationCtx, query } from "./_generated/server";
+import { mutation, MutationCtx, query, QueryCtx } from "./_generated/server";
 import { sha256Hex } from "./hash";
 import { resumeType } from "./schema";
 
@@ -33,20 +33,29 @@ const getSession= async (context: MutationCtx)=> {
     return theSession;
 };
 
+const getUserId= async (context: QueryCtx|MutationCtx)=> {
+    
+    const identity= await context.auth.getUserIdentity();
+
+    if (!identity) throw new Error ("Unauthenticated");
+    const userId= context.db.normalizeId("users", identity.subject);
+    if (!userId) {
+        throw new Error("Invalid user ID");
+    }
+
+    return userId;
+};
+
 export const getResumesOfCurrentUser= query({
     args: {
-        ownerId: v.id("users"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
-        const {ownerId}= args;
 
-        // ownerId comes from the NextJs server who retrieves is from checkSession mutation function
-        // the latter already checks if the session is expired and refreshes it or deletes it so
-        // threre is no need for checking here
-
+        const userId= await getUserId(context);
         // Use that id to find all the resumes
-        const allResumes= await context.db.query("resumes").withIndex("by_owner", q=> q.eq("owner", ownerId)).collect();
+        const allResumes= await context.db.query("resumes").withIndex("by_owner", q=> q.eq("owner", userId)).collect();
 
         return allResumes.map((resume)=> ({
             name: resume.name,
@@ -60,7 +69,7 @@ export const getResumesOfCurrentUser= query({
 export const getResumeById= query({
     args: {
         id: v.id("resumes"),
-        ownerId: v.id("users"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
@@ -70,9 +79,11 @@ export const getResumeById= query({
         
         if (!theResume)
             throw new Error("Resume not found!");
+
+        const userId= await getUserId(context);
         
         // Check that the requested resume belongs to the current user
-        if (args.ownerId!== theResume?.owner)
+        if (userId!== theResume?.owner)
             throw new Error("This resume doesn't belong to the current user!");
 
         return {
@@ -88,15 +99,17 @@ export const createResume= mutation({
     args: {
         name: v.string(),
         resumeData: resumeType,
-        ownerId: v.id("users"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
 
+        const userId= await getUserId(context);
+
         const result= await context.db.insert("resumes", {
             data: args.resumeData,
             name: args.name,
-            owner: args.ownerId, //Needs checking //Comes from getCurrentUser so should be safe
+            owner: userId,
         });
         return result;
     },
@@ -105,8 +118,8 @@ export const createResume= mutation({
 export const duplicateResume= mutation({
     args: {
         name: v.string(),
-        ownerId: v.id("users"),
         sourceResumeId: v.id("resumes"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
@@ -114,13 +127,15 @@ export const duplicateResume= mutation({
         if (!sourceResume)
             throw new Error("Resume not found!");
 
-        if (sourceResume.owner!== args.ownerId)
+        const userId= await getUserId(context);
+
+        if (sourceResume.owner!== userId)
             throw new Error("The source resume do not belong to this user!");
 
         const result= await context.db.insert("resumes", {
             data: sourceResume.data,
             name: args.name,
-            owner: args.ownerId, //Needs checking //Comes from getCurrentUser so should be safe
+            owner: userId, //Needs checking //Comes from getCurrentUser so should be safe
         });
         return result;
     },
@@ -131,7 +146,7 @@ export const editResume= mutation({
         id: v.id("resumes"),
         newName: v.optional(v.string()),
         resumeData: resumeType,
-        ownerId: v.id("users"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
@@ -141,7 +156,9 @@ export const editResume= mutation({
         if (!theResume)
             throw new Error("Resume not found!");
 
-        if (theResume.owner!== args.ownerId)
+        const userId= await getUserId(context);
+
+        if (theResume.owner!== userId)
             throw new Error("Resume doesn't belong to current user!");
 
         const result= await context.db.patch("resumes", args.id,{
@@ -156,7 +173,7 @@ export const renameResume= mutation({
     args: {
         id: v.id("resumes"),
         newName: v.string(),
-        ownerId: v.id("users"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
@@ -166,8 +183,10 @@ export const renameResume= mutation({
         
         if (!theResume)
             throw new Error("Resume not found!");
+
+        const userId= await getUserId(context);
         
-        if (theResume.owner!== args.ownerId)
+        if (theResume.owner!== userId)
             throw new Error("Resume doesn't belong to current user!");
         
         // console.log("RESUME OWNER CHECKED: ", theResume.owner);
@@ -181,7 +200,7 @@ export const renameResume= mutation({
 export const deleteResume= mutation({
     args: {
         id: v.id("resumes"),
-        ownerId: v.id("users"),
+        ownerId: v.optional(v.id("users")),
     },
 
     handler: async (context, args)=> {
@@ -191,7 +210,9 @@ export const deleteResume= mutation({
         if (!theResume)
             throw new Error("Resume not found!");
 
-        if (theResume.owner!== args.ownerId)
+        const userId= await getUserId(context);
+
+        if (theResume.owner!== userId)
             throw new Error("Resume doesn't belong to current user!");
 
         const result= await context.db.delete("resumes", args.id);

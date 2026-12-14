@@ -3,53 +3,24 @@
 import Loader from "@/app/components/Loader";
 import PopUpConfirm from "@/app/components/ui/PopUpConfirm";
 import "@/app/styles.css";
+import { api } from "@/convex/_generated/api";
 import { resumeType } from "@/convex/types";
 import { EmptyState } from "@/untitledui/application/empty-state/empty-state";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ButtonUtility } from "@/untitledui/base/buttons/button-utility";
 import { DocumentDuplicateIcon, DocumentPlusIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Edit01, Trash01 } from "@untitledui/icons";
-import { redirect } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useThreeModalContext } from "./Modals";
 import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import useAuthContext from "@/app/context/useAuthContext";
-
-type responseType= {
-    id: string,
-    name: string,
-    data: resumeType,
-    createdAt: string,
-};
+import { redirect } from "next/navigation";
+import { useThreeModalContext } from "./Modals";
 
 export const Table01DividerLine = () => {
-
-    const [resumes, setResumes]= useState<responseType[]>([]);
-    const [loading, setLoading]= useState<boolean>(true);
-    const [reloader, setReloader]= useState<boolean>(false);
-    useEffect(()=> {
-        setLoading(true);
-        fetch("/api/resumes/get")
-        .then(r=> r.json())
-        .then(obj=> {
-            console.log("RESPONSE: ", obj);
-            setResumes(obj.data);
-            setLoading(false);
-        })
-        .catch((error)=>{
-            console.log(error);
-            setLoading(false);
-        });
-    }, [reloader]);
 
     const editResume= (id: string)=> {
         redirect(`/dashboard/${id}`);
     };
 
-    const userContext= useAuthContext();
-
-    const resumesData= useQuery(api.resumes.getResumesOfCurrentUser, {ownerId: userContext.user!.id});
+    const resumesData= useQuery(api.resumes.getResumesOfCurrentUser, {});
 
     const {rename, duplicate, create}= useThreeModalContext();
 

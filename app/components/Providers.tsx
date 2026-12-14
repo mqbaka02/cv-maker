@@ -8,13 +8,15 @@ import Loader from "./Loader";
 export default function Providers ({children}: {children: ReactNode}) {
     return <NotificationContextProvider>
         <FloatingPdfStatusProvider>
-            <ConvexClientProvider>
-                <Suspense fallback={<Loader />}>
-                    <AuthProviderWrapper>
-                        {children}
-                    </AuthProviderWrapper>
-                </Suspense>
-            </ConvexClientProvider>
+            <Suspense fallback={<Loader />}>
+                <AuthProviderWrapper>
+                    <ConvexClientProvider>
+                        <Suspense fallback={<Loader />}>
+                            {children}
+                        </Suspense>
+                    </ConvexClientProvider>
+                </AuthProviderWrapper>
+            </Suspense>
         </FloatingPdfStatusProvider>
     </NotificationContextProvider>;
 };
