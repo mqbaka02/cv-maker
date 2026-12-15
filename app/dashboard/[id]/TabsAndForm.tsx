@@ -10,7 +10,6 @@ import ReferencesForm from "@/app/components/subforms/ReferencesForm";
 import SkillsForm from "@/app/components/subforms/SkillsForm";
 import { TabLabel, tabs, TabType } from "@/app/components/Tabs";
 import TabSwitcher from "@/app/components/tabs/TabSwitcher";
-import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import { SetterMap, valuesType } from "@/app/types/data";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -32,7 +31,6 @@ const TabAndForm= ({id, valuesBundle}: {
     const [selectedTabKey, setSelectedTabKey]= useState<Key>("thing1");
         
     const { values, setter, setValues }= valuesBundle;
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
 
     const resumeData= useQuery(api.resumes.getResumeById, {id: id});
 
@@ -42,7 +40,7 @@ const TabAndForm= ({id, valuesBundle}: {
     }, [resumeData]);
     
 
-    return <div className="flex flex-col w-full h-full overflow-hidden relative">
+    return <div className="flex flex-col w-full h-full overflow-hidden relative @container">
         {!resumeData && <div className="absolute top-0 left-0 right-0 bottom-0 z-[99] flex items-center justify-center text-center text-black/60">
             <div className="p-6 py-4 bg-white rounded-lg shadow-md flex flex-col gap-2 items-center justify-center">
                 <div className="loader"></div>
@@ -64,19 +62,21 @@ const TabAndForm= ({id, valuesBundle}: {
             </Tabs>
         </div>
         <div className="h-full overflow-y-auto pb-8">
-            <TabSwitcher
-                activeKey={selectedTabKey}
-                tabContents={[
-                    {element: <BasicInfoForm values={values} setter={setter}/>, key:"thing1"},
-                    {element: <SkillsForm values={values} setter={setter}/>, key:"thing3"},
-                    {element: <ExperienceForm values={values} setter={setter}/>, key:"thing2"},
-                    {element: <EducationForm values={values} setter={setter}/>, key:"thing4"},
-                    {element: <LangForm values={values} setter={setter}/>, key:"thing5"},
-                    {element: <PortfolioForm values={values} setter={setter}/>, key:"thing6"},
-                    {element: <ReferencesForm values={values} setter={setter}/>, key:"thing7"},
-                    {element: <OthersForm values={values} setter={setter}/>, key:"thing8"},
-                ]}
-            />
+            <div className="pb-8">
+                <TabSwitcher
+                    activeKey={selectedTabKey}
+                    tabContents={[
+                        {element: <BasicInfoForm values={values} setter={setter}/>, key:"thing1"},
+                        {element: <SkillsForm values={values} setter={setter}/>, key:"thing3"},
+                        {element: <ExperienceForm values={values} setter={setter}/>, key:"thing2"},
+                        {element: <EducationForm values={values} setter={setter}/>, key:"thing4"},
+                        {element: <LangForm values={values} setter={setter}/>, key:"thing5"},
+                        {element: <PortfolioForm values={values} setter={setter}/>, key:"thing6"},
+                        {element: <ReferencesForm values={values} setter={setter}/>, key:"thing7"},
+                        {element: <OthersForm values={values} setter={setter}/>, key:"thing8"},
+                    ]}
+                />
+            </div>
         </div>
     </div>;
 

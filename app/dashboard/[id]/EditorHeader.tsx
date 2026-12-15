@@ -19,7 +19,7 @@ import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useMutation } from "convex/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, MouseEventHandler, SetStateAction, useState } from "react";
 
 const EditorHeader= ({valuesBundle, resumeId}: {
     valuesBundle: {
@@ -45,6 +45,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
     const {refreshPDF}= usePdfVersionContext();
     const {values,}= valuesBundle;
+    const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
     const editResume= useMutation(api.resumes.editResume);
     const saveValues= async ()=> {
         editResume({
@@ -171,7 +172,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     return <ContainerWrapper additionalClsName="bg-white border-b border-black/10">
         <div className="flex items-center justify-between py-4 gap-4 @container">
             <Link href={"/dashboard"} className="">
-                {/* <ChevronLeftIcon className="w-6 h-6" /> */}
                 <ArrowLeftIcon className="w-6 h-6" />
             </Link>
             <div className="font-bold text-[1.2rem] leading-[100%]">LCM</div>

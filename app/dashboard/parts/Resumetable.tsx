@@ -53,7 +53,7 @@ export const Table01DividerLine = () => {
                 </EmptyState.Footer>
             </EmptyState>
             :
-            <table aria-label="Team members" className="w-full lcm-table">
+            <table aria-label="Team members" className="w-full lcm-table sm:text-[1rem] text-[.8rem]">
                 <thead>
                     <tr>
                         <th className="text-left">Name</th>
@@ -65,11 +65,17 @@ export const Table01DividerLine = () => {
                     {
                         resumesData.map(resume=>
                             <tr key={resume.id}>
-                                <td className="truncate">
-                                    <p className="text-md font-medium text-primary">{resume.name}</p>
+                                <td className="max-w-[10rem]">
+                                    <p className="text-md font-medium text-primary truncate">{resume.name}</p>
                                 </td>
-                                <td>
-                                    {resume.createdAt}
+                                <td className="truncate">
+                                    {
+                                    (new Date(resume.createdAt))
+                                        .toLocaleDateString(
+                                            undefined,
+                                            {year: "numeric", month: "short", day: "numeric"}
+                                        )
+                                    }
                                 </td>
                                 <td>
                                     <div className="flex justify-end gap-0.5">

@@ -24,7 +24,7 @@ export default function AvatarButton ({title, subtitle, imageURL}: {title: strin
             }
         </div>
         <div className="flex flex-col gap-1 @xl:flex hidden">
-            <div className="font-semibold text-black leading-[100%] text-[.90rem]">{title.map(t=> capitalizeFirstLetter(t)).join(" ")}</div>
+            <div className="font-semibold text-black leading-[100%] text-[.90rem] whitespace-nowrap">{title.map(t=> capitalizeFirstLetter(t)).join(" ")}</div>
             <div className="text-black/40 leading-[100%] text-[.90rem]">@{subtitle}</div>
         </div>
         <div className={`absolute py-4 px-4 bg-white rounded-md top-full right-0 w-max shadow-xl z-[998] transition-opacity duration-300 ${menuOpen? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>

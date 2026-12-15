@@ -112,6 +112,7 @@ table.lcm-table td {
 }
 table.lcm-table th{
     border-bottom: 1px solid rgba(0, 0, 0, 0.137);
+    white-space: nowrap;
 }
 
 table.lcm-table td {
@@ -124,13 +125,13 @@ table.lcm-table tbody tr {
 
 table.lcm-table tbody tr:nth-child(even),
 table.lcm-table tbody tr:hover {
-    background: rgba(0, 0, 0, 0.034);
+    background: hsla(189, 20%, 40%, 0.071);
 }
 
 @media only screen and (max-width: 48rem) {
     table.lcm-table th,
     table.lcm-table td {
-        padding: 1rem .8rem;
+        padding: .5rem .8rem;
     }
 
     table.lcm-table td {
