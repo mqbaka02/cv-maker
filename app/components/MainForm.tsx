@@ -5,10 +5,9 @@ import compileLatex from "@/latex_commands/compile";
 import save from "@/latex_commands/save";
 import clean from "@/lib/clean";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
-import { DocumentIcon } from "@heroicons/react/24/outline";
+import { ArrowRightEndOnRectangleIcon, DocumentIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { Key } from "react-aria-components";
-import useAuthContext from "../context/useAuthContext";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
 import { useNotifications } from "../context/useNotificationContext";
 import { usePdfVersionContext } from "../context/usePdfVersionContext";
@@ -27,7 +26,10 @@ import ReferencesForm from "./subforms/ReferencesForm";
 import SkillsForm from "./subforms/SkillsForm";
 import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
-import AvatarButton from "./ui/AvatarButton";
+import ResponsiveButton from "./ui/ReponsiveButton";
+import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
+import { Button } from "@/untitledui/base/buttons/button";
+import AppIcon from "./ui/AppIcon";
 
 
 export default function MainForm() {
@@ -174,29 +176,31 @@ export default function MainForm() {
         setOn(true);
     };
 
-    const authContext= useAuthContext();
-
     return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
         <SignupModalContextProvider>
         <SigninModalContextProvider>
             <div className="flex flex-col gap-6 bg-white/30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
-                <div className="flex flex-col sm:flex-row justify-between">
-                    <div className="flex gap-2 items-center">
-                        <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={compile}>Compile</button>
-                        <button className="bg-green-500 text-black active:bg-red-500 p-1 px-2 rounded-sm" onClick={saveValues}>Save</button>
-                        <button className="active:bg-white text-black bg-red-500 p-1 px-2 rounded-sm" onClick={cleanOutput}>Clean</button>
-                        <button className="active:bg-red text-black bg-white border border-black p-1 px-2 rounded-sm lg:hidden block" onClick={displayDocument}><DocumentIcon className="w-6 h-6" /></button>
-                    </div>
-                    <div className="grow-1 shrink-0 w-full flex-1"></div>
-                    {
-                        authContext.user?
-                        <AvatarButton
-                            title={authContext.user.firstname && authContext.user.lastname ? [authContext.user.firstname, authContext.user.lastname] : [authContext.user.username]}
-                            subtitle={authContext.user.username}
-                        />
-                        :
+                <div className="flex justify-between items-center">
+                    <AppIcon />
+                    <div className="flex gap-2 items-center ml-auto">
+                        <div className="flex gap-2 items-center">
+                            <ResponsiveButton
+                                label="Save"
+                                onClick={saveValues}
+                                icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                            />
+                            <ResponsiveButton
+                                label="Compile"
+                                onClick={compile}
+                                icon={<HammerIcon addCLSname="w-6 h-6" />}
+                            />
+                            <div className="lg:hidden block">
+                                <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={displayDocument}>
+                                </Button>
+                            </div>
+                        </div>
                         <AccountButtons />
-                    }
+                    </div>
                 </div>
                 
                 <Tabs selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} className={"overflow-parent grow-0"}>
@@ -242,7 +246,15 @@ const AccountButtons= ()=> {
         signInContext.setOpen(true);
     };
     return <div className="flex gap-2">
-        <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={openSignInModal}>Sign In</button>
-        <button className="bg-green-500 text-black active:bg-red-500 p-1 px-2 rounded-sm" onClick={openSignUpModal}>Sign Up</button>
+        <ResponsiveButton
+            label="Sign In"
+            onClick={openSignInModal}
+            icon={<ArrowRightEndOnRectangleIcon className="w-6 h-6" />}
+        />
+        <ResponsiveButton
+            label="Sign Up"
+            onClick={openSignUpModal}
+            icon={<UserPlusIcon className="w-6 h-6" />}
+        />
     </div>;
 };

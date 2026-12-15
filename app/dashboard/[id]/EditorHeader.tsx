@@ -2,7 +2,9 @@
 
 import ContainerWrapper from "@/app/components/ContainerWrapper";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "@/app/components/icons";
+import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
+import ResponsiveButton from "@/app/components/ui/ReponsiveButton";
 import useAuthContext from "@/app/context/useAuthContext";
 import useFloatingPdfContext from "@/app/context/useFloatingPdfViewer";
 import { useNotifications } from "@/app/context/useNotificationContext";
@@ -174,13 +176,13 @@ const EditorHeader= ({valuesBundle, resumeId}: {
             <Link href={"/dashboard"} className="">
                 <ArrowLeftIcon className="w-6 h-6" />
             </Link>
-            <div className="font-bold text-[1.2rem] leading-[100%]">LCM</div>
+            <AppIcon />
             <div className="ml-auto flex gap-2">
                 <div className="lg:hidden block">
                     <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={showDocument}>
                     </Button>
                 </div>
-                <div className="@xl:block hidden">
+                {/* <div className="@xl:block hidden">
                     <Button iconLeading={<SaveIcon addCLSname="w-6 h-6" />} onClick={saveValues}>
                         Save
                     </Button>
@@ -188,8 +190,18 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 <div className="@xl:hidden block">
                     <Button iconLeading={<SaveIcon addCLSname="w-6 h-6" />} onClick={saveValues}>
                     </Button>
-                </div>
-                <div className="@xl:block hidden">
+                </div> */}
+                <ResponsiveButton
+                    label="Save"
+                    onClick={saveValues}
+                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                />
+                <ResponsiveButton
+                    label="Compile"
+                    onClick={compile}
+                    icon={<HammerIcon addCLSname="w-6 h-6" />}
+                />
+                {/* <div className="@xl:block hidden">
                     <Button iconLeading={<HammerIcon addCLSname="w-6 h-6" />} onClick={compile}>
                         Compile
                     </Button>
@@ -197,7 +209,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 <div className="@xl:hidden block">
                     <Button iconLeading={<HammerIcon addCLSname="w-6 h-6" />} onClick={compile}>
                     </Button>
-                </div>
+                </div> */}
             </div>
             <AvatarButton
                 title={
