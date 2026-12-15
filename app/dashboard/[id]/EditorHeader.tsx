@@ -15,7 +15,7 @@ import validateValues from "@/app/validation/molecules";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import compileLatex from "@/latex_commands/compile";
-import save from "@/latex_commands/save";
+import save, { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useMutation } from "convex/react";
@@ -50,6 +50,8 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
     const editResume= useMutation(api.resumes.editResume);
     const saveValues= async ()=> {
+        await saveAndCompileRemote(values);
+
         editResume({
             id: resumeId,
             resumeData: values,
@@ -182,15 +184,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={showDocument}>
                     </Button>
                 </div>
-                {/* <div className="@xl:block hidden">
-                    <Button iconLeading={<SaveIcon addCLSname="w-6 h-6" />} onClick={saveValues}>
-                        Save
-                    </Button>
-                </div>
-                <div className="@xl:hidden block">
-                    <Button iconLeading={<SaveIcon addCLSname="w-6 h-6" />} onClick={saveValues}>
-                    </Button>
-                </div> */}
                 <ResponsiveButton
                     label="Save"
                     onClick={saveValues}
@@ -201,15 +194,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     onClick={compile}
                     icon={<HammerIcon addCLSname="w-6 h-6" />}
                 />
-                {/* <div className="@xl:block hidden">
-                    <Button iconLeading={<HammerIcon addCLSname="w-6 h-6" />} onClick={compile}>
-                        Compile
-                    </Button>
-                </div>
-                <div className="@xl:hidden block">
-                    <Button iconLeading={<HammerIcon addCLSname="w-6 h-6" />} onClick={compile}>
-                    </Button>
-                </div> */}
             </div>
             <AvatarButton
                 title={
