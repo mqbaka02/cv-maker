@@ -38,7 +38,7 @@ export default function PdfComponent({ path }: { path: string }) {
                 </div>
                 :
                 errorMessage ?
-                <div className="w-full h-full flex items-center justify-center">
+                <div className="w-full h-full flex items-center justify-center sm:px-8 px-4">
                     <p className="text-red-500">{errorMessage}</p>
                 </div>
                 :
