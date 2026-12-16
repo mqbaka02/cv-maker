@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 type PdfVersionContextType= {
     version: string;

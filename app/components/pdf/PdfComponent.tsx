@@ -19,8 +19,8 @@ export default function PdfComponent({ path }: { path: string }) {
         onContext.setOn(false);
     };
 
-    const fileUrl= `${path}?v=${context.version}`;
-    const {objUrl, loading, errorMessage}= usePdfFetch(fileUrl);
+    const fileUrl= `${path}`;
+    const {objUrl, loading, errorMessage}= usePdfFetch(fileUrl, context.version);
 
     // useEffect(()=> {
     //     console.log("LOADING: ", loading);

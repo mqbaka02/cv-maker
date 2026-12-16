@@ -49,8 +49,8 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
     const editResume= useMutation(api.resumes.editResume);
+    
     const saveValues= async ()=> {
-        await saveAndCompileRemote(values);
 
         editResume({
             id: resumeId,
@@ -70,6 +70,10 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 duration: 2_000
             });
         });
+
+        await saveAndCompileRemote(values);
+        refreshPDF();
+
         const validation_results= validateValues(values);
         validationSetter(validation_results);
         console.log("VALIDATION :", validation_results);
@@ -102,23 +106,24 @@ const EditorHeader= ({valuesBundle, resumeId}: {
             });
         }
         
-        const result= await save(values);
-        if (result.success) {
-            addNotification({
-                title: "Saved",
-                message: "The latex file has been saved successfully.",
-                type: "success",
-                duration: 5_000
-            });
-        } else {
-            console.error("Save failed:", result.message);
-            addNotification({
-                title: "Error",
-                message: "Save failed:" + result.message,
-                type: "error",
-                duration: 5_000
-            });
-        }
+        // const result= await save(values);
+
+        // if (result.success) {
+        //     addNotification({
+        //         title: "Saved",
+        //         message: "The latex file has been saved successfully.",
+        //         type: "success",
+        //         duration: 5_000
+        //     });
+        // } else {
+        //     console.error("Save failed:", result.message);
+        //     addNotification({
+        //         title: "Error",
+        //         message: "Save failed:" + result.message,
+        //         type: "error",
+        //         duration: 5_000
+        //     });
+        // }
     };
 
     const compile= async ()=> {
@@ -153,24 +158,24 @@ const EditorHeader= ({valuesBundle, resumeId}: {
             return;
         }
         
-        const result= await compileLatex();
-        if (result.success) {
-            addNotification({
-                title: "Done",
-                message: "The latex file has been compiled successfully.",
-                type: "success",
-                duration: 5_000
-            });
-            refreshPDF();
-        } else {
-            console.error("Compilation failed:", result.message);
-            addNotification({
-                title: "Error",
-                message: "Compilation failed:" + result.message,
-                type: "error",
-                duration: 5_000
-            });
-        }
+        // const result= await compileLatex();
+        // if (result.success) {
+        //     addNotification({
+        //         title: "Done",
+        //         message: "The latex file has been compiled successfully.",
+        //         type: "success",
+        //         duration: 5_000
+        //     });
+        //     refreshPDF();
+        // } else {
+        //     console.error("Compilation failed:", result.message);
+        //     addNotification({
+        //         title: "Error",
+        //         message: "Compilation failed:" + result.message,
+        //         type: "error",
+        //         duration: 5_000
+        //     });
+        // }
     };
 
     return <ContainerWrapper additionalClsName="bg-white border-b border-black/10">

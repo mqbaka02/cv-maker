@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import fetchPDF from "../actions/fetchPdfAction";
 
-export default function usePdfFetch(path: string) {
+export default function usePdfFetch(path: string, version: string) {
     const [objUrl, setObjUrl]= useState<string | null>(null);
     const [loading, setLoading]= useState(true);
     const [errorMessage, setErrorMessage]= useState<string | null>(null);
@@ -8,20 +9,18 @@ export default function usePdfFetch(path: string) {
     useEffect(()=> {
         async function doTheFetch (url: string) {
             setLoading(true);
-            const response= await fetch(url);
-            if (!response.ok) {
-                if (response.status=== 401){
-                    setErrorMessage("No active sessions. A session has been created automatically for you, you can start filling the form out and save.");
-                    return;
-                }
-                if (response.status=== 404){
-                    setErrorMessage("No PDF not generated yet. Compile first.");
-                    return;
-                }
-                else{
-                    setErrorMessage("Unknown Error happened.");
-                    return;
-                }
+            const response= await fetchPDF(url, version);
+            if (response.status=== "401"){
+                setErrorMessage("No active sessions. A session has been created automatically for you, you can start filling the form out and save.");
+                return;
+            }
+            if (response.status=== "404"){
+                setErrorMessage("No PDF not generated yet. Compile first.");
+                return;
+            }
+            if (response.status=== "500" || !response.blob){
+                setErrorMessage("Unknown Error happened.");
+                return;
             }
 
             // Set this back to null when everything is alright
@@ -29,7 +28,7 @@ export default function usePdfFetch(path: string) {
             // So forgetting the next line would prevent any future succesful fetches from showing up
             setErrorMessage(null);
 
-            const blob= await response.blob();
+            const blob= response.blob;
 
             const objectUrl= URL.createObjectURL(blob);
             // console.log("OBJ URL : ", objectUrl);
@@ -47,7 +46,7 @@ export default function usePdfFetch(path: string) {
             if (objUrl)
                 URL.revokeObjectURL(objUrl);
         }
-    }, [path]);
+    }, [path, version]);
 
     return {objUrl, loading, errorMessage, setErrorMessage};
 };

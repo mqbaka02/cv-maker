@@ -20,7 +20,7 @@ export default function Home() {
           <PDFVersionProvider>
             <ValidationResultsProvider>
               <MainForm />
-              <PdfComponent path={`/api/resume`} />
+              <PdfComponent path={`http://localhost:3001/resume`} />
             </ValidationResultsProvider>
           </PDFVersionProvider>
         </div>
