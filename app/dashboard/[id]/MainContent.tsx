@@ -23,7 +23,7 @@ export default function MainComponent({ id }: { id: Id<"resumes"> }) {
                     <TabAndForm id={id} valuesBundle={valuesBundle} />
                 </ContainerWrapper>
             </div>
-            <PdfComponent path={`http://localhost:3001/resume`} />
+            <PdfComponent path={`${process.env.NEXT_PUBLIC_COMPILE_API_ROUTE}/resume`} />
         </ValidationResultsProvider>
     </PDFVersionProvider>;
 };
