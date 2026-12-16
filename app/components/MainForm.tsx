@@ -2,7 +2,7 @@
 
 import "@/app/styles.css";
 import compileLatex from "@/latex_commands/compile";
-import save from "@/latex_commands/save";
+import save, { saveAndCompileRemote } from "@/latex_commands/save";
 import clean from "@/lib/clean";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { ArrowRightEndOnRectangleIcon, DocumentIcon, UserPlusIcon } from "@heroicons/react/24/outline";
@@ -44,7 +44,7 @@ export default function MainForm() {
     const saveValues= async ()=> {
         const validation_results= validateValues(values);
         validationSetter(validation_results);
-        console.log("VALIDATION :", validation_results);
+        // console.log("VALIDATION :", validation_results);
 
         if (!validation_results.allvalid) {
             addNotification({
@@ -55,6 +55,9 @@ export default function MainForm() {
             });
             return;
         }
+        
+        await saveAndCompileRemote(values);
+        refreshPDF();
 
         // Mandatory sections: skills, education
         if (values.skillsets.length=== 0){
@@ -71,24 +74,6 @@ export default function MainForm() {
                 message: "Your changes has been saved but you need to indicate your cursus before compiling.",
                 type: "error",
                 duration: 0,
-            });
-        }
-        
-        const result= await save(values);
-        if (result.success) {
-            addNotification({
-                title: "Saved",
-                message: "The latex file has been saved successfully.",
-                type: "success",
-                duration: 5_000
-            });
-        } else {
-            console.error("Save failed:", result.message);
-            addNotification({
-                title: "Error",
-                message: "Save failed:" + result.message,
-                type: "error",
-                duration: 5_000
             });
         }
     };
@@ -123,44 +108,6 @@ export default function MainForm() {
                 duration: 0,
             });
             return;
-        }
-        
-        const result= await compileLatex();
-        if (result.success) {
-            addNotification({
-                title: "Done",
-                message: "The latex file has been compiled successfully.",
-                type: "success",
-                duration: 5_000
-            });
-            refreshPDF();
-        } else {
-            console.error("Compilation failed:", result.message);
-            addNotification({
-                title: "Error",
-                message: "Compilation failed:" + result.message,
-                type: "error",
-                duration: 5_000
-            });
-        }
-    };
-    const cleanOutput= async ()=> {
-        const result= await clean();
-        if (result.success) {
-            addNotification({
-                title: "Done",
-                message: "The latex outputs have been cleaned successfully.",
-                type: "success",
-                duration: 5_000
-            });
-        } else {
-            console.error("Cleaning failed:", result.message);
-            addNotification({
-                title: "Error",
-                message: "Cleaning failed:" + result.message,
-                type: "error",
-                duration: 5_000
-            });
         }
     };
 

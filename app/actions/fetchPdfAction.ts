@@ -6,7 +6,12 @@ export default async function fetchPDF(url: string, version: string) {
 
     const sessionId= await getSessionId();
 
-    if (!sessionId) throw new Error("Unauthorized");
+    if (!sessionId) {
+        return {
+            status: "401",
+            blob: undefined,
+        };
+    }
 
     const path= `${url}/${encodeURIComponent(sessionId)}?v=${version}`;
     console.log("REQUESTED PATH: ", path);
