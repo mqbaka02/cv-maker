@@ -13,7 +13,11 @@ let privateKeyPromise: ReturnType<typeof importPKCS8>| undefined;
 
 async function getPrivateKey () {
     if (!privateKeyPromise) {
-        privateKeyPromise= readFile(path.join(process.cwd(), "private.pem"), "utf-8").then((pem)=> importPKCS8(pem, "RS256"));
+        const isProduction= (process.env.NODE_ENV==="production");
+        if (isProduction)
+            privateKeyPromise= importPKCS8(process.env.CONVEX_AUTH_PRIVATE_KEY!, "RS256")
+        else
+            privateKeyPromise= readFile(path.join(process.cwd(), "private.pem"), "utf-8").then((pem)=> importPKCS8(pem, "RS256"));
     }
 
     return privateKeyPromise;
