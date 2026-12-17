@@ -4,9 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { fetchQuery } from "convex/nextjs";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(request: NextRequest, {params}: {params: Promise<{id: Id<"resumes">}>}) {
+export async function GET(request: NextRequest, {params}: {params: Promise<{id: string}>}) {
     const user= await getCurrentUser();
-    const {id}= await params;
+    const id= (await params).id as Id<"resumes">;
     if (!user)
         return NextResponse.json({success: false, message: "Unauthenticated"}, {status: 401});
 
