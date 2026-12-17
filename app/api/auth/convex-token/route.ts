@@ -16,13 +16,23 @@ export async function GET() {
         );
     }
 
-    const token= await signConvexToken(user.id);
+    try{
+        const token= await signConvexToken(user.id);
+        return Response.json(
+            {token},
+            {
+                status: 200,
+                headers: {"Cache-Control": "no-store, private"}
+            },
+        );
+    } catch (error) {
+        return Response.json(
+            {
+                error: error,
+                message: "Happened because of signConvexToken",
+            },
+            {status: 500}
+        )
+    }
 
-    return Response.json(
-        {token},
-        {
-            status: 200,
-            headers: {"Cache-Control": "no-store, private"}
-        },
-    );
 };
