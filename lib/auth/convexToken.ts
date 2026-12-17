@@ -16,7 +16,7 @@ async function getPrivateKey() {
         const isProduction = process.env.NODE_ENV=== "production";
 
         const pem= isProduction
-            ? process.env.CONVEX_AUTH_PRIVATE_KEY?.replace(/\\n/g, "\n")
+            ? process.env.CONVEX_AUTH_PRIVATE_KEY?.replace(/\\n/g, "\n").trim()
             : await readFile(path.join(process.cwd(), "private.pem"), "utf-8");
 
         if (!pem) {
