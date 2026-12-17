@@ -46,6 +46,6 @@ export async function signConvexToken(userId: Id<"users">) {
         .setExpirationTime("10m")
         .sign(privateKey);
     } catch(error){
-        throw new Error("Happened in signConvexToken Implementation");
+        throw error;
     }
 };
