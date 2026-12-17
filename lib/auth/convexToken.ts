@@ -30,18 +30,22 @@ async function getPrivateKey() {
 }
 
 export async function signConvexToken(userId: Id<"users">) {
-    const privateKey= await getPrivateKey();
-
-    return new SignJWT({})
-    .setProtectedHeader({
-        alg: "RS256",
-        kid: KEY_ID,
-        typ: "JWT",
-    })
-    .setSubject(userId)
-    .setIssuer(JWT_ISSUER)
-    .setAudience(JWT_AUDIENCE)
-    .setIssuedAt()
-    .setExpirationTime("10m")
-    .sign(privateKey);
+    try{
+        const privateKey= await getPrivateKey();
+    
+        return new SignJWT({})
+        .setProtectedHeader({
+            alg: "RS256",
+            kid: KEY_ID,
+            typ: "JWT",
+        })
+        .setSubject(userId)
+        .setIssuer(JWT_ISSUER)
+        .setAudience(JWT_AUDIENCE)
+        .setIssuedAt()
+        .setExpirationTime("10m")
+        .sign(privateKey);
+    } catch(error){
+        throw new Error("Happened in signConvexToken Implementation");
+    }
 };
