@@ -28,7 +28,7 @@ export async function GET() {
     } catch (error) {
         return Response.json(
             {
-                error: error,
+                error: String(error),
                 message: "Happened because of signConvexToken",
             },
             {status: 500}
