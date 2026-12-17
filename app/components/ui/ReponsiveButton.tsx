@@ -7,7 +7,7 @@ export default function ResponsiveButton ({icon, label, onClick}: {
 }) {
     return <>
         <div className="@xl:block hidden">
-            <Button iconLeading={icon} onClick={onClick}>
+            <Button iconLeading={icon} onClick={onClick} className="bg-green-400 hover:bg-black transition-bg duration-300">
                 {label}
             </Button>
         </div>

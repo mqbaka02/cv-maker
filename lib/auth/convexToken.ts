@@ -23,6 +23,14 @@ async function getPrivateKey() {
         if (!pem) {
             throw new Error("Missing Convex private key");
         }
+        console.log({
+            exists: !!pem,
+            length: pem?.length,
+            startsCorrectly: pem?.startsWith("-----BEGIN PRIVATE KEY-----"),
+            endsCorrectly: pem?.trim().endsWith("-----END PRIVATE KEY-----"),
+            hasLiteralNewlines: pem?.includes("\\n"),
+        });
+        console.log("PEM: ", pem);
 
         privateKeyPromise= importPKCS8(pem.trim(), "RS256");
     }
