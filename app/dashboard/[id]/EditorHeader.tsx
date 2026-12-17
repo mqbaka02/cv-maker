@@ -14,14 +14,13 @@ import { SetterMap, valuesType } from "@/app/types/data";
 import validateValues from "@/app/validation/molecules";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import compileLatex from "@/latex_commands/compile";
-import save, { saveAndCompileRemote } from "@/latex_commands/save";
+import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useMutation } from "convex/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Dispatch, MouseEventHandler, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 
 const EditorHeader= ({valuesBundle, resumeId}: {
     valuesBundle: {
@@ -49,7 +48,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
     const editResume= useMutation(api.resumes.editResume);
-    
+
     const saveValues= async ()=> {
 
         editResume({

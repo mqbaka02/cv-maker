@@ -1,11 +1,10 @@
 "use client";
 
 import "@/app/styles.css";
-import compileLatex from "@/latex_commands/compile";
-import save, { saveAndCompileRemote } from "@/latex_commands/save";
-import clean from "@/lib/clean";
+import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
-import { ArrowRightEndOnRectangleIcon, DocumentIcon, UserPlusIcon } from "@heroicons/react/24/outline";
+import { Button } from "@/untitledui/base/buttons/button";
+import { ArrowRightEndOnRectangleIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { Key } from "react-aria-components";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
@@ -16,6 +15,7 @@ import useSignupModalContext, { SignupModalContextProvider } from "../context/us
 import { useValidationResultsContext } from "../context/useValidationResults";
 import useValues from "../hooks/useValues";
 import validateValues from "../validation/molecules";
+import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
 import BasicInfoForm from "./subforms/BasicInfoForm";
 import EducationForm from "./subforms/EducationForm";
 import ExperienceForm from "./subforms/ExperienceForm";
@@ -26,10 +26,8 @@ import ReferencesForm from "./subforms/ReferencesForm";
 import SkillsForm from "./subforms/SkillsForm";
 import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
-import ResponsiveButton from "./ui/ReponsiveButton";
-import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
-import { Button } from "@/untitledui/base/buttons/button";
 import AppIcon from "./ui/AppIcon";
+import ResponsiveButton from "./ui/ReponsiveButton";
 
 
 export default function MainForm() {
