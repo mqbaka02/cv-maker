@@ -11,17 +11,23 @@ const KEY_ID= "dev-key-1";
 
 let privateKeyPromise: ReturnType<typeof importPKCS8>| undefined;
 
-async function getPrivateKey () {
+async function getPrivateKey() {
     if (!privateKeyPromise) {
-        const isProduction= (process.env.NODE_ENV==="production");
-        if (isProduction)
-            privateKeyPromise= importPKCS8(process.env.CONVEX_AUTH_PRIVATE_KEY!, "RS256")
-        else
-            privateKeyPromise= readFile(path.join(process.cwd(), "private.pem"), "utf-8").then((pem)=> importPKCS8(pem, "RS256"));
+        const isProduction = process.env.NODE_ENV=== "production";
+
+        const pem= isProduction
+            ? process.env.CONVEX_AUTH_PRIVATE_KEY?.replace(/\\n/g, "\n")
+            : await readFile(path.join(process.cwd(), "private.pem"), "utf-8");
+
+        if (!pem) {
+            throw new Error("Missing Convex private key");
+        }
+
+        privateKeyPromise= importPKCS8(pem.trim(), "RS256");
     }
 
     return privateKeyPromise;
-};
+}
 
 export async function signConvexToken(userId: Id<"users">) {
     const privateKey= await getPrivateKey();
