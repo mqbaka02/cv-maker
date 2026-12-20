@@ -55,8 +55,26 @@ export default function MainForm() {
             return;
         }
         
-        await saveAndCompileRemote(values);
-        refreshPDF();
+        saveAndCompileRemote(values)
+        .then(()=> {
+            addNotification({
+                title: "Saved",
+                message: "Your resume has been saved and compiled",
+                type: "success",
+                duration: 5_000,
+            });
+        })
+        .catch((error)=> {
+            addNotification({
+                title: "Error",
+                message: String(error),
+                type: "error",
+                duration: 5_000,
+            });
+        })
+        .finally(()=> {
+            refreshPDF();
+        });
 
         // Mandatory sections: skills, education
         if (values.skillsets.length=== 0){

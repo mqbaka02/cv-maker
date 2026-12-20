@@ -71,8 +71,26 @@ const EditorHeader= ({valuesBundle, resumeId}: {
             });
         });
 
-        await saveAndCompileRemote(values);
-        refreshPDF();
+        await saveAndCompileRemote(values)
+        .then(()=> {
+            addNotification({
+                title: "Saved",
+                message: "Your resume has been saved and compiled",
+                type: "success",
+                duration: 5_000,
+            });
+        })
+        .catch((error)=> {
+            addNotification({
+                title: "Error",
+                message: String(error),
+                type: "error",
+                duration: 5_000,
+            });
+        })
+        .finally(()=> {
+            refreshPDF();
+        });
 
         const validation_results= validateValues(values);
         validationSetter(validation_results);
