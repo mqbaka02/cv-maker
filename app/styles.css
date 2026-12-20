@@ -10,7 +10,7 @@
 
 html.dark,
 html.dark-mode {
-    --color-app-overflow-shadow: rgba(8, 10, 14, 0.45);
+    --color-app-overflow-shadow: rgba(230, 232, 235, 0.28);
     --color-app-input-error: rgb(255, 120, 120);
     --color-app-loader-accent: hsl(37, 0%, 70%);
     --color-app-loader-track: transparent;
