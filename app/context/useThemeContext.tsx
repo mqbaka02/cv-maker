@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useState } from "react";
 
 type Theme= "light" | "dark";
 
@@ -11,6 +11,7 @@ type ThemeContextType= {
 
 const ThemeContext= createContext<ThemeContextType|null>(null);
 const STORAGE_KEY= "theme";
+const useIsomorphicLayoutEffect= typeof window!== "undefined" ? useLayoutEffect : useEffect;
 
 function getSystemTheme(): Theme {
     if (typeof window=== "undefined") return "light";
@@ -28,7 +29,7 @@ function applyTheme(theme: Theme) {
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setTheme]= useState<Theme>("light");
 
-    useEffect(()=> {
+    useIsomorphicLayoutEffect(()=> {
         const stored= window.localStorage.getItem(STORAGE_KEY);
         const initial= stored=== "dark" || stored=== "light" ? stored : getSystemTheme();
         setTheme(initial);
