@@ -33,9 +33,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
 })=> {
 
     const authContext= useAuthContext();
-    
-    if (!authContext.user)
-        redirect("/");
 
     const {setOn}= useFloatingPdfContext();
     const showDocument= ()=> {
@@ -49,6 +46,9 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
     const editResume= useMutation(api.resumes.editResume);
+
+    if (!authContext.user)
+        redirect("/");
 
     const saveValues= async ()=> {
 

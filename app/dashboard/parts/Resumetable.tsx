@@ -11,13 +11,15 @@ import { ButtonUtility } from "@/untitledui/base/buttons/button-utility";
 import { DocumentDuplicateIcon, DocumentPlusIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { Edit01, Trash01 } from "@untitledui/icons";
 import { useMutation, useQuery } from "convex/react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useThreeModalContext } from "./Modals";
 
 export const Table01DividerLine = () => {
 
+    const router= useRouter();
+
     const editResume= (id: string)=> {
-        redirect(`/dashboard/${id}`);
+        router.push(`/dashboard/${id}`);
     };
 
     const resumesData= useQuery(api.resumes.getResumesOfCurrentUser, {});
@@ -83,6 +85,7 @@ export const Table01DividerLine = () => {
                                             size="sm"
                                             color="tertiary"
                                             tooltip="Duplicate"
+                                            className="dark:text-neutral-400 dark:hover:text-neutral-100"
                                             icon={DocumentDuplicateIcon}
                                             onClick={()=> {
                                                 duplicate.setName(resume.name);
@@ -94,6 +97,7 @@ export const Table01DividerLine = () => {
                                             size="sm"
                                             color="tertiary"
                                             tooltip="Rename"
+                                            className="dark:text-neutral-400 dark:hover:text-neutral-100"
                                             icon={Edit01}
                                             onClick={()=> {
                                                 rename.setOldname(resume.name);
@@ -105,6 +109,7 @@ export const Table01DividerLine = () => {
                                             size="sm"
                                             color="tertiary"
                                             tooltip="Edit"
+                                            className="dark:text-neutral-400 dark:hover:text-neutral-100"
                                             icon={PencilSquareIcon}
                                             onClick={()=> editResume(resume.id)}
                                         />

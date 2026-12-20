@@ -34,7 +34,7 @@ export default async function fetchPDF(url: string, version: string) {
         if (response.status=== 401){
             result.status= "401";
         }
-        if (response.status=== 404){
+        else if (response.status=== 404){
             result.status= "404";
         }
         else{
