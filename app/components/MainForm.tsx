@@ -28,6 +28,7 @@ import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
 import AppIcon from "./ui/AppIcon";
 import ResponsiveButton from "./ui/ReponsiveButton";
+import ThemeToggle from "./ui/ThemeToggle";
 
 
 export default function MainForm() {
@@ -124,7 +125,7 @@ export default function MainForm() {
     return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
         <SignupModalContextProvider>
         <SigninModalContextProvider>
-            <div className="flex flex-col gap-6 bg-white/30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
+            <div className="flex flex-col gap-6 bg-app-surface-30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
                 <div className="flex justify-between items-center">
                     <AppIcon />
                     <div className="flex gap-2 items-center ml-auto">
@@ -144,6 +145,7 @@ export default function MainForm() {
                                 </Button>
                             </div>
                         </div>
+                        <ThemeToggle />
                         <AccountButtons />
                     </div>
                 </div>

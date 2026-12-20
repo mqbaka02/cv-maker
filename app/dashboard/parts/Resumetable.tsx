@@ -61,7 +61,7 @@ export const Table01DividerLine = () => {
                         <th className="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody className="bg-white">
+                <tbody className="bg-app-surface">
                     {
                         resumesData.map(resume=>
                             <tr key={resume.id}>

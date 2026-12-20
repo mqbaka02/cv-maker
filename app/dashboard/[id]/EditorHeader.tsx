@@ -5,6 +5,7 @@ import { FileEyeIcon, HammerIcon, SaveIcon } from "@/app/components/icons";
 import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
 import ResponsiveButton from "@/app/components/ui/ReponsiveButton";
+import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import useAuthContext from "@/app/context/useAuthContext";
 import useFloatingPdfContext from "@/app/context/useFloatingPdfViewer";
 import { useNotifications } from "@/app/context/useNotificationContext";
@@ -177,7 +178,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         // }
     };
 
-    return <ContainerWrapper additionalClsName="bg-white border-b border-black/10">
+    return <ContainerWrapper additionalClsName="bg-app-surface border-b border-app-text-10">
         <div className="flex items-center justify-between py-4 gap-4 @container">
             <Link href={"/dashboard"} className="">
                 <ArrowLeftIcon className="w-6 h-6" />
@@ -199,6 +200,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     icon={<HammerIcon addCLSname="w-6 h-6" />}
                 />
             </div>
+            <ThemeToggle />
             <AvatarButton
                 title={
                     authContext.user.firstname && authContext.user.lastname
