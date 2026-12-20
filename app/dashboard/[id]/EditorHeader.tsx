@@ -45,83 +45,89 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {refreshPDF}= usePdfVersionContext();
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
+    const [saving, setSaving]= useState<boolean>(false);
+    const [compiling, setCompiling]= useState<boolean>(false);
     const editResume= useMutation(api.resumes.editResume);
 
     if (!authContext.user)
         redirect("/");
 
     const saveValues= async ()=> {
+        setSaving(true);
+        try {
+            await editResume({
+                id: resumeId,
+                resumeData: values,
+            }).then(()=> {
+                addNotification({
+                    message: "Changes have been saved to the database.",
+                    title: "Saved",
+                    type: "success",
+                    duration: 2_000
+                });
+            }).catch((error: unknown)=> {
+                addNotification({
+                    message: String(error),
+                    title: "Error",
+                    type: "error",
+                    duration: 2_000
+                });
+            });
 
-        editResume({
-            id: resumeId,
-            resumeData: values,
-        }).then(()=> {
-            addNotification({
-                message: "Changes have been saved to the database.",
-                title: "Saved",
-                type: "success",
-                duration: 2_000
+            await saveAndCompileRemote(values)
+            .then(()=> {
+                addNotification({
+                    title: "Saved",
+                    message: "Your resume has been saved and compiled",
+                    type: "success",
+                    duration: 5_000,
+                });
+            })
+            .catch((error)=> {
+                addNotification({
+                    title: "Error",
+                    message: String(error),
+                    type: "error",
+                    duration: 5_000,
+                });
+            })
+            .finally(()=> {
+                refreshPDF();
             });
-        }).catch((error: unknown)=> {
-            addNotification({
-                message: String(error),
-                title: "Error",
-                type: "error",
-                duration: 2_000
-            });
-        });
 
-        await saveAndCompileRemote(values)
-        .then(()=> {
-            addNotification({
-                title: "Saved",
-                message: "Your resume has been saved and compiled",
-                type: "success",
-                duration: 5_000,
-            });
-        })
-        .catch((error)=> {
-            addNotification({
-                title: "Error",
-                message: String(error),
-                type: "error",
-                duration: 5_000,
-            });
-        })
-        .finally(()=> {
-            refreshPDF();
-        });
+            const validation_results= validateValues(values);
+            validationSetter(validation_results);
+            console.log("VALIDATION :", validation_results);
 
-        const validation_results= validateValues(values);
-        validationSetter(validation_results);
-        console.log("VALIDATION :", validation_results);
+            if (!validation_results.allvalid) {
+                addNotification({
+                    title: "Some of the fields are invalid",
+                    message: "Validation failed. Please check the form for errors.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
 
-        if (!validation_results.allvalid) {
-            addNotification({
-                title: "Some of the fields are invalid",
-                message: "Validation failed. Please check the form for errors.",
-                type: "error",
-                duration: 0,
-            });
-            return;
-        }
-
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Your changes has been saved but you need to add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
+            // Mandatory sections: skills, education
+            if (values.skillsets.length=== 0){
+                addNotification({
+                    title: "The Skills section is empty",
+                    message: "Your changes has been saved but you need to add some skills before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+            }
+            if (values.education.length=== 0){
+                addNotification({
+                    title: "The Education section is empty",
+                    message: "Your changes has been saved but you need to indicate your cursus before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+            }
+        } finally {
+            setSaving(false);
         }
         
         // const result= await save(values);
@@ -145,35 +151,40 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     };
 
     const compile= async ()=> {
-        await saveValues();
-        if (!validationResults.allvalid) {
-            addNotification({
-                title: "Some fields are invalid",
-                message: "Please correct the mistakes before compiling",
-                type: "error",
-                duration: 5_000
-            });
-            return;
-        }
+        setCompiling(true);
+        try {
+            await saveValues();
+            if (!validationResults.allvalid) {
+                addNotification({
+                    title: "Some fields are invalid",
+                    message: "Please correct the mistakes before compiling",
+                    type: "error",
+                    duration: 5_000
+                });
+                return;
+            }
 
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Please add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-            return;
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Please indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
-            return;
+            // Mandatory sections: skills, education
+            if (values.skillsets.length=== 0){
+                addNotification({
+                    title: "The Skills section is empty",
+                    message: "Please add some skills before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
+            if (values.education.length=== 0){
+                addNotification({
+                    title: "The Education section is empty",
+                    message: "Please indicate your cursus before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
+        } finally {
+            setCompiling(false);
         }
         
         // const result= await compileLatex();
@@ -210,11 +221,13 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 <ResponsiveButton
                     label="Save"
                     onClick={saveValues}
+                    loading={saving}
                     icon={<SaveIcon addCLSname="w-6 h-6"  />}
                 />
                 <ResponsiveButton
                     label="Compile"
                     onClick={compile}
+                    loading={compiling}
                     icon={<HammerIcon addCLSname="w-6 h-6" />}
                 />
             </div>

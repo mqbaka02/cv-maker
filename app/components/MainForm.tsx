@@ -40,6 +40,8 @@ export default function MainForm() {
     const {addNotification}= useNotifications();
 
     const {refreshPDF}= usePdfVersionContext();
+    const [saving, setSaving]= useState(false);
+    const [compiling, setCompiling]= useState(false);
     const saveValues= async ()=> {
         const validation_results= validateValues(values);
         validationSetter(validation_results);
@@ -54,77 +56,85 @@ export default function MainForm() {
             });
             return;
         }
-        
-        saveAndCompileRemote(values)
-        .then(()=> {
-            addNotification({
-                title: "Saved",
-                message: "Your resume has been saved and compiled",
-                type: "success",
-                duration: 5_000,
-            });
-        })
-        .catch((error)=> {
-            addNotification({
-                title: "Error",
-                message: String(error),
-                type: "error",
-                duration: 5_000,
-            });
-        })
-        .finally(()=> {
-            refreshPDF();
-        });
 
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Your changes has been saved but you need to add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
+        setSaving(true);
+        try {
+            // Mandatory sections: skills, education
+            if (values.skillsets.length=== 0){
+                addNotification({
+                    title: "The Skills section is empty",
+                    message: "Your changes has been saved but you need to add some skills before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+            }
+            if (values.education.length=== 0){
+                addNotification({
+                    title: "The Education section is empty",
+                    message: "Your changes has been saved but you need to indicate your cursus before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+            }
+
+            try {
+                await saveAndCompileRemote(values);
+                addNotification({
+                    title: "Saved",
+                    message: "Your resume has been saved and compiled",
+                    type: "success",
+                    duration: 5_000,
+                });
+            } catch (error) {
+                addNotification({
+                    title: "Error",
+                    message: String(error),
+                    type: "error",
+                    duration: 5_000,
+                });
+            } finally {
+                refreshPDF();
+            }
+        } finally {
+            setSaving(false);
         }
     };
 
     const compile= async ()=> {
-        await saveValues();
-        if (!validationResults.allvalid) {
-            addNotification({
-                title: "Some fields are invalid",
-                message: "Please correct the mistakes before compiling",
-                type: "error",
-                duration: 5_000
-            });
-            return;
-        }
+        setCompiling(true);
+        try {
+            await saveValues();
+            if (!validationResults.allvalid) {
+                addNotification({
+                    title: "Some fields are invalid",
+                    message: "Please correct the mistakes before compiling",
+                    type: "error",
+                    duration: 5_000
+                });
+                return;
+            }
 
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Please add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-            return;
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Please indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
-            return;
+            // Mandatory sections: skills, education
+            if (values.skillsets.length=== 0){
+                addNotification({
+                    title: "The Skills section is empty",
+                    message: "Please add some skills before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
+            if (values.education.length=== 0){
+                addNotification({
+                    title: "The Education section is empty",
+                    message: "Please indicate your cursus before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
+        } finally {
+            setCompiling(false);
         }
     };
 
@@ -151,11 +161,13 @@ export default function MainForm() {
                             <ResponsiveButton
                                 label="Save"
                                 onClick={saveValues}
+                                loading={saving}
                                 icon={<SaveIcon addCLSname="w-6 h-6"  />}
                             />
                             <ResponsiveButton
                                 label="Compile"
                                 onClick={compile}
+                                loading={compiling}
                                 icon={<HammerIcon addCLSname="w-6 h-6" />}
                             />
                             <div className="lg:hidden block">
