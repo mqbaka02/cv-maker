@@ -28,6 +28,7 @@ import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
 import AppIcon from "./ui/AppIcon";
 import ResponsiveButton from "./ui/ReponsiveButton";
+import ThemeToggle from "./ui/ThemeToggle";
 
 
 export default function MainForm() {
@@ -39,6 +40,8 @@ export default function MainForm() {
     const {addNotification}= useNotifications();
 
     const {refreshPDF}= usePdfVersionContext();
+    const [saving, setSaving]= useState(false);
+    const [compiling, setCompiling]= useState(false);
     const saveValues= async ()=> {
         const validation_results= validateValues(values);
         validationSetter(validation_results);
@@ -53,59 +56,85 @@ export default function MainForm() {
             });
             return;
         }
-        
-        await saveAndCompileRemote(values);
-        refreshPDF();
 
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Your changes has been saved but you need to add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Your changes has been saved but you need to indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
+        setSaving(true);
+        try {
+            // Mandatory sections: skills, education
+            if (values.skillsets.length=== 0){
+                addNotification({
+                    title: "The Skills section is empty",
+                    message: "Your changes has been saved but you need to add some skills before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+            }
+            if (values.education.length=== 0){
+                addNotification({
+                    title: "The Education section is empty",
+                    message: "Your changes has been saved but you need to indicate your cursus before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+            }
+
+            try {
+                await saveAndCompileRemote(values);
+                addNotification({
+                    title: "Saved",
+                    message: "Your resume has been saved and compiled",
+                    type: "success",
+                    duration: 5_000,
+                });
+            } catch (error) {
+                addNotification({
+                    title: "Error",
+                    message: String(error),
+                    type: "error",
+                    duration: 5_000,
+                });
+            } finally {
+                refreshPDF();
+            }
+        } finally {
+            setSaving(false);
         }
     };
 
     const compile= async ()=> {
-        await saveValues();
-        if (!validationResults.allvalid) {
-            addNotification({
-                title: "Some fields are invalid",
-                message: "Please correct the mistakes before compiling",
-                type: "error",
-                duration: 5_000
-            });
-            return;
-        }
+        setCompiling(true);
+        try {
+            await saveValues();
+            if (!validationResults.allvalid) {
+                addNotification({
+                    title: "Some fields are invalid",
+                    message: "Please correct the mistakes before compiling",
+                    type: "error",
+                    duration: 5_000
+                });
+                return;
+            }
 
-        // Mandatory sections: skills, education
-        if (values.skillsets.length=== 0){
-            addNotification({
-                title: "The Skills section is empty",
-                message: "Please add some skills before compiling.",
-                type: "error",
-                duration: 0,
-            });
-            return;
-        }
-        if (values.education.length=== 0){
-            addNotification({
-                title: "The Education section is empty",
-                message: "Please indicate your cursus before compiling.",
-                type: "error",
-                duration: 0,
-            });
-            return;
+            // Mandatory sections: skills, education
+            if (values.skillsets.length=== 0){
+                addNotification({
+                    title: "The Skills section is empty",
+                    message: "Please add some skills before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
+            if (values.education.length=== 0){
+                addNotification({
+                    title: "The Education section is empty",
+                    message: "Please indicate your cursus before compiling.",
+                    type: "error",
+                    duration: 0,
+                });
+                return;
+            }
+        } finally {
+            setCompiling(false);
         }
     };
 
@@ -124,7 +153,7 @@ export default function MainForm() {
     return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
         <SignupModalContextProvider>
         <SigninModalContextProvider>
-            <div className="flex flex-col gap-6 bg-white/30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
+            <div className="flex flex-col gap-6 bg-app-surface-30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
                 <div className="flex justify-between items-center">
                     <AppIcon />
                     <div className="flex gap-2 items-center ml-auto">
@@ -132,11 +161,13 @@ export default function MainForm() {
                             <ResponsiveButton
                                 label="Save"
                                 onClick={saveValues}
+                                loading={saving}
                                 icon={<SaveIcon addCLSname="w-6 h-6"  />}
                             />
                             <ResponsiveButton
                                 label="Compile"
                                 onClick={compile}
+                                loading={compiling}
                                 icon={<HammerIcon addCLSname="w-6 h-6" />}
                             />
                             <div className="lg:hidden block">
@@ -144,6 +175,7 @@ export default function MainForm() {
                                 </Button>
                             </div>
                         </div>
+                        <ThemeToggle />
                         <AccountButtons />
                     </div>
                 </div>

@@ -41,8 +41,8 @@ const TabAndForm= ({id, valuesBundle}: {
     
 
     return <div className="flex flex-col w-full h-full overflow-hidden relative @container">
-        {!resumeData && <div className="absolute top-0 left-0 right-0 bottom-0 z-[99] flex items-center justify-center text-center text-black/60">
-            <div className="p-6 py-4 bg-white rounded-lg shadow-md flex flex-col gap-2 items-center justify-center">
+        {!resumeData && <div className="absolute top-0 left-0 right-0 bottom-0 z-[99] flex items-center justify-center text-center text-app-text-60">
+            <div className="p-6 py-4 bg-app-surface rounded-lg shadow-md flex flex-col gap-2 items-center justify-center">
                 <div className="loader"></div>
                 Loading saved data...
             </div>

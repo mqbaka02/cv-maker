@@ -88,11 +88,11 @@ function Notification({ notification }: { notification: notificationItem }) {
     };
 
     return (
-        <div className={`max-w-[min(30rem,90%)] w-full px-4 py-2 rounded-md shadow-lg dark:bg-black bg-zinc-50 border-[2px] dark:border-zinc-50/20 border-black/20 slide-from-top flex items-center gap-1 pointer-events-auto relative`} ref={theDiv} onClick={removeMe}>
+        <div className={`max-w-[min(30rem,90%)] w-full px-4 py-2 rounded-md shadow-lg bg-app-surface border-[2px] border-app-text-20 slide-from-top flex items-center gap-1 pointer-events-auto relative`} ref={theDiv} onClick={removeMe}>
             <div className={`shrink-0 w-6 h-6 mr-2 ${getTypeClasses(type).text}`}>
                 {getTypeIcons(type)}
             </div>
-            <div className="h-full w-[1px] dark:bg-zinc-50/20 bg-black/20"></div>
+            <div className="h-full w-[1px] bg-app-text-20"></div>
             <div className="flex-col pl-2 font-mono">
                 <h3 className={"font-bold " + getTypeClasses(type).text}>{title}</h3>
                 <p className="opacity-60 whitespace-pre-wrap">{message}</p>

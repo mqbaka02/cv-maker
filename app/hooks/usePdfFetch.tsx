@@ -12,14 +12,17 @@ export default function usePdfFetch(path: string, version: string) {
             const response= await fetchPDF(url, version);
             if (response.status=== "401"){
                 setErrorMessage("No active sessions. A session has been created automatically for you, you can start filling the form out and save.");
+                setLoading(false);
                 return;
             }
             if (response.status=== "404"){
                 setErrorMessage("No PDF not generated yet. Compile first.");
+                setLoading(false);
                 return;
             }
             if (response.status=== "500" || !response.blob){
                 setErrorMessage("Unknown Error happened.");
+                setLoading(false);
                 return;
             }
 
@@ -33,14 +36,17 @@ export default function usePdfFetch(path: string, version: string) {
             const objectUrl= URL.createObjectURL(blob);
             // console.log("OBJ URL : ", objectUrl);
             setObjUrl(objectUrl);
-        }
-        try{
-            doTheFetch(path);
-        } catch (error: unknown) {
-            setErrorMessage((error as any).message || String(error));
-        } finally {
             setLoading(false);
         }
+        const runFetch= async ()=> {
+            try{
+                await doTheFetch(path);
+            } catch (error: unknown) {
+                setErrorMessage((error as any).message || String(error));
+                setLoading(false);
+            }
+        };
+        runFetch();
 
         return ()=> {
             if (objUrl)

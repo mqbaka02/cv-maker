@@ -1,3 +1,24 @@
+:root {
+    --color-app-overflow-shadow: rgba(22, 24, 29, 0.14);
+    --color-app-input-error: rgb(255, 81, 81);
+    --color-app-loader-accent: hsl(37, 0%, 54%);
+    --color-app-loader-track: transparent;
+    --color-app-loader-mask: #000000;
+    --color-app-table-border: rgba(22, 24, 29, 0.14);
+    --color-app-table-row: hsla(189, 20%, 40%, 0.071);
+}
+
+html.dark,
+html.dark-mode {
+    --color-app-overflow-shadow: rgba(230, 232, 235, 0.28);
+    --color-app-input-error: rgb(255, 120, 120);
+    --color-app-loader-accent: hsl(37, 0%, 70%);
+    --color-app-loader-track: transparent;
+    --color-app-loader-mask: #e6e8eb;
+    --color-app-table-border: rgba(230, 232, 235, 0.14);
+    --color-app-table-row: rgba(230, 232, 235, 0.05);
+}
+
 .smooth-label-width {
     display: grid;
     grid-template-columns: auto 0fr;
@@ -52,18 +73,18 @@
 
 @container scroll-state(scrollable: right) {
     .overflow-indicator::after {
-        background-image: linear-gradient(to left, #0002, transparent 10%);
+        background-image: linear-gradient(to left, var(--color-app-overflow-shadow), transparent 10%);
     }
 }
 @container scroll-state(scrollable: left) {
     .overflow-indicator::before {
-        background-image: linear-gradient(to right, #0002, transparent 10%);
+        background-image: linear-gradient(to right, var(--color-app-overflow-shadow), transparent 10%);
     }
 }
 
 .invalid-number button,
 .invalid-number input {
-    border: 1px solid rgb(255, 81, 81);
+    border: 1px solid var(--color-app-input-error);
 }
 
 .invalid-number input {
@@ -76,9 +97,9 @@
     aspect-ratio: 1;
     border-radius: 50%;
     background:
-        radial-gradient(farthest-side, hsl(37, 0%, 54%) 94%, #0000) top/8px 8px no-repeat,
-        conic-gradient(#0000 30%, hsl(37, 0%, 54%));
-    -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - 8px), #000 0);
+        radial-gradient(farthest-side, var(--color-app-loader-accent) 94%, var(--color-app-loader-track)) top/8px 8px no-repeat,
+        conic-gradient(var(--color-app-loader-track) 30%, var(--color-app-loader-accent));
+    -webkit-mask: radial-gradient(farthest-side, var(--color-app-loader-track) calc(100% - 8px), var(--color-app-loader-mask) 0);
     animation: l13 .4s infinite linear;
 }
 
@@ -91,7 +112,7 @@
 table.lcm-table {
     border-collapse: separate;
     border-spacing: 0;
-    border: 1px solid rgba(0, 0, 0, 0.137);
+    border: 1px solid var(--color-app-table-border);
     border-radius: .6rem;
 }
 
@@ -111,7 +132,7 @@ table.lcm-table td {
     padding: 1rem 2rem;
 }
 table.lcm-table th{
-    border-bottom: 1px solid rgba(0, 0, 0, 0.137);
+    border-bottom: 1px solid var(--color-app-table-border);
     white-space: nowrap;
 }
 
@@ -125,7 +146,7 @@ table.lcm-table tbody tr {
 
 table.lcm-table tbody tr:nth-child(even),
 table.lcm-table tbody tr:hover {
-    background: hsla(189, 20%, 40%, 0.071);
+    background: var(--color-app-table-row);
 }
 
 @media only screen and (max-width: 48rem) {
