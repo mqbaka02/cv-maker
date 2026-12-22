@@ -31,7 +31,7 @@ export default function ResponsiveButton ({icon, label, onClick, loading= false}
             <Button
                 onClick={onClick}
                 isDisabled={loading}
-                className="relative disabled:opacity-100!"
+                className={`relative disabled:opacity-100! ${accentButtonCls}`}
             >
                 <span className={contentCls}>
                     {icon}
