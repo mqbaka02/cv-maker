@@ -3,7 +3,7 @@
 import { valuesType } from "@/app/types/data";
 import { getSessionId } from "@/lib/auth";
 
-export async function saveAndCompileRemote(data: valuesType) {
+export async function saveAndCompileRemote(data: valuesType, templateId?: "default" | "petrol" | "banner" | "editorial" | "margin" | "mono" | "timeline") {
 
     const sessionId= await getSessionId();
 
@@ -14,6 +14,7 @@ export async function saveAndCompileRemote(data: valuesType) {
         body: JSON.stringify({
             sessionId: sessionId,
             data,
+            templateId: templateId ?? "default",
         }),
         headers: {
             "Content-Type": "application/json",
