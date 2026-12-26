@@ -1,9 +1,10 @@
 "use server";
 
 import { valuesType } from "@/app/types/data";
+import { templateIdType } from "@/app/types/templates";
 import { getSessionId } from "@/lib/auth";
 
-export async function saveAndCompileRemote(data: valuesType, templateId?: "default" | "petrol" | "banner" | "editorial" | "margin" | "mono" | "timeline") {
+export async function saveAndCompileRemote(data: valuesType, templateId?: templateIdType) {
 
     const sessionId= await getSessionId();
 

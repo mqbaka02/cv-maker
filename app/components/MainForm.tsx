@@ -1,6 +1,7 @@
 "use client";
 
 import "@/app/styles.css";
+import { templateIdType } from "@/app/types/templates";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { Button } from "@/untitledui/base/buttons/button";
@@ -27,6 +28,7 @@ import SkillsForm from "./subforms/SkillsForm";
 import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
 import AppIcon from "./ui/AppIcon";
+import CompileButton from "./ui/CompileButton";
 import ResponsiveButton from "./ui/ReponsiveButton";
 import ThemeToggle from "./ui/ThemeToggle";
 
@@ -42,7 +44,8 @@ export default function MainForm() {
     const {refreshPDF}= usePdfVersionContext();
     const [saving, setSaving]= useState(false);
     const [compiling, setCompiling]= useState(false);
-    const saveValues= async ()=> {
+    const [templateId, setTemplateId]= useState<templateIdType>("default");
+    const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
         const validation_results= validateValues(values);
         validationSetter(validation_results);
         // console.log("VALIDATION :", validation_results);
@@ -78,7 +81,7 @@ export default function MainForm() {
             }
 
             try {
-                await saveAndCompileRemote(values);
+                await saveAndCompileRemote(values, nextTemplateId);
                 addNotification({
                     title: "Saved",
                     message: "Your resume has been saved and compiled",
@@ -100,10 +103,12 @@ export default function MainForm() {
         }
     };
 
-    const compile= async ()=> {
+    const compile= async (nextTemplateId: templateIdType= templateId)=> {
+        if (nextTemplateId!== templateId)
+            setTemplateId(nextTemplateId);
         setCompiling(true);
         try {
-            await saveValues();
+            await saveValues(nextTemplateId);
             if (!validationResults.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
@@ -138,6 +143,11 @@ export default function MainForm() {
         }
     };
 
+    const changeTemplate= (nextTemplateId: templateIdType)=> {
+        setTemplateId(nextTemplateId);
+        compile(nextTemplateId);
+    };
+
     useEffect(()=> {
         (async function initSession () {
             await fetch("/api/public_session/");
@@ -164,11 +174,13 @@ export default function MainForm() {
                                 loading={saving}
                                 icon={<SaveIcon addCLSname="w-6 h-6"  />}
                             />
-                            <ResponsiveButton
+                            <CompileButton
                                 label="Compile"
-                                onClick={compile}
+                                onClick={()=> compile()}
                                 loading={compiling}
                                 icon={<HammerIcon addCLSname="w-6 h-6" />}
+                                templateId={templateId}
+                                onTemplateSelect={changeTemplate}
                             />
                             <div className="lg:hidden block">
                                 <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={displayDocument}>
