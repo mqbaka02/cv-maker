@@ -29,6 +29,19 @@
     --app-text-55: rgba(22, 24, 29, 0.55);
     --app-text-60: rgba(22, 24, 29, 0.6);
     --app-text-80: rgba(22, 24, 29, 0.8);
+    --app-button-primary: #4ade80;
+    --app-button-primary-foreground: #0d1a12;
+    --app-button-primary-hover: #16181d;
+    --app-button-primary-hover-foreground: #fdfcfc;
+    --app-button-secondary: #181a1f;
+    --app-button-secondary-foreground: #f8f7f8;
+    --app-button-secondary-hover: #2f333b;
+    --app-button-secondary-hover-foreground: #f8f7f8;
+    --app-button-tertiary: transparent;
+    --app-button-tertiary-foreground: #16181d;
+    --app-button-tertiary-border: rgba(22, 24, 29, 0.2);
+    --app-button-tertiary-hover: #16181d;
+    --app-button-tertiary-hover-foreground: #fdfcfc;
 }
 
 @theme inline {
@@ -45,6 +58,19 @@
     --color-app-text-80: var(--app-text-80);
     --color-app-button: var(--app-button);
     --color-app-button-text: var(--app-button-text);
+    --color-app-button-primary: var(--app-button-primary);
+    --color-app-button-primary-foreground: var(--app-button-primary-foreground);
+    --color-app-button-primary-hover: var(--app-button-primary-hover);
+    --color-app-button-primary-hover-foreground: var(--app-button-primary-hover-foreground);
+    --color-app-button-secondary: var(--app-button-secondary);
+    --color-app-button-secondary-foreground: var(--app-button-secondary-foreground);
+    --color-app-button-secondary-hover: var(--app-button-secondary-hover);
+    --color-app-button-secondary-hover-foreground: var(--app-button-secondary-hover-foreground);
+    --color-app-button-tertiary: var(--app-button-tertiary);
+    --color-app-button-tertiary-foreground: var(--app-button-tertiary-foreground);
+    --color-app-button-tertiary-border: var(--app-button-tertiary-border);
+    --color-app-button-tertiary-hover: var(--app-button-tertiary-hover);
+    --color-app-button-tertiary-hover-foreground: var(--app-button-tertiary-hover-foreground);
     --color-app-accent: var(--app-accent);
     --color-app-accent-foreground: var(--app-accent-foreground);
     --color-app-danger: var(--app-danger);
@@ -215,6 +241,19 @@ html.dark-mode {
     --app-text-55: rgba(230, 232, 235, 0.55);
     --app-text-60: rgba(230, 232, 235, 0.6);
     --app-text-80: rgba(230, 232, 235, 0.8);
+    --app-button-primary: #1f7a55;
+    --app-button-primary-foreground: #e6f5ec;
+    --app-button-primary-hover: #e6e8eb;
+    --app-button-primary-hover-foreground: #1d2026;
+    --app-button-secondary: #e6e8eb;
+    --app-button-secondary-foreground: #16181d;
+    --app-button-secondary-hover: #c9cdd4;
+    --app-button-secondary-hover-foreground: #16181d;
+    --app-button-tertiary: transparent;
+    --app-button-tertiary-foreground: #e6e8eb;
+    --app-button-tertiary-border: rgba(230, 232, 235, 0.2);
+    --app-button-tertiary-hover: #e6e8eb;
+    --app-button-tertiary-hover-foreground: #1d2026;
 }
 
 .dark {

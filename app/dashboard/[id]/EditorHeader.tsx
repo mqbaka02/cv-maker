@@ -223,12 +223,14 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     onClick={saveValues}
                     loading={saving}
                     icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                    variant="tertiary"
                 />
                 <ResponsiveButton
                     label="Compile"
                     onClick={compile}
                     loading={compiling}
                     icon={<HammerIcon addCLSname="w-6 h-6" />}
+                    variant="primary"
                 />
             </div>
             <ThemeToggle />
