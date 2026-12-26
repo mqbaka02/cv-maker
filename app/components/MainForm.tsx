@@ -170,7 +170,7 @@ export default function MainForm() {
                         <div className="flex gap-2 items-center">
                             <ResponsiveButton
                                 label="Save"
-                                onClick={saveValues}
+                                onClick={()=> saveValues()}
                                 loading={saving}
                                 icon={<SaveIcon addCLSname="w-6 h-6"  />}
                             />

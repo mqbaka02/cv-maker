@@ -230,7 +230,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 </div>
                 <ResponsiveButton
                     label="Save"
-                    onClick={saveValues}
+                    onClick={()=> saveValues()}
                     loading={saving}
                     icon={<SaveIcon addCLSname="w-6 h-6"  />}
                     variant="tertiary"
