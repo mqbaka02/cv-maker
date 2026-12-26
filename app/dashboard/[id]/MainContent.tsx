@@ -18,8 +18,7 @@ export default function MainComponent({ id }: { id: Id<"resumes"> }) {
         <ValidationResultsProvider>
             <div className="flex flex-col gap-0 row-start-1 col-start-1 overflow-hidden relative h-full">
                 <EditorHeader valuesBundle={valuesBundle} resumeId={id} />
-                <ContainerWrapper additionalClsName="overflow-hidden h-full" innerClassName="overflow-hidden h-full">
-                    <>MAIN: {id}</>
+                <ContainerWrapper additionalClsName="overflow-hidden h-full py-4" innerClassName="overflow-hidden h-full">
                     <TabAndForm id={id} valuesBundle={valuesBundle} />
                 </ContainerWrapper>
             </div>

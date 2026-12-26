@@ -4,7 +4,7 @@ import { LoadingIcon } from "../icons";
 
 export type ResponsiveButtonVariant= "primary" | "secondary" | "tertiary";
 
-const variantCls: Record<ResponsiveButtonVariant, string>= {
+export const buttonVariantCls: Record<ResponsiveButtonVariant, string>= {
     primary: "bg-app-button-primary text-app-button-primary-foreground hover:bg-app-button-primary-hover hover:text-app-button-primary-hover-foreground",
     secondary: "bg-app-button-secondary text-app-button-secondary-foreground hover:bg-app-button-secondary-hover hover:text-app-button-secondary-hover-foreground",
     tertiary: "bg-app-button-tertiary text-app-button-tertiary-foreground ring-1 ring-inset ring-app-button-tertiary-border hover:bg-app-button-tertiary-hover hover:text-app-button-tertiary-hover-foreground",
@@ -50,7 +50,7 @@ export default function ResponsiveButton ({icon, label, onClick, loading= false,
 }) {
     const colorCls= color
         ? "bg-[var(--btn-bg)] text-[var(--btn-fg)] hover:bg-[var(--btn-hover-bg)]"
-        : variantCls[variant];
+        : buttonVariantCls[variant];
     const customStyle= color
         ? {
             "--btn-bg": color,

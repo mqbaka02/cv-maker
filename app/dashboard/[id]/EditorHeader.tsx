@@ -4,6 +4,7 @@ import ContainerWrapper from "@/app/components/ContainerWrapper";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "@/app/components/icons";
 import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
+import CompileButton from "@/app/components/ui/CompileButton";
 import ResponsiveButton from "@/app/components/ui/ReponsiveButton";
 import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import useAuthContext from "@/app/context/useAuthContext";
@@ -12,6 +13,7 @@ import { useNotifications } from "@/app/context/useNotificationContext";
 import { usePdfVersionContext } from "@/app/context/usePdfVersionContext";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import { SetterMap, valuesType } from "@/app/types/data";
+import { templateIdType } from "@/app/types/templates";
 import validateValues from "@/app/validation/molecules";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -47,12 +49,13 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
     const [saving, setSaving]= useState<boolean>(false);
     const [compiling, setCompiling]= useState<boolean>(false);
+    const [templateId, setTemplateId]= useState<templateIdType>("default");
     const editResume= useMutation(api.resumes.editResume);
 
     if (!authContext.user)
         redirect("/");
 
-    const saveValues= async ()=> {
+    const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
         setSaving(true);
         try {
             await editResume({
@@ -74,7 +77,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 });
             });
 
-            await saveAndCompileRemote(values)
+            await saveAndCompileRemote(values, nextTemplateId)
             .then(()=> {
                 addNotification({
                     title: "Saved",
@@ -150,10 +153,12 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         // }
     };
 
-    const compile= async ()=> {
+    const compile= async (nextTemplateId: templateIdType= templateId)=> {
+        if (nextTemplateId!== templateId)
+            setTemplateId(nextTemplateId);
         setCompiling(true);
         try {
-            await saveValues();
+            await saveValues(nextTemplateId);
             if (!validationResults.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
@@ -207,6 +212,11 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         // }
     };
 
+    const changeTemplate= (nextTemplateId: templateIdType)=> {
+        setTemplateId(nextTemplateId);
+        compile(nextTemplateId);
+    };
+
     return <ContainerWrapper additionalClsName="bg-app-surface border-b border-app-text-10">
         <div className="flex items-center justify-between py-4 gap-4 @container">
             <Link href={"/dashboard"} className="">
@@ -225,12 +235,14 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     icon={<SaveIcon addCLSname="w-6 h-6"  />}
                     variant="tertiary"
                 />
-                <ResponsiveButton
+                <CompileButton
                     label="Compile"
-                    onClick={compile}
+                    onClick={()=> compile()}
                     loading={compiling}
                     icon={<HammerIcon addCLSname="w-6 h-6" />}
                     variant="primary"
+                    templateId={templateId}
+                    onTemplateSelect={changeTemplate}
                 />
             </div>
             <ThemeToggle />
