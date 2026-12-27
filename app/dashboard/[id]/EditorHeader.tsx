@@ -132,25 +132,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         } finally {
             setSaving(false);
         }
-        
-        // const result= await save(values);
-
-        // if (result.success) {
-        //     addNotification({
-        //         title: "Saved",
-        //         message: "The latex file has been saved successfully.",
-        //         type: "success",
-        //         duration: 5_000
-        //     });
-        // } else {
-        //     console.error("Save failed:", result.message);
-        //     addNotification({
-        //         title: "Error",
-        //         message: "Save failed:" + result.message,
-        //         type: "error",
-        //         duration: 5_000
-        //     });
-        // }
     };
 
     const compile= async (nextTemplateId: templateIdType= templateId)=> {
@@ -191,25 +172,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         } finally {
             setCompiling(false);
         }
-        
-        // const result= await compileLatex();
-        // if (result.success) {
-        //     addNotification({
-        //         title: "Done",
-        //         message: "The latex file has been compiled successfully.",
-        //         type: "success",
-        //         duration: 5_000
-        //     });
-        //     refreshPDF();
-        // } else {
-        //     console.error("Compilation failed:", result.message);
-        //     addNotification({
-        //         title: "Error",
-        //         message: "Compilation failed:" + result.message,
-        //         type: "error",
-        //         duration: 5_000
-        //     });
-        // }
     };
 
     const changeTemplate= (nextTemplateId: templateIdType)=> {
