@@ -1,10 +1,11 @@
 "use client";
 
 import ContainerWrapper from "@/app/components/ContainerWrapper";
-import { FileEyeIcon, HammerIcon, SaveIcon } from "@/app/components/icons";
+import { FileEyeIcon, HammerIcon, SaveIcon, TEXicon } from "@/app/components/icons";
 import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
 import CompileButton from "@/app/components/ui/CompileButton";
+import HeaderMenu from "@/app/components/ui/HeaderMenu";
 import ResponsiveButton from "@/app/components/ui/ReponsiveButton";
 import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import useAuthContext from "@/app/context/useAuthContext";
@@ -17,9 +18,11 @@ import { templateIdType } from "@/app/types/templates";
 import validateValues from "@/app/validation/molecules";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { downloadLatexFiles } from "@/latex_commands/downloadLatex";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { error } from "console";
 import { useMutation } from "convex/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -47,6 +50,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {refreshPDF}= usePdfVersionContext();
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
+    const [downloading, setDownloading]= useState<boolean>(false);
     const [saving, setSaving]= useState<boolean>(false);
     const [compiling, setCompiling]= useState<boolean>(false);
     const [templateId, setTemplateId]= useState<templateIdType>("default");
@@ -132,25 +136,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         } finally {
             setSaving(false);
         }
-        
-        // const result= await save(values);
-
-        // if (result.success) {
-        //     addNotification({
-        //         title: "Saved",
-        //         message: "The latex file has been saved successfully.",
-        //         type: "success",
-        //         duration: 5_000
-        //     });
-        // } else {
-        //     console.error("Save failed:", result.message);
-        //     addNotification({
-        //         title: "Error",
-        //         message: "Save failed:" + result.message,
-        //         type: "error",
-        //         duration: 5_000
-        //     });
-        // }
     };
 
     const compile= async (nextTemplateId: templateIdType= templateId)=> {
@@ -191,30 +176,34 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         } finally {
             setCompiling(false);
         }
-        
-        // const result= await compileLatex();
-        // if (result.success) {
-        //     addNotification({
-        //         title: "Done",
-        //         message: "The latex file has been compiled successfully.",
-        //         type: "success",
-        //         duration: 5_000
-        //     });
-        //     refreshPDF();
-        // } else {
-        //     console.error("Compilation failed:", result.message);
-        //     addNotification({
-        //         title: "Error",
-        //         message: "Compilation failed:" + result.message,
-        //         type: "error",
-        //         duration: 5_000
-        //     });
-        // }
     };
 
     const changeTemplate= (nextTemplateId: templateIdType)=> {
         setTemplateId(nextTemplateId);
         compile(nextTemplateId);
+    };
+
+    const downloadLatex= ()=> {
+        setDownloading(true);
+        downloadLatexFiles()
+        .then((obj)=>{
+            const url= window.URL.createObjectURL(obj);
+            const link = document.createElement('a');
+            
+            link.href = url;
+            link.download = 'project.tar.gz';
+            document.body.appendChild(link);
+            link.click();
+            
+            // Clean up memory
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            setDownloading(false);
+        })
+        .catch((error)=> {
+            console.log(error);
+            setDownloading(false);
+        });
     };
 
     return <ContainerWrapper additionalClsName="bg-app-surface border-b border-app-text-10">
@@ -223,18 +212,11 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 <ArrowLeftIcon className="w-6 h-6" />
             </Link>
             <AppIcon />
-            <div className="ml-auto flex gap-2">
+            <div className="ml-auto flex gap-2 items-center">
                 <div className="lg:hidden block">
                     <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={showDocument}>
                     </Button>
                 </div>
-                <ResponsiveButton
-                    label="Save"
-                    onClick={saveValues}
-                    loading={saving}
-                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
-                    variant="tertiary"
-                />
                 <CompileButton
                     label="Compile"
                     onClick={()=> compile()}
@@ -244,16 +226,53 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     templateId={templateId}
                     onTemplateSelect={changeTemplate}
                 />
+                <div className="@3xl:flex hidden gap-2 items-center">
+                    <ResponsiveButton
+                        label="Save"
+                        onClick={()=> saveValues()}
+                        loading={saving}
+                        icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                        variant="tertiary"
+                    />
+                    <ResponsiveButton
+                        label="Download Latex files"
+                        onClick={()=> downloadLatex()}
+                        loading={downloading}
+                        icon={<TEXicon addCLSname="w-6 h-6"  />}
+                        variant="tertiary"
+                    />
+                </div>
+                <HeaderMenu
+                    label="Actions"
+                    triggerCls="inline-flex @3xl:hidden"
+                    loading={saving || downloading}
+                    items={[
+                        { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
+                        { id: "download-latex", label: "Download Latex files", icon: <TEXicon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> downloadLatex() },
+                    ]}
+                >
+                    <ThemeToggle />
+                    <AvatarButton
+                        title={
+                            authContext.user.firstname && authContext.user.lastname
+                            ? [authContext.user.firstname, authContext.user.lastname]
+                            : [authContext.user.username]
+                        }
+                        subtitle={authContext.user.username}
+                    />
+                </HeaderMenu>
             </div>
-            <ThemeToggle />
-            <AvatarButton
-                title={
-                    authContext.user.firstname && authContext.user.lastname
-                    ? [authContext.user.firstname, authContext.user.lastname]
-                    : [authContext.user.username]
-                }
-                subtitle={authContext.user.username}
-            />
+            <div className="@3xl:flex hidden items-center gap-2">
+                <ThemeToggle />
+                <AvatarButton
+                    title={
+                        authContext.user.firstname && authContext.user.lastname
+                        ? [authContext.user.firstname, authContext.user.lastname]
+                        : [authContext.user.username]
+                    }
+                    subtitle={authContext.user.username}
+                />
+            </div>
         </div>
     </ContainerWrapper>;
 };

@@ -29,6 +29,7 @@ import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
 import TabSwitcher from "./tabs/TabSwitcher";
 import AppIcon from "./ui/AppIcon";
 import CompileButton from "./ui/CompileButton";
+import HeaderMenu from "./ui/HeaderMenu";
 import ResponsiveButton from "./ui/ReponsiveButton";
 import ThemeToggle from "./ui/ThemeToggle";
 
@@ -168,12 +169,6 @@ export default function MainForm() {
                     <AppIcon />
                     <div className="flex gap-2 items-center ml-auto">
                         <div className="flex gap-2 items-center">
-                            <ResponsiveButton
-                                label="Save"
-                                onClick={saveValues}
-                                loading={saving}
-                                icon={<SaveIcon addCLSname="w-6 h-6"  />}
-                            />
                             <CompileButton
                                 label="Compile"
                                 onClick={()=> compile()}
@@ -182,13 +177,34 @@ export default function MainForm() {
                                 templateId={templateId}
                                 onTemplateSelect={changeTemplate}
                             />
+                            <div className="@2xl:flex hidden gap-2 items-center">
+                                <ResponsiveButton
+                                    label="Save"
+                                    onClick={()=> saveValues()}
+                                    loading={saving}
+                                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                                />
+                            </div>
+                            <HeaderMenu
+                                label="Actions"
+                                triggerCls="inline-flex @2xl:hidden"
+                                loading={saving || compiling}
+                                items={[
+                                    { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "primary", onSelect: ()=> saveValues() },
+                                ]}
+                            >
+                                <ThemeToggle />
+                                <AccountButtons />
+                            </HeaderMenu>
                             <div className="lg:hidden block">
                                 <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={displayDocument}>
                                 </Button>
                             </div>
                         </div>
-                        <ThemeToggle />
-                        <AccountButtons />
+                        <div className="@2xl:flex hidden items-center gap-2">
+                            <ThemeToggle />
+                            <AccountButtons />
+                        </div>
                     </div>
                 </div>
                 

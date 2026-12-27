@@ -1,8 +1,8 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, XCircleIcon } from "@heroicons/react/24/outline";
-import { useEffect, useId, useRef, useState } from "react";
-import type { MouseEvent, ReactNode } from "react";
+import { ChevronDownIcon, SwatchIcon } from "@heroicons/react/24/outline";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
     Button as AriaButton,
     Menu,
@@ -10,9 +10,10 @@ import {
     MenuTrigger,
     Popover,
 } from "react-aria-components";
-import { templateIdList, templateIdType } from "@/app/types/templates";
+import { templateIdType } from "@/app/types/templates";
 import { LoadingIcon } from "../icons";
 import { buttonVariantCls, ResponsiveButtonVariant } from "./ReponsiveButton";
+import TemplatePickerDialog from "./TemplatePickerDialog";
 
 export default function CompileButton ({icon, label, onClick, loading= false, variant= "primary", templateId, onTemplateSelect}: {
     label: string,
@@ -25,36 +26,7 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
     onTemplateSelect: (templateId: templateIdType)=> void,
 }) {
     const [modalOpen, setModalOpen]= useState(false);
-    const dialogRef= useRef<HTMLDialogElement>(null);
     const triggerRef= useRef<HTMLButtonElement>(null);
-    const titleId= useId();
-
-    useEffect(()=> {
-        const dialog= dialogRef.current;
-        if (!dialog) return;
-        if (modalOpen && !dialog.open)
-            dialog.showModal();
-    }, [modalOpen]);
-
-    const closeModal= ()=> {
-        dialogRef.current?.close();
-    };
-
-    const onDialogClose= ()=> {
-        setModalOpen(false);
-        triggerRef.current?.focus();
-    };
-
-    const onDialogClick= (event: MouseEvent<HTMLDialogElement>)=> {
-        // A click on the backdrop targets the dialog element itself.
-        if (event.target=== dialogRef.current)
-            closeModal();
-    };
-
-    const selectTemplate= (id: templateIdType)=> {
-        closeModal();
-        onTemplateSelect(id);
-    };
 
     const colorCls= buttonVariantCls[variant];
     const contentCls= `flex items-center gap-1 transition-opacity duration-300 ${loading ? "opacity-0" : "opacity-100"}`;
@@ -97,8 +69,9 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
                     <Menu className="outline-none">
                         <MenuItem
                             onAction={()=> setModalOpen(true)}
-                            className={({ isFocused })=> `cursor-pointer rounded px-3 py-2 text-sm font-semibold outline-none ${isFocused ? "bg-app-text-10" : ""}`}
+                            className={({ isFocused })=> `flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm font-semibold outline-none ${isFocused ? "bg-app-text-10" : ""}`}
                         >
+                            <SwatchIcon className="h-5 w-5" aria-hidden="true" />
                             Change Template
                         </MenuItem>
                     </Menu>
@@ -106,42 +79,12 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
             </MenuTrigger>
         </div>
 
-        <dialog
-            ref={dialogRef}
-            aria-labelledby={titleId}
-            onClose={onDialogClose}
-            onClick={onDialogClick}
-            className="m-auto w-[90%] max-w-[30rem] rounded-md bg-app-surface p-4 text-app-text backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl"
-        >
-            <div className="flex items-center justify-between pb-2">
-                <h2 id={titleId} className="text-lg font-semibold">Change Template</h2>
-                <button
-                    type="button"
-                    aria-label="Close"
-                    onClick={closeModal}
-                    className="cursor-pointer rounded opacity-50 transition-opacity duration-300 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text"
-                >
-                    <XCircleIcon className="h-8 w-8" aria-hidden="true" />
-                </button>
-            </div>
-            <p className="pb-3 text-sm text-app-text-80">Pick a template. Your resume compiles right away.</p>
-            <div className="flex flex-col gap-2">
-                {
-                    templateIdList.map((id)=> (
-                        <button
-                            key={id}
-                            type="button"
-                            autoFocus={id=== templateId}
-                            aria-pressed={id=== templateId}
-                            onClick={()=> selectTemplate(id)}
-                            className={`flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-left text-sm font-semibold ring-1 ring-inset transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text ${id=== templateId ? "bg-app-text-10 ring-app-text hover:bg-app-text-10" : "ring-app-text-20 hover:bg-app-text-10"}`}
-                        >
-                            <span className="capitalize">{id}</span>
-                            {id=== templateId && <CheckIcon className="h-5 w-5" aria-hidden="true" />}
-                        </button>
-                    ))
-                }
-            </div>
-        </dialog>
+        <TemplatePickerDialog
+            open={modalOpen}
+            onClose={()=> setModalOpen(false)}
+            templateId={templateId}
+            onTemplateSelect={onTemplateSelect}
+            returnFocusRef={triggerRef}
+        />
     </>;
 };
