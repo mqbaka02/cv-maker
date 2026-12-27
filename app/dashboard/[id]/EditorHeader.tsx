@@ -7,6 +7,7 @@ import AvatarButton from "@/app/components/ui/AvatarButton";
 import CompileButton from "@/app/components/ui/CompileButton";
 import HeaderMenu from "@/app/components/ui/HeaderMenu";
 import ResponsiveButton from "@/app/components/ui/ReponsiveButton";
+import TemplatePickerDialog from "@/app/components/ui/TemplatePickerDialog";
 import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import useAuthContext from "@/app/context/useAuthContext";
 import useFloatingPdfContext from "@/app/context/useFloatingPdfViewer";
@@ -21,7 +22,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { downloadLatexFiles } from "@/latex_commands/downloadLatex";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, SwatchIcon } from "@heroicons/react/24/outline";
 import { error } from "console";
 import { useMutation } from "convex/react";
 import Link from "next/link";
@@ -53,6 +54,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const [downloading, setDownloading]= useState<boolean>(false);
     const [saving, setSaving]= useState<boolean>(false);
     const [compiling, setCompiling]= useState<boolean>(false);
+    const [templateModalOpen, setTemplateModalOpen]= useState<boolean>(false);
     const [templateId, setTemplateId]= useState<templateIdType>("default");
     const editResume= useMutation(api.resumes.editResume);
 
@@ -244,13 +246,20 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 </div>
                 <HeaderMenu
                     label="Actions"
-                    triggerCls="@3xl:inline-flex hidden"
+                    triggerCls="inline-flex @3xl:hidden"
                     loading={compiling || saving || downloading}
                     items={[
                         { id: "compile", label: "Compile", icon: <HammerIcon addCLSname="h-5 w-5" />, variant: "primary", onSelect: ()=> compile() },
                         { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
                         { id: "download-latex", label: "Download Latex files", icon: <TEXicon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> downloadLatex() },
+                        { id: "change-template", label: "Change Template", icon: <SwatchIcon className="h-5 w-5" />, variant: "tertiary", onSelect: ()=> setTemplateModalOpen(true) },
                     ]}
+                />
+                <TemplatePickerDialog
+                    open={templateModalOpen}
+                    onClose={()=> setTemplateModalOpen(false)}
+                    templateId={templateId}
+                    onTemplateSelect={changeTemplate}
                 />
             </div>
             <ThemeToggle />

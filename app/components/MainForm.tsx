@@ -187,7 +187,7 @@ export default function MainForm() {
                             </div>
                             <HeaderMenu
                                 label="Actions"
-                                triggerCls="@2xl:inline-flex hidden"
+                                triggerCls="inline-flex @2xl:hidden"
                                 loading={saving || compiling}
                                 items={[
                                     { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "primary", onSelect: ()=> saveValues() },

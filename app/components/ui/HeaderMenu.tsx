@@ -26,7 +26,7 @@ export default function HeaderMenu ({label= "Actions", items, loading= false, tr
     label?: string,
     items: HeaderMenuItem[],
     loading?: boolean,
-    /** Responsive visibility classes of the menu button, for example "@3xl:inline-flex hidden". */
+    /** Responsive visibility classes of the menu button, for example "inline-flex @3xl:hidden". */
     triggerCls: string,
 }) {
     const colorCls= buttonVariantCls.tertiary;
