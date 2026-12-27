@@ -21,13 +21,15 @@ export type HeaderMenuItem= {
     onSelect: ()=> void;
 };
 
-export default function HeaderMenu ({label= "Actions", items, loading= false, triggerCls}: {
+export default function HeaderMenu ({label= "Actions", items, loading= false, triggerCls, children}: {
     /** Accessible name of the menu button. */
     label?: string,
     items: HeaderMenuItem[],
     loading?: boolean,
     /** Responsive visibility classes of the menu button, for example "inline-flex @3xl:hidden". */
     triggerCls: string,
+    /** Extra content rendered inside the popover, below the menu items. */
+    children?: ReactNode,
 }) {
     const colorCls= buttonVariantCls.tertiary;
     const focusCls= "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text";
@@ -72,6 +74,7 @@ export default function HeaderMenu ({label= "Actions", items, loading= false, tr
                     ))
                 }
             </Menu>
+            {children && <div className="flex flex-col gap-2 border-t border-app-text-10 pt-2 mt-1">{children}</div>}
         </Popover>
     </MenuTrigger>;
 };

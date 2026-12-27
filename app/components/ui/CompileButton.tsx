@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, SwatchIcon } from "@heroicons/react/24/outline";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -69,8 +69,9 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
                     <Menu className="outline-none">
                         <MenuItem
                             onAction={()=> setModalOpen(true)}
-                            className={({ isFocused })=> `cursor-pointer rounded px-3 py-2 text-sm font-semibold outline-none ${isFocused ? "bg-app-text-10" : ""}`}
+                            className={({ isFocused })=> `flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm font-semibold outline-none ${isFocused ? "bg-app-text-10" : ""}`}
                         >
+                            <SwatchIcon className="h-5 w-5" aria-hidden="true" />
                             Change Template
                         </MenuItem>
                     </Menu>
