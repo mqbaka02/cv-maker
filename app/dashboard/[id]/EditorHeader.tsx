@@ -1,7 +1,7 @@
 "use client";
 
 import ContainerWrapper from "@/app/components/ContainerWrapper";
-import { FileEyeIcon, HammerIcon, SaveIcon } from "@/app/components/icons";
+import { FileEyeIcon, HammerIcon, SaveIcon, TEXicon } from "@/app/components/icons";
 import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
 import CompileButton from "@/app/components/ui/CompileButton";
@@ -17,9 +17,11 @@ import { templateIdType } from "@/app/types/templates";
 import validateValues from "@/app/validation/molecules";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { downloadLatexFiles } from "@/latex_commands/downloadLatex";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { error } from "console";
 import { useMutation } from "convex/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -47,6 +49,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {refreshPDF}= usePdfVersionContext();
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
+    const [downloading, setDownloading]= useState<boolean>(false);
     const [saving, setSaving]= useState<boolean>(false);
     const [compiling, setCompiling]= useState<boolean>(false);
     const [templateId, setTemplateId]= useState<templateIdType>("default");
@@ -179,6 +182,29 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         compile(nextTemplateId);
     };
 
+    const downloadLatex= ()=> {
+        setDownloading(true);
+        downloadLatexFiles()
+        .then((obj)=>{
+            const url= window.URL.createObjectURL(obj);
+            const link = document.createElement('a');
+            
+            link.href = url;
+            link.download = 'project.tar.gz';
+            document.body.appendChild(link);
+            link.click();
+            
+            // Clean up memory
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            setDownloading(false);
+        })
+        .catch((error)=> {
+            console.log(error);
+            setDownloading(false);
+        });
+    };
+
     return <ContainerWrapper additionalClsName="bg-app-surface border-b border-app-text-10">
         <div className="flex items-center justify-between py-4 gap-4 @container">
             <Link href={"/dashboard"} className="">
@@ -190,13 +216,6 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={showDocument}>
                     </Button>
                 </div>
-                <ResponsiveButton
-                    label="Save"
-                    onClick={()=> saveValues()}
-                    loading={saving}
-                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
-                    variant="tertiary"
-                />
                 <CompileButton
                     label="Compile"
                     onClick={()=> compile()}
@@ -205,6 +224,20 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     variant="primary"
                     templateId={templateId}
                     onTemplateSelect={changeTemplate}
+                />
+                <ResponsiveButton
+                    label="Save"
+                    onClick={()=> saveValues()}
+                    loading={saving}
+                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                    variant="tertiary"
+                />
+                <ResponsiveButton
+                    label="Download Latex files"
+                    onClick={()=> downloadLatex()}
+                    loading={downloading}
+                    icon={<TEXicon addCLSname="w-6 h-6"  />}
+                    variant="tertiary"
                 />
             </div>
             <ThemeToggle />
