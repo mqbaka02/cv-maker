@@ -5,6 +5,7 @@ import { FileEyeIcon, HammerIcon, SaveIcon, TEXicon } from "@/app/components/ico
 import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
 import CompileButton from "@/app/components/ui/CompileButton";
+import HeaderMenu from "@/app/components/ui/HeaderMenu";
 import ResponsiveButton from "@/app/components/ui/ReponsiveButton";
 import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import useAuthContext from "@/app/context/useAuthContext";
@@ -211,33 +212,45 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 <ArrowLeftIcon className="w-6 h-6" />
             </Link>
             <AppIcon />
-            <div className="ml-auto flex gap-2">
+            <div className="ml-auto flex gap-2 items-center">
                 <div className="lg:hidden block">
                     <Button iconLeading={<FileEyeIcon addCLSname="w-6 h-6" />} onClick={showDocument}>
                     </Button>
                 </div>
-                <CompileButton
-                    label="Compile"
-                    onClick={()=> compile()}
-                    loading={compiling}
-                    icon={<HammerIcon addCLSname="w-6 h-6" />}
-                    variant="primary"
-                    templateId={templateId}
-                    onTemplateSelect={changeTemplate}
-                />
-                <ResponsiveButton
-                    label="Save"
-                    onClick={()=> saveValues()}
-                    loading={saving}
-                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
-                    variant="tertiary"
-                />
-                <ResponsiveButton
-                    label="Download Latex files"
-                    onClick={()=> downloadLatex()}
-                    loading={downloading}
-                    icon={<TEXicon addCLSname="w-6 h-6"  />}
-                    variant="tertiary"
+                <div className="@3xl:flex hidden gap-2 items-center">
+                    <CompileButton
+                        label="Compile"
+                        onClick={()=> compile()}
+                        loading={compiling}
+                        icon={<HammerIcon addCLSname="w-6 h-6" />}
+                        variant="primary"
+                        templateId={templateId}
+                        onTemplateSelect={changeTemplate}
+                    />
+                    <ResponsiveButton
+                        label="Save"
+                        onClick={()=> saveValues()}
+                        loading={saving}
+                        icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                        variant="tertiary"
+                    />
+                    <ResponsiveButton
+                        label="Download Latex files"
+                        onClick={()=> downloadLatex()}
+                        loading={downloading}
+                        icon={<TEXicon addCLSname="w-6 h-6"  />}
+                        variant="tertiary"
+                    />
+                </div>
+                <HeaderMenu
+                    label="Actions"
+                    triggerCls="@3xl:inline-flex hidden"
+                    loading={compiling || saving || downloading}
+                    items={[
+                        { id: "compile", label: "Compile", icon: <HammerIcon addCLSname="h-5 w-5" />, variant: "primary", onSelect: ()=> compile() },
+                        { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
+                        { id: "download-latex", label: "Download Latex files", icon: <TEXicon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> downloadLatex() },
+                    ]}
                 />
             </div>
             <ThemeToggle />
