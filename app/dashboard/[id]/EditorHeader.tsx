@@ -26,7 +26,7 @@ import { error } from "console";
 import { useMutation } from "convex/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 
 const EditorHeader= ({valuesBundle, resumeId}: {
     valuesBundle: {
@@ -44,12 +44,54 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         setOn(true);
     };
 
+    const handleBack= (e: ReactMouseEvent<HTMLAnchorElement>)=> {
+        if (hasUnsavedChanges && !window.confirm("You have unsaved changes. Leave this page anyway?")) {
+            e.preventDefault();
+        }
+    };
+
     const {addNotification}= useNotifications();
 
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
     const {refreshPDF}= usePdfVersionContext();
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
+    const savedValuesRef= useRef<string>(JSON.stringify(values));
+    const saveValuesRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
+    const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
+
+    useEffect(()=> {
+        const current= JSON.stringify(values);
+        if (current !== savedValuesRef.current)
+            setHasUnsavedChanges(true);
+    }, [values]);
+
+    useEffect(()=> {
+        const handler= (e: BeforeUnloadEvent)=> {
+            if (hasUnsavedChanges) {
+                e.preventDefault();
+                e.returnValue= "";
+            }
+        };
+        window.addEventListener("beforeunload", handler);
+        return ()=> window.removeEventListener("beforeunload", handler);
+    }, [hasUnsavedChanges]);
+
+    useEffect(()=> {
+        const handler= (e: KeyboardEvent)=> {
+            if (!(e.ctrlKey || e.metaKey))
+                return;
+            if (e.key === "s" || e.key === "S") {
+                e.preventDefault();
+                saveValuesRef.current();
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                compileRef.current();
+            }
+        };
+        window.addEventListener("keydown", handler);
+        return ()=> window.removeEventListener("keydown", handler);
+    }, []);
     const [downloading, setDownloading]= useState<boolean>(false);
     const [saving, setSaving]= useState<boolean>(false);
     const [compiling, setCompiling]= useState<boolean>(false);
@@ -89,6 +131,8 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     type: "success",
                     duration: 5_000,
                 });
+                savedValuesRef.current = JSON.stringify(values);
+                setHasUnsavedChanges(false);
             })
             .catch((error)=> {
                 addNotification({
@@ -178,6 +222,9 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         }
     };
 
+    saveValuesRef.current= saveValues;
+    compileRef.current= compile;
+
     const changeTemplate= (nextTemplateId: templateIdType)=> {
         setTemplateId(nextTemplateId);
         compile(nextTemplateId);
@@ -208,7 +255,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
 
     return <ContainerWrapper additionalClsName="bg-app-surface border-b border-app-text-10">
         <div className="flex items-center justify-between py-4 gap-4 @container">
-            <Link href={"/dashboard"} className="">
+            <Link href={"/dashboard"} onClick={handleBack} className="">
                 <ArrowLeftIcon className="w-6 h-6" />
             </Link>
             <AppIcon />
@@ -228,7 +275,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                 />
                 <div className="@3xl:flex hidden gap-2 items-center">
                     <ResponsiveButton
-                        label="Save"
+                        label={hasUnsavedChanges ? "Save *" : "Save"}
                         onClick={()=> saveValues()}
                         loading={saving}
                         icon={<SaveIcon addCLSname="w-6 h-6"  />}
@@ -247,7 +294,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     triggerCls="inline-flex @3xl:hidden"
                     loading={saving || downloading}
                     items={[
-                        { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
+                        { id: "save", label: hasUnsavedChanges ? "Save *" : "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
                         { id: "download-latex", label: "Download Latex files", icon: <TEXicon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> downloadLatex() },
                     ]}
                 >

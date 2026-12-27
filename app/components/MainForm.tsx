@@ -150,6 +150,22 @@ export default function MainForm() {
     };
 
     useEffect(()=> {
+        const handler= (e: KeyboardEvent)=> {
+            if (!(e.ctrlKey || e.metaKey))
+                return;
+            if (e.key === "s" || e.key === "S") {
+                e.preventDefault();
+                saveValues();
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                compile();
+            }
+        };
+        window.addEventListener("keydown", handler);
+        return ()=> window.removeEventListener("keydown", handler);
+    }, [saveValues, compile]);
+
+    useEffect(()=> {
         (async function initSession () {
             await fetch("/api/public_session/");
         }) ();
