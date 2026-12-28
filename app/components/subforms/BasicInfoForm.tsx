@@ -8,6 +8,7 @@ import LabelAndField from "./LabelAndField";
 import { IdentificationIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import FormSegmentWrapper from "./FormSegmentWrapper";
+import { formStyles } from "../ui/formStyles";
 
 type keysType= "firstname" | "lastname" | "jobTitle" | "country" | "city" | "county" | "zipcode" | "email" | "summary";
 
@@ -22,10 +23,10 @@ const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
         validationSetter(newValidationResults);
     }
 
-    return <div className="flex flex-col gap-6 py-2 sm:px-4 px-2">
+    return <div className={formStyles.section}>
         <TabTitle title="Basic Info" icon={<IdentificationIcon className="w-10 h-10" />} />
-        <FormSegmentWrapper additionalClsName="flex flex-col gap-6">
-            <div className="flex flex-col @2xl:flex-row gap-1">
+        <FormSegmentWrapper additionalClsName={formStyles.itemBody}>
+            <div className={formStyles.fieldRow}>
                 <Input
                     label="First name"
                     value={values.firstname}
@@ -47,7 +48,7 @@ const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
                     hint={validationResults.lastname?.message || undefined}
                 />
             </div>
-            <div className="flex flex-col @2xl:flex-row gap-1">
+            <div className={formStyles.fieldRow}>
                 <Input
                     label="Job Title"
                     value={values.jobTitle}
@@ -59,7 +60,7 @@ const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
                     hint={validationResults.jobTitle?.message || undefined}
                 />
             </div>
-            <div className="flex flex-col @2xl:flex-row gap-1">
+            <div className={formStyles.fieldRow}>
                 <Input
                     label="Country"
                     value={values.country}
@@ -71,7 +72,7 @@ const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
                     hint={validationResults.country?.message || undefined}
                 />
             </div>
-            <div className="flex flex-col @2xl:flex-row gap-1">
+            <div className={formStyles.fieldRow}>
                 <Input
                     label="Current City"
                     value={values.city}
@@ -103,7 +104,7 @@ const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
                     hint={validationResults.zipcode?.message || undefined}
                 />
             </div>
-            <div className="flex flex-col @2xl:flex-row gap-1 items-stretch">
+            <div className={formStyles.fieldRow}>
                 <Input
                     label="Email"
                     value={values.email}

@@ -5,6 +5,8 @@ import TabTitle from "./TabTitle";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import FormSegmentWrapper from "./FormSegmentWrapper";
+import { formStyles } from "../ui/formStyles";
+import AddButton from "../ui/AddButton";
 
 function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleForm, values, addText, setter, icon, optional, paragraph}: {
     addOne: ()=> void,
@@ -20,30 +22,34 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
     },
     paragraph?: string,
 }) {
-    return <div className="flex flex-col gap-6 py-2 sm:px-4 px-2">
+    return <section className={formStyles.section}>
         <TabTitle title={title} icon={icon} />
-        {!!optional && <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />}
+        {
+            !!optional &&
+            <div className={formStyles.optionRow}>
+                <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />
+            </div>
+        }
         {
             paragraph&&
-            <div className="flex gap-1 items-start text-black/55">
-                <InformationCircleIcon className="w-6 h-6 shrink-0" />
-                <p className="">{paragraph}</p>
+            <div className={formStyles.infoCallout}>
+                <InformationCircleIcon className="size-5 shrink-0 text-[var(--color-fg-quaternary)]" />
+                <p className="text-sm leading-relaxed">{paragraph}</p>
             </div>
         }
         <div className="flex flex-col gap-4">
             {
-                values.map((s, i)=>
+                values.map((s)=>
                     <React.Fragment key={s.key} >
-                        {/* {i> 0 && <hr />} */}
                         <FormSegmentWrapper>
                             <SingleForm value={s} setter={setter} currentValues={values} />
                         </FormSegmentWrapper>
                     </React.Fragment>
                 )
             }
-            <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={addOne}>+ {addText}</button>
+            <AddButton onClick={addOne}>{addText}</AddButton>
         </div>
-    </div>;
+    </section>;
 };
 
 export default ExtensibleFormArray;

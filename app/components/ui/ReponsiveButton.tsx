@@ -1,4 +1,5 @@
 import { Button } from "@/untitledui/base/buttons/button";
+import { responsiveButtonColors } from "./buttonVariants";
 
 export default function ResponsiveButton ({icon, label, onClick}: {
     label: string,
@@ -7,12 +8,12 @@ export default function ResponsiveButton ({icon, label, onClick}: {
 }) {
     return <>
         <div className="@xl:block hidden">
-            <Button iconLeading={icon} onClick={onClick} className="bg-green-400 hover:bg-black transition-bg duration-300">
+            <Button iconLeading={icon} onClick={onClick} className={responsiveButtonColors.primary}>
                 {label}
             </Button>
         </div>
         <div className="@xl:hidden block">
-            <Button iconLeading={icon} onClick={onClick}>
+            <Button iconLeading={icon} onClick={onClick} className={responsiveButtonColors.primary}>
             </Button>
         </div>
     </>;

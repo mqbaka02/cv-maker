@@ -1,5 +1,6 @@
 import { MouseEventHandler } from "react";
 import { LoadingIcon } from "../icons";
+import { buttonBase, buttonColors } from "./buttonVariants";
 
 export default function Button({children, onClick, loading, type}: {
     children: React.ReactNode,
@@ -7,7 +8,7 @@ export default function Button({children, onClick, loading, type}: {
     loading?: boolean,
     type?: "button" | "submit",
 }) {
-    return <button onClick={onClick} className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm cursor-pointer relative w-max" disabled={loading} type={type?? "button"}>
+    return <button onClick={onClick} className={`${buttonBase} ${buttonColors.primary} p-1 px-2 rounded-sm relative w-max`} disabled={loading} type={type?? "button"}>
         <div className={`flex items-center gap-2 transition-opacity duration-300 ${loading? "opacity-0" : "opcaity-100"}`}>
             {children}
         </div>

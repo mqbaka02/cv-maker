@@ -3,8 +3,9 @@ import { langType, portfolioItemType, SetterMap, valuesType } from "@/app/types/
 import { Input } from "@/untitledui/base/input/input";
 import { FolderOpenIcon } from "lucide-react";
 import ExtensibleFormArray from "./ExtensibleFormArray";
-import { TrashIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import DeleteButton from "../ui/DeleteButton";
+import { formStyles } from "../ui/formStyles";
 
 
 const PortfolioForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
@@ -82,15 +83,16 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
         );
         validationSetter(newValidationResults);
     };
-    return <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
+    return <div className={formStyles.itemBody}>
+        <div className={formStyles.fieldWithAction}>
             <Input
                 label="Type"
                 placeholder="Ex: Github, Linkedin..."
                 value={value.portfolioType}
                 onChange={onTypeChange}
+                className="grow w-full"
             />
-            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+            <DeleteButton onClick={deleteThisItem} />
         </div>
         <Input
             label="Link"
