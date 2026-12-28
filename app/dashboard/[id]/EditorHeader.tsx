@@ -282,7 +282,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                         variant="tertiary"
                     />
                     <ResponsiveButton
-                        label="Download Latex files"
+                        label="Get LaTeX files"
                         onClick={()=> downloadLatex()}
                         loading={downloading}
                         icon={<TEXicon addCLSname="w-6 h-6"  />}
