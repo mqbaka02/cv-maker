@@ -6,7 +6,7 @@ import { getCurrentUser } from "../actions/auth";
 export default function Layout({ children }: LayoutProps<"/">) {
     return (<Suspense fallback={<Loader />}>
         <RedirectIfNotConnected>
-            <div className="h-screen w-full min-h-screen overfow-hidden">
+            <div className="h-screen w-full min-h-screen overflow-hidden">
                 {children}
             </div>
         </RedirectIfNotConnected>

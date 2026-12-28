@@ -10,7 +10,7 @@ export const MainContentTitle= ()=> {
     return <div className="flex sm:flex-row flex-col gap-2 sm:items-end justify-between w-full">
         <div className="flex flex-col gap-0">
             <h1 className="font-semibold md:text-[2rem] text-[1.5rem]">My Resumes</h1>
-            <p className="text-black/40">
+            <p className="text-app-text-40">
                 Create and manage your resumes here.
             </p>
         </div>

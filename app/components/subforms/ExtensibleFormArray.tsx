@@ -33,7 +33,7 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
         {
             paragraph&&
             <div className={formStyles.infoCallout}>
-                <InformationCircleIcon className="size-5 shrink-0 text-[var(--color-fg-quaternary)]" />
+                <InformationCircleIcon className="size-5 shrink-0 text-app-text-60" />
                 <p className="text-sm leading-relaxed">{paragraph}</p>
             </div>
         }

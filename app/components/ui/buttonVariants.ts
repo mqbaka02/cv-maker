@@ -4,18 +4,22 @@
  */
 
 /** Shared base classes for native <button> elements. */
-export const buttonBase = "cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]";
+export const buttonBase = "cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text";
 
 /** Color variants for native <button> elements and form action buttons. */
 export const buttonColors = {
-    primary: "bg-black text-white active:bg-red-500",
-    danger: "border border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100 active:bg-red-200 dark:border-red-900 dark:bg-red-950/60 dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950",
-    subtle: "border border-[var(--color-border-secondary)] bg-[var(--color-bg-primary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-secondary)] hover:text-[var(--color-text-primary)]",
+    primary: "bg-app-button text-app-button-text active:bg-app-danger",
+    danger: "bg-app-danger text-app-danger-foreground active:bg-app-surface active:text-app-text",
+    subtle: "border border-app-text-20 bg-app-surface text-app-text hover:bg-app-text-10",
 } as const;
 
 export type ButtonColor = keyof typeof buttonColors;
 
-/** Color variants for the Untitled UI Button (header actions). */
-export const responsiveButtonColors = {
-    primary: "bg-green-400 hover:bg-black transition-colors duration-300",
-} as const;
+export type ResponsiveButtonVariant = "primary" | "secondary" | "tertiary";
+
+/** Color variants for the Untitled UI Button (header actions and Compile button). */
+export const responsiveButtonColors: Record<ResponsiveButtonVariant, string> = {
+    primary: "bg-app-button-primary text-app-button-primary-foreground hover:bg-app-button-primary-hover hover:text-app-button-primary-hover-foreground",
+    secondary: "bg-app-button-secondary text-app-button-secondary-foreground hover:bg-app-button-secondary-hover hover:text-app-button-secondary-hover-foreground",
+    tertiary: "bg-app-button-tertiary text-app-button-tertiary-foreground ring-1 ring-inset ring-app-button-tertiary-border hover:bg-app-button-tertiary-hover hover:text-app-button-tertiary-hover-foreground",
+};
