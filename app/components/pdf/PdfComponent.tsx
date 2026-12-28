@@ -6,8 +6,6 @@ import { usePdfVersionContext } from "../../context/usePdfVersionContext";
 
 import usePdfFetch from "@/app/hooks/usePdfFetch";
 import { LoadingIndicator } from "@/untitledui/application/loading-indicator/loading-indicator";
-import 'react-pdf/dist/Page/AnnotationLayer.css';
-import 'react-pdf/dist/Page/TextLayer.css';
 import CustomViewer from "./custom-viewer/CustomViewer";
 
 
