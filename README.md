@@ -28,7 +28,7 @@ You fill in your details section by section (basic info, skills, experience, edu
 | Styling | Tailwind CSS 4, Untitled UI components, Heroicons, Lucide, shadcn/ui, ReUI phone input |
 | Database and backend | Convex (queries, mutations, cron jobs) |
 | Authentication | Custom session cookies + RS256 JWT for Convex (`jose`), password hashing with bcrypt |
-| PDF | `react-pdf` / `pdfjs-dist` with a custom viewer, PDF served by the compile service |
+| PDF | `pdfjs-dist` (PDF.js) with a custom viewer, PDF served by the compile service |
 | Validation | Custom validation atoms and molecules |
 | Package manager | pnpm |
 
@@ -48,7 +48,7 @@ The repository contains the Next.js application and the Convex backend functions
 1. **Public editor (`/`)** – The form is filled from `initialValues`. Changes are saved to a localStorage draft named `TempData` after 5 seconds of inactivity. Compiling sends the values to the compile service through `saveAndCompileRemote`.
 2. **Private editor (`/dashboard/[id]`)** – Requires an authenticated user. The resume is loaded from Convex by id. Saving writes to the database (`editResume`) and to the compile service.
 3. **Templates** – The compile action lets the user pick one of the templates listed in `app/types/templates.ts`. Compiling sends `{ sessionId, data, templateId }` to the compile service.
-4. **PDF preview** – `PdfComponent` fetches the latest PDF from `${NEXT_PUBLIC_COMPILE_API_ROUTE}/resume` whenever the PDF version changes. The app also exposes its own `/api/resume` route that serves the PDF from the local workspace folder.
+4. **PDF preview** – `PdfComponent` fetches the latest PDF from `${NEXT_PUBLIC_COMPILE_API_ROUTE}/resume` whenever the PDF version changes and shows it in `CustomViewer`, a custom viewer built on `pdfjs-dist` (canvas pages, pdf.js text layer, and custom link overlays). The app also exposes its own `/api/resume` route that serves the PDF from the local workspace folder.
 5. **LaTeX source** – `downloadLatexFiles` asks the compile service for the generated LaTeX files and returns them as a file download.
 6. **Cleanup** – `instrumentation.ts` starts an hourly job (node runtime only) that asks the compile service to delete workspaces whose sessions are no longer active.
 
