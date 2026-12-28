@@ -33,7 +33,7 @@ export default function PopUpConfirm ({command, children, portalContainerId, ide
     };
 
     const PopupInner= ()=> {
-        return <div className={`absolute w-max max-w-[95vw] ${belowBreakpoint ? 'top-[30%] left-[50%] transform translate-x-[-50%] translate-y-[50%]': 'bottom-[100%] right-0'} bg-white rounded-md shadow-md p-4 flex flex-col items-end gap-2`} id={identifier}>
+        return <div className={`absolute w-max max-w-[95vw] ${belowBreakpoint ? 'top-[30%] left-[50%] transform translate-x-[-50%] translate-y-[50%]': 'bottom-[100%] right-0'} bg-app-surface rounded-md shadow-md p-4 flex flex-col items-end gap-2`} id={identifier}>
             Are you sure you want to perform this action?
             <div className="flex gap-2">
                 <Button size="xs" onClick={close}>Cancel</Button>

@@ -115,7 +115,7 @@ const SingleLangForm= ({value, currentValues, setter}: {
                     </Select.Item>
                 )}
             </Select>
-            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisLang}><TrashIcon className="w-5 h-5" /></button>
+            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisLang}><TrashIcon className="w-5 h-5" /></button>
         </div>
     </div>;
 };

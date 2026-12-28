@@ -83,7 +83,7 @@ const SingleExtraForm= ({value, currentValues, setter}: {
     return <div className="flex flex-col gap-2">
         <div className="flex gap-2">
             <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} />
-            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
         </div>
         <Input
             label="Achievement Description"

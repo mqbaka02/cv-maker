@@ -25,7 +25,7 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
         {!!optional && <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />}
         {
             paragraph&&
-            <div className="flex gap-1 items-start text-black/55">
+            <div className="flex gap-1 items-start text-app-text-55">
                 <InformationCircleIcon className="w-6 h-6 shrink-0" />
                 <p className="">{paragraph}</p>
             </div>
@@ -41,7 +41,7 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
                     </React.Fragment>
                 )
             }
-            <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm" onClick={addOne}>+ {addText}</button>
+            <button className="bg-app-button text-app-button-text active:bg-app-danger p-1 px-2 rounded-sm" onClick={addOne}>+ {addText}</button>
         </div>
     </div>;
 };

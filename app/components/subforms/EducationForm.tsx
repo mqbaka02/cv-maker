@@ -104,7 +104,7 @@ const SingleEducationForm= ({value, setter, currentValues}: {
             <LabelAndField label="Graduation Date" identifier="date" >
                 <DatePicker name="date" id="date" value={date} onChange={onDateChange} />
             </LabelAndField>
-            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisEduc}><TrashIcon className="w-5 h-5" /></button>
+            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisEduc}><TrashIcon className="w-5 h-5" /></button>
         </div>
         <Input
             label="School/Institution Name"

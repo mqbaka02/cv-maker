@@ -214,7 +214,7 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                 isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.valid===false}
                 hint={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.message || undefined}
             />
-            <button className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisExperience}><TrashIcon className="w-5 h-5" /></button>
+            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisExperience}><TrashIcon className="w-5 h-5" /></button>
         </div>
         <Input label="Company Name" value={value.companyName} placeholder="Company name" onChange={onCompanyChange} className={"grow w-full"}/>
         <div className="flex flex-col @2xl:flex-row gap-1 items-stretch">
@@ -281,13 +281,13 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                             hint={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid || undefined}
                         />
                         <button
-                            className="active:bg-white text-black bg-red-500 p-2 px-2 rounded-sm self-start cursor-pointer"
+                            className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer"
                             onClick={()=>{deleteDesc(desc.key)}}
                         ><TrashIcon className="w-5 h-5" /></button>
                     </div>
                 )
             }
-            <button className="bg-black text-white active:bg-red-500 p-1 px-2 rounded-sm w-max" onClick={addDesc}>+ Add Description</button>
+            <button className="bg-app-button text-app-button-text active:bg-app-danger p-1 px-2 rounded-sm w-max" onClick={addDesc}>+ Add Description</button>
         </LabelAndField>
     </div>;
 };
