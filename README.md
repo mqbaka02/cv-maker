@@ -11,10 +11,13 @@ You fill in your details section by section (basic info, skills, experience, edu
 - **Anonymous editor** at `/` with a draft saved in the browser (`localStorage`) and a temporary session cookie.
 - **User accounts** with sign up, sign in, and sign out.
 - **Resume dashboard** at `/dashboard` to create, rename, duplicate, and delete saved resumes.
+- **Resume templates** (default, petrol, banner, editorial, margin, mono, timeline) selectable from the compile button.
 - **Save and compile** to a LaTeX backend service that returns the generated PDF.
+- **LaTeX source download** as an archive from the editor header.
+- **Light and dark theme** that follows the system preference and can be toggled; the choice is saved in `localStorage`.
 - **Validation** of every field before saving and compiling, with inline error hints.
 - **PDF viewer** with page navigation, zoom, text search, and download.
-- **Responsive layout** that works on mobile and desktop.
+- **Responsive layout** with a compact action menu on small screens for save, compile, download LaTeX, theme switch, and account actions.
 - **Automatic workspace cleanup** for old or anonymous compilation workspaces.
 
 ## Tech stack
@@ -44,8 +47,10 @@ The repository contains the Next.js application and the Convex backend functions
 
 1. **Public editor (`/`)** – The form is filled from `initialValues`. Changes are saved to a localStorage draft named `TempData` after 5 seconds of inactivity. Compiling sends the values to the compile service through `saveAndCompileRemote`.
 2. **Private editor (`/dashboard/[id]`)** – Requires an authenticated user. The resume is loaded from Convex by id. Saving writes to the database (`editResume`) and to the compile service.
-3. **PDF preview** – `PdfComponent` fetches the latest PDF from `${NEXT_PUBLIC_COMPILE_API_ROUTE}/resume` whenever the PDF version changes. The app also exposes its own `/api/resume` route that serves the PDF from the local workspace folder.
-4. **Cleanup** – `instrumentation.ts` starts an hourly job (node runtime only) that asks the compile service to delete workspaces whose sessions are no longer active.
+3. **Templates** – The compile action lets the user pick one of the templates listed in `app/types/templates.ts`. Compiling sends `{ sessionId, data, templateId }` to the compile service.
+4. **PDF preview** – `PdfComponent` fetches the latest PDF from `${NEXT_PUBLIC_COMPILE_API_ROUTE}/resume` whenever the PDF version changes. The app also exposes its own `/api/resume` route that serves the PDF from the local workspace folder.
+5. **LaTeX source** – `downloadLatexFiles` asks the compile service for the generated LaTeX files and returns them as a file download.
+6. **Cleanup** – `instrumentation.ts` starts an hourly job (node runtime only) that asks the compile service to delete workspaces whose sessions are no longer active.
 
 ## Project structure
 
@@ -54,16 +59,16 @@ app/
   actions/            Server actions (auth, accounts)
   api/                Route handlers for auth, public session, resumes, and PDF
   components/         App components (forms, PDF viewer, headers, UI)
-  context/            React contexts (auth, notifications, PDF, modals, validation)
+  context/            React contexts (auth, notifications, PDF, modals, validation, theme)
   dashboard/          Dashboard and resume editor pages
   hooks/              Client hooks (drafts, PDF fetch, click-to-close, breakpoints)
-  types/              Shared TypeScript types for resume data and errors
+  types/              Shared TypeScript types for resume data, templates, and errors
   validation/         Field and form validation
   globals.css         Global styles import
   styles.css          Shared CSS helpers
 convex/               Convex schema, functions, auth config, and cron jobs
 latex/                LaTeX resume template and section files
-latex_commands/       Client helpers that call the compile service
+latex_commands/       Server actions that call the compile service (compile, LaTeX download)
 lib/                  Auth, JWT, workspace, and file helpers
 scripts/              Key generation helper
 string_templates/     Helpers that turn resume data into LaTeX strings
@@ -186,7 +191,8 @@ Resume data contains:
 
 This app expects an external service at `COMPILE_API_ROUTE` with:
 
-- `POST /compile` – body `{ sessionId, data }`, authorized with `Authorization: Bearer <COMPILE_SECRET>`. Builds the LaTeX source and PDF for the session.
+- `POST /compile` – body `{ sessionId, data, templateId }`, authorized with `Authorization: Bearer <COMPILE_SECRET>`. Builds the LaTeX source and PDF for the session using the selected template (defaults to `default`).
+- `POST /download-latex` – body `{ sessionId }`, authorized with the same bearer secret. Returns the generated LaTeX files as a binary response.
 - `POST /clean-up` – body `{ activeSessions: string[] }`, authorized with the same bearer secret. Deletes workspaces whose session id is not in the active list.
 
 The session id is the authenticated session token when a user is signed in, or the `public_session_id` cookie otherwise.
