@@ -1,9 +1,11 @@
 import "@/app/styles.css";
 import { SetterMap, singleExtraType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
-import { TrashIcon, TrophyIcon } from "@heroicons/react/24/outline";
+import { TrophyIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import DeleteButton from "../ui/DeleteButton";
+import { formStyles } from "../ui/formStyles";
 
 
 const OthersForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
@@ -80,10 +82,10 @@ const SingleExtraForm= ({value, currentValues, setter}: {
         );
         validationSetter(newValidationResults);
     };
-    return <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
-            <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} />
-            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+    return <div className={formStyles.itemBody}>
+        <div className={formStyles.itemHeader}>
+            <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} className="min-w-0 grow w-full" />
+            <DeleteButton onClick={deleteThisItem} />
         </div>
         <Input
             label="Achievement Description"

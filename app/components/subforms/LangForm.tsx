@@ -1,11 +1,14 @@
 import "@/app/styles.css";
 import { langType, SetterMap, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
-import { GlobeEuropeAfricaIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { GlobeEuropeAfricaIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { Select } from "@/untitledui/base/select/select";
 import { Key } from "react-aria-components";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import DeleteButton from "../ui/DeleteButton";
+import { formStyles } from "../ui/formStyles";
+import { cx } from "@/utils/cx";
 
 
 
@@ -87,35 +90,37 @@ const SingleLangForm= ({value, currentValues, setter}: {
         validationSetter(newValidationResults);
     };
 
-    return <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-2 @2xl:flex-row">
-            <Input
-                label="Language"
-                placeholder="Ex: English, French, etc..."
-                value={value.lang}
-                onChange={onLangChange}
-                
-                isInvalid={validationResults.languages?.find(s=> s.key===value.key)?.lang?.valid===false}
-                hint={validationResults.languages?.find(s=> s.key===value.key)?.lang?.message || undefined}
-            />
-            <Select
-                label="Level"
-                items={[
-                    {id: "beginner", label: "Beginner"},
-                    {id: "intermediate", label: "Intermediate"},
-                    {id: "fluent", label: "Fluent"},
-                    {id: "native/bilingual", label: "Native/Bilingual"},
-                ]}
-                value={value.level}
-                onChange={onLevelChange}
-            >
-                {(item)=> (
-                    <Select.Item id={item.id}>
-                        {item.label}
-                    </Select.Item>
-                )}
-            </Select>
-            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisLang}><TrashIcon className="w-5 h-5" /></button>
+    return <div className={formStyles.itemBody}>
+        <div className={formStyles.itemHeader}>
+            <div className={cx(formStyles.actionRow, formStyles.itemHeaderRow)}>
+                <Input
+                    label="Language"
+                    placeholder="Ex: English, French, etc..."
+                    value={value.lang}
+                    onChange={onLangChange}
+                    
+                    isInvalid={validationResults.languages?.find(s=> s.key===value.key)?.lang?.valid===false}
+                    hint={validationResults.languages?.find(s=> s.key===value.key)?.lang?.message || undefined}
+                />
+                <Select
+                    label="Level"
+                    items={[
+                        {id: "beginner", label: "Beginner"},
+                        {id: "intermediate", label: "Intermediate"},
+                        {id: "fluent", label: "Fluent"},
+                        {id: "native/bilingual", label: "Native/Bilingual"},
+                    ]}
+                    value={value.level}
+                    onChange={onLevelChange}
+                >
+                    {(item)=> (
+                        <Select.Item id={item.id}>
+                            {item.label}
+                        </Select.Item>
+                    )}
+                </Select>
+            </div>
+            <DeleteButton onClick={deleteThisLang} />
         </div>
     </div>;
 };

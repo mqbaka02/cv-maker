@@ -1,11 +1,13 @@
 import "@/app/styles.css";
 import { SetterMap, singleReferenceType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
-import { TrashIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { UsersIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import LabelAndField from "./LabelAndField";
 import { PhoneInput } from "@/components/reui/phone-input";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import DeleteButton from "../ui/DeleteButton";
+import { formStyles } from "../ui/formStyles";
 
 
 const ReferencesForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
@@ -94,51 +96,56 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
     const onCompanyChange= (v: string)=> {
         genericReferenceChange(v, "companyName");
     };
-    return <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
+    return <div className={formStyles.itemBody}>
+        <div className={formStyles.itemHeader}>
             <Input
                 label="Reference Name"
                 value={value.referenceName}
                 onChange={onNameChange}
+                className="min-w-0 grow w-full"
                 
                 isInvalid={validationResults.references?.find(s=> s.key===value.key)?.referenceName?.valid===false}
                 hint={validationResults.references?.find(s=> s.key===value.key)?.referenceName?.message || undefined}
             />
-            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisItem}><TrashIcon className="w-5 h-5" /></button>
+            <DeleteButton onClick={deleteThisItem} />
         </div>
-        <Input
-            label="Title"
-            value={value.referenceTitle}
-            placeholder="Mr/Mrs/Ms..."
-            onChange={onTitleChange}
-        />
-        <Input
-            label="Company"
-            value={value.companyName}
-            onChange={onCompanyChange}
-                
-            isInvalid={validationResults.references?.find(s=> s.key===value.key)?.companyName?.valid===false}
-            hint={validationResults.references?.find(s=> s.key===value.key)?.companyName?.message || undefined}
-        />
-        <LabelAndField identifier="ref-phone" label="Phone number">
-            <PhoneInput
-                value={value.phoneNumber}
-                onChange={onNumberChange}
-                id="ref-phone"
-                name="ref-phone"
-                variant="lg"
-
-                className={`${validationResults.references?.find(s=> s.key===value.key)?.phoneNumber?.valid===false ? 'invalid-number': ''}`}
+        <div className={formStyles.fieldRow}>
+            <Input
+                label="Title"
+                value={value.referenceTitle}
+                placeholder="Mr/Mrs/Ms..."
+                onChange={onTitleChange}
             />
-        </LabelAndField>
-        <Input
-            label="Email adress"
-            value={value.email}
-            onChange={onEmailChange}
-                
-            isInvalid={validationResults.references?.find(s=> s.key===value.key)?.email?.valid===false}
-            hint={validationResults.references?.find(s=> s.key===value.key)?.email?.message || undefined}
-        />
+            <Input
+                label="Company"
+                value={value.companyName}
+                onChange={onCompanyChange}
+                    
+                isInvalid={validationResults.references?.find(s=> s.key===value.key)?.companyName?.valid===false}
+                hint={validationResults.references?.find(s=> s.key===value.key)?.companyName?.message || undefined}
+            />
+        </div>
+        <div className={formStyles.fieldRow}>
+            <LabelAndField identifier="ref-phone" label="Phone number">
+                <PhoneInput
+                    value={value.phoneNumber}
+                    onChange={onNumberChange}
+                    id="ref-phone"
+                    name="ref-phone"
+                    variant="lg"
+
+                    className={`${validationResults.references?.find(s=> s.key===value.key)?.phoneNumber?.valid===false ? 'invalid-number': ''}`}
+                />
+            </LabelAndField>
+            <Input
+                label="Email adress"
+                value={value.email}
+                onChange={onEmailChange}
+                    
+                isInvalid={validationResults.references?.find(s=> s.key===value.key)?.email?.valid===false}
+                hint={validationResults.references?.find(s=> s.key===value.key)?.email?.message || undefined}
+            />
+        </div>
     </div>;
 };
 

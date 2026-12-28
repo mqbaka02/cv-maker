@@ -6,9 +6,12 @@ import LabelAndField from "./LabelAndField";
 import { DatePicker } from "@/untitledui/application/date-picker/date-picker";
 import { useState } from "react";
 import { DateValue } from "react-aria-components";
-import { AcademicCapIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon } from "@heroicons/react/24/outline";
 import { parseDate } from "@internationalized/date";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import DeleteButton from "../ui/DeleteButton";
+import { formStyles } from "../ui/formStyles";
+import { cx } from "@/utils/cx";
 
 
 const EducationForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
@@ -90,40 +93,44 @@ const SingleEducationForm= ({value, setter, currentValues}: {
         validationSetter(newValidationResults);
     };
 
-    return <div className="flex flex-col gap-2">
-        <div className="flex flex-col @2xl:flex-row gap-2">
+    return <div className={formStyles.itemBody}>
+        <div className={formStyles.itemHeader}>
+            <div className={cx(formStyles.actionRow, formStyles.itemHeaderRow)}>
+                <Input
+                    label="Degree"
+                    value={value.degree}
+                    onChange={onDegreeChange}
+                    className={"grow w-full"}
+
+                    isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
+                    hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
+                />
+                <LabelAndField label="Graduation Date" identifier="date" >
+                    <DatePicker name="date" id="date" size="md" className="w-full" value={date} onChange={onDateChange} />
+                </LabelAndField>
+            </div>
+            <DeleteButton onClick={deleteThisEduc} />
+        </div>
+        <div className={formStyles.fieldRow}>
             <Input
-                label="Degree"
-                value={value.degree}
-                onChange={onDegreeChange}
+                label="School/Institution Name"
+                value={value.school}
+                onChange={onShcoolChange}
                 className={"grow w-full"}
 
-                isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
-                hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
+                isInvalid={validationResults.education?.find(s=> s.key===value.key)?.school?.valid===false}
+                hint={validationResults.education?.find(s=> s.key===value.key)?.school?.message || undefined}
             />
-            <LabelAndField label="Graduation Date" identifier="date" >
-                <DatePicker name="date" id="date" value={date} onChange={onDateChange} />
-            </LabelAndField>
-            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisEduc}><TrashIcon className="w-5 h-5" /></button>
+            <Input
+                label="Location"
+                value={value.location}
+                onChange={onLocationChange}
+                className={"grow w-full"}
+
+                isInvalid={validationResults.education?.find(s=> s.key===value.key)?.location?.valid===false}
+                hint={validationResults.education?.find(s=> s.key===value.key)?.location?.message || undefined}
+            />
         </div>
-        <Input
-            label="School/Institution Name"
-            value={value.school}
-            onChange={onShcoolChange}
-            className={"grow w-full"}
-
-            isInvalid={validationResults.education?.find(s=> s.key===value.key)?.school?.valid===false}
-            hint={validationResults.education?.find(s=> s.key===value.key)?.school?.message || undefined}
-        />
-        <Input
-            label="Location"
-            value={value.location}
-            onChange={onLocationChange}
-            className={"grow w-full"}
-
-            isInvalid={validationResults.education?.find(s=> s.key===value.key)?.location?.valid===false}
-            hint={validationResults.education?.find(s=> s.key===value.key)?.location?.message || undefined}
-        />
     </div>;
 };
 

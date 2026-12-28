@@ -2,7 +2,7 @@ import "@/app/styles.css";
 import { SetterMap, singleExperienceType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
 import ExtensibleFormArray from "./ExtensibleFormArray";
-import { BriefcaseIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { DatePicker } from "@/untitledui/application/date-picker/date-picker";
 import LabelAndField from "./LabelAndField";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
@@ -10,6 +10,9 @@ import { useState } from "react";
 import { DateValue, Key } from "react-aria-components";
 import { parseDate } from "@internationalized/date";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import DeleteButton from "../ui/DeleteButton";
+import AddButton from "../ui/AddButton";
+import { formStyles } from "../ui/formStyles";
 
 
 
@@ -202,22 +205,22 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
         expChangeGeneric(v?.toString()|| "", "endDate");
     };
 
-    return <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
+    return <div className={formStyles.itemBody}>
+        <div className={formStyles.itemHeader}>
             <Input
                 label="Position or Job Title"
                 value={value.positionName}
                 placeholder="Job title"
                 onChange={onJobChange}
-                className={"grow w-full"}
+                className={"min-w-0 grow w-full"}
 
                 isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.valid===false}
                 hint={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.message || undefined}
             />
-            <button className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer" onClick={deleteThisExperience}><TrashIcon className="w-5 h-5" /></button>
+            <DeleteButton onClick={deleteThisExperience} />
         </div>
         <Input label="Company Name" value={value.companyName} placeholder="Company name" onChange={onCompanyChange} className={"grow w-full"}/>
-        <div className="flex flex-col @2xl:flex-row gap-1 items-stretch">
+        <div className={formStyles.fieldRow}>
             <Input
                 label="City"
                 value={value.location.city}
@@ -239,7 +242,7 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                 hint={validationResults.experiences?.find(s=> s.key===value.key)?.location?.country?.message || undefined}
             />
         </div>
-        <div className="flex flex-col @2xl:flex-row gap-1 items-stretch">
+        <div className={formStyles.actionRow}>
             <LabelAndField label="Start Date" identifier="startdate">
                 <DatePicker
                     size="md"
@@ -250,7 +253,7 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                     isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.startDate?.valid===false}
                 />
             </LabelAndField>
-            <div className="w-full self-center">
+            <div className="flex h-10 w-full items-center">
                 <Checkbox label="Current Position" isSelected={value.isCurrent} onChange={onIsCurrentChange} />
             </div>
         </div>
@@ -268,26 +271,25 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
             </LabelAndField>
         }
         <LabelAndField label="Missions" identifier="missions" >
-            {
-                value.descriptions.map(desc=>
-                    <div className="flex gap-2" key={desc.key}>
-                        <Input
-                            value={desc.mission}
-                            onChange={(v: string)=> {onEditDesc(v, desc.key)}}
-                            className={"grow w-full"}
-                            placeholder="Add a description"
+            <div className={formStyles.nestedList}>
+                {
+                    value.descriptions.map(desc=>
+                        <div className={formStyles.fieldWithAction} key={desc.key}>
+                            <Input
+                                value={desc.mission}
+                                onChange={(v: string)=> {onEditDesc(v, desc.key)}}
+                                className={"grow w-full"}
+                                placeholder="Add a description"
 
-                            isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid===false}
-                            hint={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid || undefined}
-                        />
-                        <button
-                            className="active:bg-app-surface active:text-app-text text-app-danger-foreground bg-app-danger p-2 px-2 rounded-sm self-start cursor-pointer"
-                            onClick={()=>{deleteDesc(desc.key)}}
-                        ><TrashIcon className="w-5 h-5" /></button>
-                    </div>
-                )
-            }
-            <button className="bg-app-button text-app-button-text active:bg-app-danger p-1 px-2 rounded-sm w-max" onClick={addDesc}>+ Add Description</button>
+                                isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid===false}
+                                hint={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid || undefined}
+                            />
+                            <DeleteButton onClick={()=>{deleteDesc(desc.key)}} />
+                        </div>
+                    )
+                }
+                <AddButton variant="inline" onClick={addDesc}>Add Description</AddButton>
+            </div>
         </LabelAndField>
     </div>;
 };
