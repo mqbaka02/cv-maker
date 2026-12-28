@@ -42,16 +42,10 @@ export const deleteExpiredSessions= internalMutation({
     handler: async (context, args)=> {
         const now= Date.now();
 
-        const allSessions= await context.db.query("sessions").collect();
-        allSessions.forEach(async session=> {
-            // This should be safe since a session is refreshed everytime the user visits the page
-            // And An user cannot use an expired session anyway since
-            // Session expiration is checked before the user uses it
-            if (session.expireAt< now) {
-                await context.db.delete("sessions", session._id);
-                return null;
-            }
-        });
+        const expiredSessions= await context.db.query("sessions").withIndex("by_expiration", q=> q.lt("expireAt", now)).collect();
+        for (const session of expiredSessions) {
+            await context.db.delete("sessions", session._id);
+        }
     },
 });
 
@@ -61,13 +55,15 @@ export const getActiveIds= query({
     },
 
     handler: async (context, args)=> {
-        console.log("PROVIDED SECRET: ", args.secret);
+        // console.log("PROVIDED SECRET: ", args.secret);
         if (args.secret!== process.env.LCM_CLEANUP_SECRET)
             throw new Error("Secret is missing, check .env");
 
-        const allSessions= await context.db.query("sessions").collect();
+        const now= Date.now();
+        const activeSessions= await context.db.query("sessions").withIndex("by_expiration", q=> q.gte("expireAt", now)).collect();
+        const activePublicSessions= await context.db.query("publicSessions").withIndex("by_expiration", q=> q.gte("expireAt", now)).collect();
 
-        return allSessions.map(s=> ({
+        return [...activeSessions, ...activePublicSessions].map(s=> ({
             tokenHash: s.tokenHash,
         }));
     },
@@ -93,7 +89,8 @@ export const checkSession= mutation({
         } else {
             //extend session expiration
             await context.db.patch("sessions", theSession._id, {
-                lastActivity: now + SESSION_TTL_MS,
+                lastActivity: now,
+                expireAt: now + SESSION_TTL_MS,
             });
         }
 

@@ -100,6 +100,14 @@ export default defineSchema({
     .index("by_expiration", ["expireAt"])
     .index("by_token", ["tokenHash"]),
 
+    publicSessions: defineTable({
+        tokenHash: v.string(),
+        expireAt: v.number(),
+        lastActivity: v.number(),
+    })
+    .index("by_expiration", ["expireAt"])
+    .index("by_token", ["tokenHash"]),
+
     resumes: defineTable({
         owner: v.id("users"),
         name: v.string(),

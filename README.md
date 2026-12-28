@@ -123,7 +123,7 @@ The Convex functions live in `convex/`. Authenticated Convex requests use a cust
 
 3. Start or deploy the Convex functions from the Convex CLI, for example `npx convex dev` during development.
 
-`convex/cron.ts` registers a daily job at 02:00 UTC that deletes expired sessions.
+`convex/cron.ts` registers daily jobs at 02:00 UTC that delete expired private and public sessions.
 
 ### 4. Run the app
 
@@ -158,7 +158,7 @@ Required environment variables must be set at build time for `NEXT_PUBLIC_*` val
 | `/api/auth/login` | `POST` | Verify credentials and set the session cookie. |
 | `/api/auth/logout` | `POST` | Clear the session cookie and clean up. |
 | `/api/auth/convex-token` | `GET` | Return a short-lived signed JWT for Convex for the signed-in user. |
-| `/api/public_session` | `GET` | Create or read the anonymous `public_session_id` cookie. |
+| `/api/public_session` | `GET` | Create, refresh or read the anonymous `public_session_id` cookie. |
 | `/api/resume` | `GET` | Serve the compiled PDF for the current session from the local workspace. |
 | `/api/resumes/get` | `GET` | List the current user's resumes. |
 | `/api/resumes/[id]` | `GET` | Get a single resume (owner check applies). |
@@ -169,10 +169,11 @@ Required environment variables must be set at build time for `NEXT_PUBLIC_*` val
 
 ## Data model
 
-Convex stores three tables in `convex/schema.ts`:
+Convex stores four tables in `convex/schema.ts`:
 
 - **`users`** – username, email, optional first and last name, password hash, verification timestamp, timestamps.
 - **`sessions`** – user id, hashed token, expiration, and last activity.
+- **`publicSessions`** – hashed public session id, expiration, and last activity.
 - **`resumes`** – owner id, name, and resume data.
 
 Resume data contains:
@@ -195,7 +196,7 @@ This app expects an external service at `COMPILE_API_ROUTE` with:
 - `POST /download-latex` – body `{ sessionId }`, authorized with the same bearer secret. Returns the generated LaTeX files as a binary response.
 - `POST /clean-up` – body `{ activeSessions: string[] }`, authorized with the same bearer secret. Deletes workspaces whose session id is not in the active list.
 
-The session id is the authenticated session token when a user is signed in, or the `public_session_id` cookie otherwise.
+The session id is the authenticated session token when a user is signed in, or the `public_session_id` cookie otherwise. The cleanup call sends the hashes of active private and public sessions, and the compile service hashes workspace folder names before it compares them.
 
 ## License
 
