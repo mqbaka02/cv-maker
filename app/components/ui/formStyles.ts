@@ -14,7 +14,11 @@ export const formStyles = {
     fieldRow: "flex flex-col gap-4 @2xl:flex-row @2xl:items-start",
     /** Row of fields followed by a delete button, aligned to the inputs. */
     actionRow: "flex flex-col gap-3 @2xl:flex-row @2xl:items-end",
-    /** One field followed by a delete button. */
+    /** Top row of an item card: fields grow on the left, delete button stays at the top right. */
+    itemHeader: "flex items-start gap-3",
+    /** Fields next to the card delete button; they take the remaining width. */
+    itemHeaderRow: "min-w-0 flex-1",
+    /** One field followed by a delete button (nested rows inside a card). */
     fieldWithAction: "flex items-end gap-3",
     /** Optional section checkbox surface. */
     optionRow: "flex items-center rounded-lg border border-app-text-10 bg-app-background px-3.5 py-3",

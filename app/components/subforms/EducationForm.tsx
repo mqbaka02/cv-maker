@@ -11,6 +11,7 @@ import { parseDate } from "@internationalized/date";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
+import { cx } from "@/utils/cx";
 
 
 const EducationForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
@@ -93,19 +94,21 @@ const SingleEducationForm= ({value, setter, currentValues}: {
     };
 
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.actionRow}>
-            <Input
-                label="Degree"
-                value={value.degree}
-                onChange={onDegreeChange}
-                className={"grow w-full"}
+        <div className={formStyles.itemHeader}>
+            <div className={cx(formStyles.actionRow, formStyles.itemHeaderRow)}>
+                <Input
+                    label="Degree"
+                    value={value.degree}
+                    onChange={onDegreeChange}
+                    className={"grow w-full"}
 
-                isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
-                hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
-            />
-            <LabelAndField label="Graduation Date" identifier="date" >
-                <DatePicker name="date" id="date" size="md" className="w-full" value={date} onChange={onDateChange} />
-            </LabelAndField>
+                    isInvalid={validationResults.education?.find(s=> s.key===value.key)?.degree?.valid===false}
+                    hint={validationResults.education?.find(s=> s.key===value.key)?.degree?.message || undefined}
+                />
+                <LabelAndField label="Graduation Date" identifier="date" >
+                    <DatePicker name="date" id="date" size="md" className="w-full" value={date} onChange={onDateChange} />
+                </LabelAndField>
+            </div>
             <DeleteButton onClick={deleteThisEduc} />
         </div>
         <div className={formStyles.fieldRow}>

@@ -8,6 +8,7 @@ import { Key } from "react-aria-components";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
+import { cx } from "@/utils/cx";
 
 
 
@@ -90,33 +91,35 @@ const SingleLangForm= ({value, currentValues, setter}: {
     };
 
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.actionRow}>
-            <Input
-                label="Language"
-                placeholder="Ex: English, French, etc..."
-                value={value.lang}
-                onChange={onLangChange}
-                
-                isInvalid={validationResults.languages?.find(s=> s.key===value.key)?.lang?.valid===false}
-                hint={validationResults.languages?.find(s=> s.key===value.key)?.lang?.message || undefined}
-            />
-            <Select
-                label="Level"
-                items={[
-                    {id: "beginner", label: "Beginner"},
-                    {id: "intermediate", label: "Intermediate"},
-                    {id: "fluent", label: "Fluent"},
-                    {id: "native/bilingual", label: "Native/Bilingual"},
-                ]}
-                value={value.level}
-                onChange={onLevelChange}
-            >
-                {(item)=> (
-                    <Select.Item id={item.id}>
-                        {item.label}
-                    </Select.Item>
-                )}
-            </Select>
+        <div className={formStyles.itemHeader}>
+            <div className={cx(formStyles.actionRow, formStyles.itemHeaderRow)}>
+                <Input
+                    label="Language"
+                    placeholder="Ex: English, French, etc..."
+                    value={value.lang}
+                    onChange={onLangChange}
+                    
+                    isInvalid={validationResults.languages?.find(s=> s.key===value.key)?.lang?.valid===false}
+                    hint={validationResults.languages?.find(s=> s.key===value.key)?.lang?.message || undefined}
+                />
+                <Select
+                    label="Level"
+                    items={[
+                        {id: "beginner", label: "Beginner"},
+                        {id: "intermediate", label: "Intermediate"},
+                        {id: "fluent", label: "Fluent"},
+                        {id: "native/bilingual", label: "Native/Bilingual"},
+                    ]}
+                    value={value.level}
+                    onChange={onLevelChange}
+                >
+                    {(item)=> (
+                        <Select.Item id={item.id}>
+                            {item.label}
+                        </Select.Item>
+                    )}
+                </Select>
+            </div>
             <DeleteButton onClick={deleteThisLang} />
         </div>
     </div>;

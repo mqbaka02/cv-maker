@@ -84,12 +84,12 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
         validationSetter(newValidationResults);
     };
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.fieldWithAction}>
+        <div className={formStyles.itemHeader}>
             <Input
                 label="Skillset Name" value={value.skillsetName}
                 placeholder="Enter skillset name"
                 onChange={onSkillSetNameChange}
-                className={"grow w-full"}
+                className={"min-w-0 grow w-full"}
 
                 isInvalid={validationResults.skillsets?.find(s=> s.key===value.key)?.skillsetName?.valid===false}
                 hint={validationResults.skillsets?.find(s=> s.key===value.key)?.skillsetName?.message || undefined}

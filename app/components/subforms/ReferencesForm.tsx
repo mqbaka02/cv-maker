@@ -97,12 +97,12 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
         genericReferenceChange(v, "companyName");
     };
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.fieldWithAction}>
+        <div className={formStyles.itemHeader}>
             <Input
                 label="Reference Name"
                 value={value.referenceName}
                 onChange={onNameChange}
-                className="grow w-full"
+                className="min-w-0 grow w-full"
                 
                 isInvalid={validationResults.references?.find(s=> s.key===value.key)?.referenceName?.valid===false}
                 hint={validationResults.references?.find(s=> s.key===value.key)?.referenceName?.message || undefined}

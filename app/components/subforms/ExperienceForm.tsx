@@ -206,13 +206,13 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
     };
 
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.fieldWithAction}>
+        <div className={formStyles.itemHeader}>
             <Input
                 label="Position or Job Title"
                 value={value.positionName}
                 placeholder="Job title"
                 onChange={onJobChange}
-                className={"grow w-full"}
+                className={"min-w-0 grow w-full"}
 
                 isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.valid===false}
                 hint={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.message || undefined}

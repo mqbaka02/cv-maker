@@ -84,13 +84,13 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
         validationSetter(newValidationResults);
     };
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.fieldWithAction}>
+        <div className={formStyles.itemHeader}>
             <Input
                 label="Type"
                 placeholder="Ex: Github, Linkedin..."
                 value={value.portfolioType}
                 onChange={onTypeChange}
-                className="grow w-full"
+                className="min-w-0 grow w-full"
             />
             <DeleteButton onClick={deleteThisItem} />
         </div>

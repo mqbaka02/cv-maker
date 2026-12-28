@@ -83,8 +83,8 @@ const SingleExtraForm= ({value, currentValues, setter}: {
         validationSetter(newValidationResults);
     };
     return <div className={formStyles.itemBody}>
-        <div className={formStyles.fieldWithAction}>
-            <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} className="grow w-full" />
+        <div className={formStyles.itemHeader}>
+            <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} className="min-w-0 grow w-full" />
             <DeleteButton onClick={deleteThisItem} />
         </div>
         <Input
