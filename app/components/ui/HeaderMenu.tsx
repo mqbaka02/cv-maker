@@ -1,6 +1,7 @@
 "use client";
 
 import { Bars3Icon } from "@heroicons/react/24/outline";
+import { useRef } from "react";
 import type { ReactNode } from "react";
 import type { Key } from "react-aria-components";
 import {
@@ -36,12 +37,19 @@ export default function HeaderMenu ({label= "Actions", items, loading= false, tr
     const contentCls= `flex items-center justify-center transition-opacity duration-300 ${loading ? "opacity-0" : "opacity-100"}`;
     const loaderCls= `pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${loading ? "opacity-100" : "opacity-0"}`;
 
+    const triggerRef= useRef<HTMLButtonElement>(null);
+    const handleOpenChange= (open: boolean)=> {
+        if (!open)
+            triggerRef.current?.focus();
+    };
+
     const onAction= (key: Key)=> {
         items.find((item)=> item.id=== String(key))?.onSelect();
     };
 
     return <MenuTrigger>
         <AriaButton
+            ref={triggerRef}
             aria-label={label}
             isDisabled={loading}
             aria-busy={loading || undefined}
@@ -57,6 +65,8 @@ export default function HeaderMenu ({label= "Actions", items, loading= false, tr
         <Popover
             placement="bottom end"
             offset={6}
+            isNonModal={false}
+            onOpenChange={handleOpenChange}
             className="z-[1000] w-64 rounded-md border border-app-text-10 bg-app-surface p-1 shadow-md outline-none"
         >
             <Menu className="flex flex-col gap-1 outline-none" onAction={onAction}>

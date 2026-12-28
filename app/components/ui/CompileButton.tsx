@@ -26,12 +26,17 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
     onTemplateSelect: (templateId: templateIdType)=> void,
 }) {
     const [modalOpen, setModalOpen]= useState(false);
-    const triggerRef= useRef<HTMLButtonElement>(null);
+    const dropdownTriggerRef= useRef<HTMLButtonElement>(null);
 
     const colorCls= buttonVariantCls[variant];
     const contentCls= `flex items-center gap-1 transition-opacity duration-300 ${loading ? "opacity-0" : "opacity-100"}`;
     const loaderCls= `pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${loading ? "opacity-100" : "opacity-0"}`;
     const focusCls= "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text";
+
+    const handleDropdownOpenChange= (open: boolean)=> {
+        if (!open)
+            dropdownTriggerRef.current?.focus();
+    };
 
     return <>
         <div className={`inline-flex items-stretch rounded-lg transition-colors duration-300 ${colorCls}`}>
@@ -54,7 +59,7 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
 
             <MenuTrigger>
                 <AriaButton
-                    ref={triggerRef}
+                    ref={dropdownTriggerRef}
                     isDisabled={loading}
                     aria-label="Template options"
                     className={`flex cursor-pointer items-center rounded-r-lg px-2 disabled:cursor-not-allowed ${focusCls}`}
@@ -64,6 +69,8 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
                 <Popover
                     placement="bottom end"
                     offset={6}
+                    isNonModal={false}
+                    onOpenChange={handleDropdownOpenChange}
                     className="z-[1000] rounded-md border border-app-text-10 bg-app-surface p-1 shadow-md outline-none"
                 >
                     <Menu className="outline-none">
@@ -84,7 +91,7 @@ export default function CompileButton ({icon, label, onClick, loading= false, va
             onClose={()=> setModalOpen(false)}
             templateId={templateId}
             onTemplateSelect={onTemplateSelect}
-            returnFocusRef={triggerRef}
+            returnFocusRef={dropdownTriggerRef}
         />
     </>;
 };
