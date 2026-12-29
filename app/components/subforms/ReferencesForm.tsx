@@ -8,21 +8,23 @@ import { PhoneInput } from "@/components/reui/phone-input";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
+import { memo } from "react";
 
 
 const ReferencesForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addReference= ()=> {
-        const newReferences= [...values.references];
-        newReferences.push({
-            key: String(Date.now()),
-            companyName: "",
-            email: "",
-            phoneNumber: "",
-            referenceName: "",
-            referenceTitle: "",
-        });
-        setter["references"](newReferences);
+        setter["references"]((prev)=> [
+            ...prev,
+            {
+                key: String(Date.now()),
+                companyName: "",
+                email: "",
+                phoneNumber: "",
+                referenceName: "",
+                referenceTitle: "",
+            },
+        ]);
     };
 
     const onIncludeChange= (v: boolean)=> {
@@ -48,38 +50,21 @@ const ReferencesForm= ({values, setter}: {values: valuesType, setter: SetterMap<
 };
 
 
-const SingleReferenceForm= ({value, currentValues, setter}: {
+const SingleReferenceForm= memo(({value, setter}: {
     value: singleReferenceType,
-    currentValues: singleReferenceType[],
     setter: SetterMap<valuesType>
 })=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
     
     const deleteThisItem= ()=> {
-        const newValues= currentValues.filter(l=> l.key!== value.key);
-        setter["references"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.references= newValidationResults.references?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        setter["references"]((prev)=> prev.filter(l=> l.key!== value.key));
     };
     const genericReferenceChange= (v: string, property: keyof singleReferenceType)=> {
-        const newValues= currentValues.map(c_v=>
+        setter["references"]((prev)=> prev.map(c_v=>
             c_v.key=== value.key
             ? {...c_v, [property]: v}
             : c_v
-        );
-        setter["references"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.references= newValidationResults.references?.map(s=>
-            s.key===value.key ?
-            {...s, [property]: {valid: true, message: ""}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
     const onNameChange= (v: string)=> {
         genericReferenceChange(v, "referenceName");
@@ -147,6 +132,6 @@ const SingleReferenceForm= ({value, currentValues, setter}: {
             />
         </div>
     </div>;
-};
+});
 
-export default ReferencesForm;
+export default memo(ReferencesForm);

@@ -124,14 +124,17 @@ type valuesType=
 & extrasType
 & {};
 
+type SetValue<T>= T | ((prev: T)=> T);
+
 type SetterMap<T>= {
-    [K in keyof T]: (value: T[K])=> void;
+    [K in keyof T]: (value: SetValue<T[K]>)=> void;
 };
 
 
 export type {
     valuesType,
     SetterMap,
+    SetValue,
     includedSectionsType,
     infoType,
     summaryType,

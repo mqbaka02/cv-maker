@@ -6,7 +6,7 @@ import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { DatePicker } from "@/untitledui/application/date-picker/date-picker";
 import LabelAndField from "./LabelAndField";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { DateValue, Key } from "react-aria-components";
 import { parseDate } from "@internationalized/date";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
@@ -19,18 +19,19 @@ import { formStyles } from "../ui/formStyles";
 const ExperienceForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addExperience= ()=> {
-        const newExperiences= [...values.experiences];
-        newExperiences.push({
-            companyName: "",
-            descriptions: [],
-            key: String(Date.now()),
-            location: {city: "", country: ""},
-            positionName: "",
-            startDate: "",
-            endDate: undefined,
-            isCurrent: true,
-        });
-        setter["experiences"](newExperiences);
+        setter["experiences"]((prev)=> [
+            ...prev,
+            {
+                companyName: "",
+                descriptions: [],
+                key: String(Date.now()),
+                location: {city: "", country: ""},
+                positionName: "",
+                startDate: "",
+                endDate: undefined,
+                isCurrent: true,
+            },
+        ]);
     };
 
     const onIncludeChange= (v: boolean)=> {
@@ -54,38 +55,21 @@ const ExperienceForm= ({values, setter}: {values: valuesType, setter: SetterMap<
     />;
 };
 
-const SingleExperienceForm= ({value, setter, currentValues}: {
+const SingleExperienceForm= memo(({value, setter}: {
     value: singleExperienceType,
     setter: SetterMap<valuesType>,
-    currentValues: singleExperienceType[],
 })=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
     const deleteThisExperience= ()=> {
-        const newExperiences= currentValues.filter(s=> s.key!== value.key);
-        setter["experiences"](newExperiences);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        setter["experiences"]((prev)=> prev.filter(s=> s.key!== value.key));
     };
 
     const expChangeGeneric= (v: string, prop: keyof singleExperienceType)=> {
-        const newExperiences= currentValues.map(exp=>
+        setter["experiences"]((prev)=> prev.map(exp=>
             exp.key===value.key?
             {...exp, [prop]: v}:
             exp
-        );
-        setter["experiences"](newExperiences);
-
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(s=>
-            s.key===value.key ?
-            {...s, [prop]: {valid: true, message: undefined}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
 
     const onJobChange= (v: string)=> {
@@ -97,82 +81,56 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
     };
 
     const onCityChange= (v: string)=> {
-        const newExperiences= currentValues.map(exp=>
+        setter["experiences"]((prev)=> prev.map(exp=>
             exp.key===value.key?
             {...exp, location: {...exp.location, city: v}}:
             exp
-        );
-        setter["experiences"](newExperiences);
-
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(s=>
-            s.key===value.key ?
-            {...s, location: {...s.location, city: {valid: true, message: undefined}}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
 
     const onCountryChange= (v: string)=> {
-        const newExperiences= currentValues.map(exp=>
+        setter["experiences"]((prev)=> prev.map(exp=>
             exp.key===value.key?
             {...exp, location: {...exp.location, country: v}}:
             exp
-        );
-        setter["experiences"](newExperiences);
-
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(s=>
-            s.key===value.key ?
-            {...s, location: {...s.location, country: {valid: true, message: undefined}}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
 
     const onIsCurrentChange= (v: boolean)=> {
-        const allExperiences= currentValues.map(exp=>
+        setter["experiences"]((prev)=> prev.map(exp=>
             exp.key===value.key?
             {...exp, isCurrent: v}
             :
             exp
-        );
-        setter["experiences"](allExperiences);
+        ));
     };
 
     const addDesc= ()=> {
-        const newExperiences= currentValues.map(exp=> {
+        setter["experiences"]((prev)=> prev.map(exp=> {
             if (exp.key!== value.key) return exp;
-            const descList= [...exp.descriptions];
-            descList.push({
-                key: String(Date.now()),
-                mission: "",
-            });
-            return {...exp, descriptions: descList};
-        })
-        setter["experiences"](newExperiences);
+            return {
+                ...exp,
+                descriptions: [
+                    ...exp.descriptions,
+                    {
+                        key: String(Date.now()),
+                        mission: "",
+                    },
+                ],
+            };
+        }));
     };
 
     const deleteDesc= (key: Key)=> {
-        const newExperiences= currentValues.map(exp=> {
+        setter["experiences"]((prev)=> prev.map(exp=> {
             if (exp.key!== value.key) return exp;
             const descList= exp.descriptions.filter(desc=> desc.key!== key);
             return {...exp, descriptions: descList};
-        })
-        setter["experiences"](newExperiences);
-
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= exp.descriptions.filter(desc=> desc.key!== key);
-            return {...exp, descriptions: descList};
-        });
-        validationSetter(newValidationResults);
-
+        }));
     };
 
     const onEditDesc= (v: string, key: Key)=> {
-        const newExperiences= currentValues.map(exp=> {
+        setter["experiences"]((prev)=> prev.map(exp=> {
             if (exp.key!== value.key) return exp;
             const descList= exp.descriptions.map(desc=>
                 desc.key=== key?
@@ -180,16 +138,7 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                 : desc
             );
             return {...exp, descriptions: descList};
-        })
-        setter["experiences"](newExperiences);
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= exp.descriptions.filter(desc=> desc.key!== key);
-            return {...exp, descriptions: descList};
-        });
-        validationSetter(newValidationResults);
-
+        }));
     };
     
     const [dates, setDates]= useState<{start: DateValue|null, end: DateValue|null}>({
@@ -292,6 +241,6 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
             </div>
         </LabelAndField>
     </div>;
-};
+});
 
-export default ExperienceForm;
+export default memo(ExperienceForm);

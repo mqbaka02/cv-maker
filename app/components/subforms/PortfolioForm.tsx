@@ -1,23 +1,25 @@
 import "@/app/styles.css";
-import { langType, portfolioItemType, SetterMap, valuesType } from "@/app/types/data";
+import { portfolioItemType, SetterMap, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
 import { FolderOpenIcon } from "lucide-react";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
+import { memo } from "react";
 
 
 const PortfolioForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addItem= ()=> {
-        const newPortfolio= [...values.portfolio];
-        newPortfolio.push({
-            portfolioType: "",
-            portfolioLink: "",
-            key: String(Date.now()),
-        });
-        setter["portfolio"](newPortfolio);
+        setter["portfolio"]((prev)=> [
+            ...prev,
+            {
+                portfolioType: "",
+                portfolioLink: "",
+                key: String(Date.now()),
+            },
+        ]);
     };
 
     const onIncludeChange= (v: boolean)=> {
@@ -42,46 +44,28 @@ const PortfolioForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
     />;
 };
 
-const SinglePortfolioForm= ({value, currentValues, setter}: {
+const SinglePortfolioForm= memo(({value, setter}: {
     value: portfolioItemType,
-    currentValues: portfolioItemType[],
     setter: SetterMap<valuesType>
 })=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
     
     const deleteThisItem= ()=> {
-        const newValues= currentValues.filter(l=> l.key!== value.key);
-        setter["portfolio"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.portfolio= newValidationResults.portfolio?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        setter["portfolio"]((prev)=> prev.filter(l=> l.key!== value.key));
     };
     const onTypeChange= (v: string)=> {
-        const newValues= currentValues.map(v_=>
+        setter["portfolio"]((prev)=> prev.map(v_=>
             v_.key=== value.key?
             {...v_, portfolioType: v}:
             v_
-        );
-        setter["portfolio"](newValues);
+        ));
     };
     const onLinkChange= (v: string)=> {
-        const newValues= currentValues.map(v_=>
+        setter["portfolio"]((prev)=> prev.map(v_=>
             v_.key=== value.key?
             {...v_, portfolioLink: v}:
             v_
-        );
-        setter["portfolio"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.portfolio= newValidationResults.portfolio?.map(s=>
-            s.key===value.key ?
-            {...s, portfolioLink: {valid: true, message: ""}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
     return <div className={formStyles.itemBody}>
         <div className={formStyles.itemHeader}>
@@ -103,6 +87,6 @@ const SinglePortfolioForm= ({value, currentValues, setter}: {
             hint={validationResults.portfolio?.find(s=> s.key===value.key)?.portfolioLink?.message || undefined}
         />
     </div>;
-};
+});
 
-export default PortfolioForm;
+export default memo(PortfolioForm);

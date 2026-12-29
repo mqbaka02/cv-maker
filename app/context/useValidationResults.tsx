@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, SetStateAction, useContext, useState } from "react";
+import { createContext, SetStateAction, useContext, useMemo, useState } from "react";
 import { valuesValidationResultType } from "../types/errorTypes";
 
 type contextType= {
@@ -20,8 +20,12 @@ export function useValidationResultsContext() {
 
 export function ValidationResultsProvider({children}: {children: React.ReactNode}) {
     const [validationResults, setValidationResults]= useState<valuesValidationResultType>({allvalid: true});
+    const value= useMemo(()=> ({
+        validationResults,
+        setter: setValidationResults,
+    }), [validationResults]);
     return (
-        <ValidationResultsContext.Provider value={{validationResults, setter: setValidationResults}}>
+        <ValidationResultsContext.Provider value={value}>
             {children}
         </ValidationResultsContext.Provider>
     );

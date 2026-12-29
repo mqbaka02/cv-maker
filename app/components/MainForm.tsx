@@ -6,7 +6,7 @@ import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowRightEndOnRectangleIcon, UserPlusIcon } from "@heroicons/react/24/outline";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Key } from "react-aria-components";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
 import { useNotifications } from "../context/useNotificationContext";
@@ -46,6 +46,9 @@ export default function MainForm() {
     const [saving, setSaving]= useState(false);
     const [compiling, setCompiling]= useState(false);
     const [templateId, setTemplateId]= useState<templateIdType>("default");
+    const saveValuesRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
+    const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
+
     const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
         const validation_results= validateValues(values);
         validationSetter(validation_results);
@@ -149,21 +152,24 @@ export default function MainForm() {
         compile(nextTemplateId);
     };
 
+    saveValuesRef.current= saveValues;
+    compileRef.current= compile;
+
     useEffect(()=> {
         const handler= (e: KeyboardEvent)=> {
             if (!(e.ctrlKey || e.metaKey))
                 return;
             if (e.key === "s" || e.key === "S") {
                 e.preventDefault();
-                saveValues();
+                saveValuesRef.current();
             } else if (e.key === "Enter") {
                 e.preventDefault();
-                compile();
+                compileRef.current();
             }
         };
         window.addEventListener("keydown", handler);
         return ()=> window.removeEventListener("keydown", handler);
-    }, [saveValues, compile]);
+    }, []);
 
     useEffect(()=> {
         (async function initSession () {

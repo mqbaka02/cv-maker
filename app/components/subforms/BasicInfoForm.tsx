@@ -9,18 +9,16 @@ import { IdentificationIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import FormSegmentWrapper from "./FormSegmentWrapper";
 import { formStyles } from "../ui/formStyles";
+import { memo } from "react";
 
 type keysType= "firstname" | "lastname" | "jobTitle" | "country" | "city" | "county" | "zipcode" | "email" | "summary";
 
 const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
 
     const onChange= (key: keysType, value: string)=> {
         setter[key](value);
-        const newValidationResults= {...validationResults};
-        newValidationResults[key]= {valid: true, message: undefined};
-        validationSetter(newValidationResults);
     }
 
     return <div className={formStyles.section}>
@@ -155,4 +153,4 @@ const BasicInfoForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
 };
 
 
-export default BasicInfoForm;
+export default memo(BasicInfoForm);

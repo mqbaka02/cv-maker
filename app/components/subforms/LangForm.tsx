@@ -9,19 +9,21 @@ import { useValidationResultsContext } from "@/app/context/useValidationResults"
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
 import { cx } from "@/utils/cx";
+import { memo } from "react";
 
 
 
 const LangForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addLang= ()=> {
-        const newLanguages= [...values.languages];
-        newLanguages.push({
-            lang: "",
-            level: "beginner",
-            key: String(Date.now()),
-        });
-        setter["languages"](newLanguages);
+        setter["languages"]((prev)=> [
+            ...prev,
+            {
+                lang: "",
+                level: "beginner",
+                key: String(Date.now()),
+            },
+        ]);
     };
 
     const onIncludeChange= (v: boolean)=> {
@@ -45,49 +47,31 @@ const LangForm= ({values, setter}: {values: valuesType, setter: SetterMap<values
     />;
 };
 
-const SingleLangForm= ({value, currentValues, setter}: {
+const SingleLangForm= memo(({value, setter}: {
     value: langType,
-    currentValues: langType[],
     setter: SetterMap<valuesType>
 })=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
 
     const deleteThisLang= ()=> {
-        const newValues= currentValues.filter(l=> l.key!== value.key);
-        setter["languages"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.languages= newValidationResults.languages?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        setter["languages"]((prev)=> prev.filter(l=> l.key!== value.key));
     };
 
     const onLevelChange= (v: Key|null)=> {
-        const newValues= currentValues.map(l=>
+        setter["languages"]((prev)=> prev.map(l=>
             l.key=== value.key?
             {...l, level: v as "beginner"| "intermediate"| "fluent"| "native/bilingual"}
             :
             l
-        );
-        setter["languages"](newValues);
+        ));
     };
     const onLangChange= (v: string)=> {
-        const newValues= currentValues.map(l=>
+        setter["languages"]((prev)=> prev.map(l=>
             l.key=== value.key?
             {...l, lang: v}
             :
             l
-        );
-        setter["languages"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.languages= newValidationResults.languages?.map(s=>
-            s.key===value.key ?
-            {...s, lang: {valid: true, message: ""}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
 
     return <div className={formStyles.itemBody}>
@@ -123,6 +107,6 @@ const SingleLangForm= ({value, currentValues, setter}: {
             <DeleteButton onClick={deleteThisLang} />
         </div>
     </div>;
-};
+});
 
-export default LangForm;
+export default memo(LangForm);

@@ -33,6 +33,8 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         values: valuesType;
         setValues: Dispatch<SetStateAction<valuesType>>;
         setter: SetterMap<valuesType>;
+        isDirty: boolean;
+        markClean: ()=> void;
     },
     resumeId: Id<"resumes">,
 })=> {
@@ -54,18 +56,9 @@ const EditorHeader= ({valuesBundle, resumeId}: {
 
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
     const {refreshPDF}= usePdfVersionContext();
-    const {values,}= valuesBundle;
-    const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
-    // const savedValuesRef= useRef<string>(JSON.stringify(values));
+    const {values, isDirty: hasUnsavedChanges, markClean}= valuesBundle;
     const saveValuesRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
     const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
-
-    useEffect(()=> {
-        // const current= JSON.stringify(values);
-        // if (current !== savedValuesRef.current)
-        if (!hasUnsavedChanges)
-            setHasUnsavedChanges(true);
-    }, [values]);
 
     useEffect(()=> {
         const handler= (e: BeforeUnloadEvent)=> {
@@ -132,8 +125,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     type: "success",
                     duration: 5_000,
                 });
-                // savedValuesRef.current = JSON.stringify(values);
-                setHasUnsavedChanges(false);
+                markClean();
             })
             .catch((error)=> {
                 addNotification({

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { SetterMap } from "../types/data";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SetterMap, SetValue } from "../types/data";
 
 
 export default function useValues<T extends Record<string, any>>(
@@ -13,6 +13,8 @@ export default function useValues<T extends Record<string, any>>(
 ) {
     // Always start with initialValues so SSR and initial client render match
     const [values, setValues]= useState<T>(initialValues);
+    const [isDirty, setIsDirty]= useState(false);
+    const dirtyRef= useRef(false);
 
     // Load from localStorage AFTER hydration completes
     useEffect(()=> {
@@ -38,18 +40,29 @@ export default function useValues<T extends Record<string, any>>(
     // Memoize setter so function references stay stable across renders
     const setter= useMemo(()=> {
         return (Object.keys(initialValues) as Array<keyof T>).reduce((acc, key)=> {
-            acc[key]= (value: T[typeof key])=> {
+            acc[key]= (value: SetValue<T[typeof key]>)=> {
                 setValues((prev)=> {
-                    const newValues= { ...prev, [key]: value };
-                    // console.log("key", value);
-                    return newValues;
+                    const newValue= typeof value=== "function"
+                        ? (value as (prevValue: T[typeof key])=> T[typeof key])(prev[key])
+                        : value;
+                    return { ...prev, [key]: newValue };
                 });
+                // Mark the form as changed only when the user edits it.
+                if (!dirtyRef.current) {
+                    dirtyRef.current= true;
+                    setIsDirty(true);
+                }
             };
             return acc;
         }, {} as SetterMap<T>);
     }, [options?.useDraft, options?.storageName]);
 
-    return { values, setValues, setter };
+    const markClean= useCallback(()=> {
+        dirtyRef.current= false;
+        setIsDirty(false);
+    }, []);
+
+    return { values, setValues, setter, isDirty, markClean };
 }
 
 function updateLocalStorage<T>(data: T, name: string) {

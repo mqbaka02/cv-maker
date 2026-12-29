@@ -6,18 +6,20 @@ import ExtensibleFormArray from "./ExtensibleFormArray";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
+import { memo } from "react";
 
 
 const OthersForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addItem= ()=> {
-        const newExtras= [...values.extras];
-        newExtras.push({
-            key: String(Date.now()),
-            description: "",
-            title: "",
-        });
-        setter["extras"](newExtras);
+        setter["extras"]((prev)=> [
+            ...prev,
+            {
+                key: String(Date.now()),
+                description: "",
+                title: "",
+            },
+        ]);
     };
 
     const onIncludeChange= (v: boolean)=> {
@@ -42,45 +44,27 @@ const OthersForm= ({values, setter}: {values: valuesType, setter: SetterMap<valu
     />;
 };
 
-const SingleExtraForm= ({value, currentValues, setter}: {
+const SingleExtraForm= memo(({value, setter}: {
     value: singleExtraType,
-    currentValues: singleExtraType[],
     setter: SetterMap<valuesType>
 })=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
     const deleteThisItem= ()=> {
-        const newValues= currentValues.filter(l=> l.key!== value.key);
-        setter["extras"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.extras= newValidationResults.extras?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        setter["extras"]((prev)=> prev.filter(l=> l.key!== value.key));
     };
     const onTitleChange= (v: string)=> {
-        const newValues= currentValues.map(c_v=>
+        setter["extras"]((prev)=> prev.map(c_v=>
             c_v.key=== value.key
             ? {...c_v, title: v}
             : c_v
-        );
-        setter["extras"](newValues);
+        ));
     };
     const onDescChange= (v: string)=> {
-        const newValues= currentValues.map(c_v=>
+        setter["extras"]((prev)=> prev.map(c_v=>
             c_v.key=== value.key
             ? {...c_v, description: v}
             : c_v
-        );
-        setter["extras"](newValues);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.extras= newValidationResults.extras?.map(s=>
-            s.key===value.key ?
-            {...s, description: {valid: true, message: ""}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
     return <div className={formStyles.itemBody}>
         <div className={formStyles.itemHeader}>
@@ -97,6 +81,6 @@ const SingleExtraForm= ({value, currentValues, setter}: {
             hint={validationResults.extras?.find(s=> s.key===value.key)?.description?.message || undefined}
         />
     </div>;
-};
+});
 
-export default OthersForm;
+export default memo(OthersForm);

@@ -7,6 +7,7 @@ import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
+import { memo } from "react";
 
 
 const SkillsForm= ({values, setter}: {
@@ -14,13 +15,14 @@ const SkillsForm= ({values, setter}: {
     setter: SetterMap<valuesType>
 })=> {
     const addSkillSet= ()=> {
-        const newSkillsets= [...values.skillsets];
-        newSkillsets.push({
-            skills: [],
-            skillsetName: "",
-            key: String(Date.now()),
-        });
-        setter["skillsets"](newSkillsets);
+        setter["skillsets"]((prev)=> [
+            ...prev,
+            {
+                skills: [],
+                skillsetName: "",
+                key: String(Date.now()),
+            },
+        ]);
     };
 
     return <ExtensibleFormArray
@@ -35,53 +37,27 @@ const SkillsForm= ({values, setter}: {
     />;
 };
 
-const SingleSkillsetForm= ({value, setter, currentValues}: {
+const SingleSkillsetForm= memo(({value, setter}: {
     value: singleSkillsetType,
     setter: SetterMap<valuesType>,
-    currentValues: singleSkillsetType[]
 })=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
     const onSkillSetNameChange= (v: string)=> {
-        const newSkillsets= currentValues.map(s=>
+        setter["skillsets"]((prev)=> prev.map(s=>
             s.key===value.key ?
             {...s, skillsetName: v}
             : s
-        );
-        setter["skillsets"](newSkillsets);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.skillsets= newValidationResults.skillsets?.map(s=>
-            s.key===value.key ?
-            {...s, skillsetName: {valid: true, message: undefined}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
     const onSkillChange= (v: string[])=> {
-        const newSkillsets= currentValues.map(s=>
+        setter["skillsets"]((prev)=> prev.map(s=>
             s.key===value.key ?
             {...s, skills: v}
             : s
-        );
-        setter["skillsets"](newSkillsets);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.skillsets= newValidationResults.skillsets?.map(s=>
-            s.key===value.key ?
-            {...s, skills: {valid: true, message: undefined}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
     const deleteThisSkillSet= ()=> {
-        const newSkillsets= currentValues.filter(s=> s.key!== value.key);
-        setter["skillsets"](newSkillsets);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.skillsets= newValidationResults.skillsets?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        setter["skillsets"]((prev)=> prev.filter(s=> s.key!== value.key));
     };
     return <div className={formStyles.itemBody}>
         <div className={formStyles.itemHeader}>
@@ -106,6 +82,6 @@ const SingleSkillsetForm= ({value, setter, currentValues}: {
             hint={validationResults.skillsets?.find(s=> s.key===value.key)?.skills?.message || undefined}
         />
     </div>;
-};
+});
 
-export default SkillsForm;
+export default memo(SkillsForm);

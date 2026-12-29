@@ -11,7 +11,7 @@ import AddButton from "../ui/AddButton";
 function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleForm, values, addText, setter, icon, optional, paragraph}: {
     addOne: ()=> void,
     title: string,
-    SingleForm: React.FC<{setter: SetterMap<S>, value: T, currentValues: T[]}>,
+    SingleForm: React.ComponentType<{setter: SetterMap<S>, value: T}>,
     values: T[],
     addText: string,
     setter: SetterMap<S>,
@@ -42,7 +42,7 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
                 values.map((s)=>
                     <React.Fragment key={s.key} >
                         <FormSegmentWrapper>
-                            <SingleForm value={s} setter={setter} currentValues={values} />
+                            <SingleForm value={s} setter={setter} />
                         </FormSegmentWrapper>
                     </React.Fragment>
                 )

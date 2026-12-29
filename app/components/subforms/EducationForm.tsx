@@ -4,7 +4,7 @@ import { Input } from "@/untitledui/base/input/input";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import LabelAndField from "./LabelAndField";
 import { DatePicker } from "@/untitledui/application/date-picker/date-picker";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { DateValue } from "react-aria-components";
 import { AcademicCapIcon } from "@heroicons/react/24/outline";
 import { parseDate } from "@internationalized/date";
@@ -17,15 +17,16 @@ import { cx } from "@/utils/cx";
 const EducationForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
 
     const addEducation= ()=> {
-        const newEducation= [...values.education];
-        newEducation.push({
-            key: String(Date.now()),
-            date: "",
-            degree: "",
-            location: "",
-            school: "",
-        });
-        setter["education"](newEducation);
+        setter["education"]((prev)=> [
+            ...prev,
+            {
+                key: String(Date.now()),
+                date: "",
+                degree: "",
+                location: "",
+                school: "",
+            },
+        ]);
     };
 
     return <ExtensibleFormArray
@@ -39,29 +40,19 @@ const EducationForm= ({values, setter}: {values: valuesType, setter: SetterMap<v
     />;
 };
 
-const SingleEducationForm= ({value, setter, currentValues}: {
+const SingleEducationForm= memo(({value, setter}: {
     value: singleEducationType,
     setter: SetterMap<valuesType>,
-    currentValues: singleEducationType[]
 })=> {
 
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {validationResults}= useValidationResultsContext();
 
     const educChangeGeneric= (v: string, prop: keyof singleEducationType)=> {
-        const newEduc= currentValues.map(exp=>
+        setter["education"]((prev)=> prev.map(exp=>
             exp.key===value.key?
             {...exp, [prop]: v}:
             exp
-        );
-        setter["education"](newEduc);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.education= newValidationResults.education?.map(s=>
-            s.key===value.key ?
-            {...s, [prop]: {valid: true, message: ""}}
-            : s
-        );
-        validationSetter(newValidationResults);
+        ));
     };
     const onShcoolChange= (v: string)=> {
         educChangeGeneric(v, "school");
@@ -81,16 +72,9 @@ const SingleEducationForm= ({value, setter, currentValues}: {
     };
 
     const deleteThisEduc= ()=> {
-        const newEduc= currentValues.filter(educ=>
+        setter["education"]((prev)=> prev.filter(educ=>
             educ.key!== value.key
-        );
-        setter["education"](newEduc);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.education= newValidationResults.education?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
+        ));
     };
 
     return <div className={formStyles.itemBody}>
@@ -132,6 +116,6 @@ const SingleEducationForm= ({value, setter, currentValues}: {
             />
         </div>
     </div>;
-};
+});
 
-export default EducationForm;
+export default memo(EducationForm);
