@@ -1,77 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SetterMap, SetValue } from "../types/data";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { SetValue, valuesType } from "../types/data";
+import { useCreateFormStore } from "../context/useFormStore";
 
-
-export default function useValues<T extends Record<string, any>>(
-    initialValues: T,
+/**
+ * Thin wrapper around the form store. Kept so existing callers that use the
+ * whole values object (for example the public form on "/") still work.
+ * Form fields should use `useField` instead.
+ */
+export default function useValues(
+    initialValues: valuesType,
     options?: {
         useDraft: boolean,
         storageName: string,
     }
 ) {
-    // Always start with initialValues so SSR and initial client render match
-    const [values, setValues]= useState<T>(initialValues);
-    const [isDirty, setIsDirty]= useState(false);
-    const dirtyRef= useRef(false);
+    const store = useCreateFormStore(initialValues, options);
 
-    // Load from localStorage AFTER hydration completes
-    useEffect(()=> {
-        if (!options?.useDraft) return;
-        const saved= getLocalStorage<T>(options.storageName);
-        if (saved) {
-            setValues((prev)=> ({ ...prev, ...saved }));
-        }
-    }, [options?.useDraft, options?.storageName]);
+    const subscribeAll = useCallback((listener: () => void) => store.subscribeAll(listener), [store]);
+    const subscribeDirty = useCallback((listener: () => void) => store.subscribeDirty(listener), [store]);
+    const values = useSyncExternalStore(subscribeAll, store.getValues, store.getValues);
+    const isDirty = useSyncExternalStore(subscribeDirty, store.isDirty, store.isDirty);
 
-    //Debounce the localSorage update by 5 seconds
-    useEffect(()=> {
-        if (!options?.useDraft) return;
-        const t= setTimeout(()=> {
-            if (options?.useDraft) updateLocalStorage(values, options?.storageName);
-        }, 5_000);
+    const setter = useMemo(() => store.getSetters(), [store]);
+    const setValues = useCallback((value: SetValue<valuesType>) => store.setValues(value), [store]);
+    const markClean = useCallback(() => store.markClean(), [store]);
 
-        return ()=> {
-            clearTimeout(t);
-        }
-    },[values]);
-
-    // Memoize setter so function references stay stable across renders
-    const setter= useMemo(()=> {
-        return (Object.keys(initialValues) as Array<keyof T>).reduce((acc, key)=> {
-            acc[key]= (value: SetValue<T[typeof key]>)=> {
-                setValues((prev)=> {
-                    const newValue= typeof value=== "function"
-                        ? (value as (prevValue: T[typeof key])=> T[typeof key])(prev[key])
-                        : value;
-                    return { ...prev, [key]: newValue };
-                });
-                // Mark the form as changed only when the user edits it.
-                if (!dirtyRef.current) {
-                    dirtyRef.current= true;
-                    setIsDirty(true);
-                }
-            };
-            return acc;
-        }, {} as SetterMap<T>);
-    }, [options?.useDraft, options?.storageName]);
-
-    const markClean= useCallback(()=> {
-        dirtyRef.current= false;
-        setIsDirty(false);
-    }, []);
-
-    return { values, setValues, setter, isDirty, markClean };
-}
-
-function updateLocalStorage<T>(data: T, name: string) {
-    if (typeof window=== "undefined") return;
-    localStorage.setItem(name, JSON.stringify(data));
-}
-
-function getLocalStorage<T>(name: string): T | undefined {
-    if (typeof window=== "undefined") return undefined;
-    const stringifiedData= localStorage.getItem(name);
-    return stringifiedData ? (JSON.parse(stringifiedData) as T) : undefined;
+    return { values, setValues, setter, isDirty, markClean, store };
 }
