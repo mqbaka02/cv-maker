@@ -1,6 +1,4 @@
-import { includedSectionsType, SetterMap } from "@/app/types/data";
 import React from "react";
-import { Key } from "react-aria-components";
 import TabTitle from "./TabTitle";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
@@ -8,17 +6,16 @@ import FormSegmentWrapper from "./FormSegmentWrapper";
 import { formStyles } from "../ui/formStyles";
 import AddButton from "../ui/AddButton";
 
-function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleForm, values, addText, setter, icon, optional, paragraph}: {
+function ExtensibleFormArray({addOne, title, SingleForm, itemKeys, addText, icon, optional, paragraph}: {
     addOne: ()=> void,
     title: string,
-    SingleForm: React.ComponentType<{setter: SetterMap<S>, value: T}>,
-    values: T[],
+    SingleForm: React.ComponentType<{itemKey: string}>,
+    itemKeys: string[],
     addText: string,
-    setter: SetterMap<S>,
     icon: React.ReactNode,
     optional?: {
         setter: (v: boolean)=> void,
-        checkboxVakue: boolean,
+        checked: boolean,
     },
     paragraph?: string,
 }) {
@@ -27,7 +24,7 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
         {
             !!optional &&
             <div className={formStyles.optionRow}>
-                <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checkboxVakue} />
+                <Checkbox label="Include this section" onChange={optional.setter} isSelected={optional.checked} />
             </div>
         }
         {
@@ -39,10 +36,10 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
         }
         <div className="flex flex-col gap-4">
             {
-                values.map((s)=>
-                    <React.Fragment key={s.key} >
+                itemKeys.map((itemKey)=>
+                    <React.Fragment key={itemKey} >
                         <FormSegmentWrapper>
-                            <SingleForm value={s} setter={setter} />
+                            <SingleForm itemKey={itemKey} />
                         </FormSegmentWrapper>
                     </React.Fragment>
                 )
@@ -52,4 +49,4 @@ function ExtensibleFormArray<T extends {key: Key}, S> ({addOne, title, SingleFor
     </section>;
 };
 
-export default ExtensibleFormArray;
+export default React.memo(ExtensibleFormArray);

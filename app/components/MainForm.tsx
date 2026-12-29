@@ -14,7 +14,7 @@ import { usePdfVersionContext } from "../context/usePdfVersionContext";
 import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
 import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import { useValidationResultsContext } from "../context/useValidationResults";
-import useValues from "../hooks/useValues";
+import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import validateValues from "../validation/molecules";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
 import BasicInfoForm from "./subforms/BasicInfoForm";
@@ -38,7 +38,7 @@ export default function MainForm() {
 
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
     
-    const { values, setter }= useValues(initialValues, {useDraft: true, storageName:"TempData"});
+    const store= useCreateFormStore(initialValues, {useDraft: true, storageName:"TempData"});
 
     const {addNotification}= useNotifications();
 
@@ -50,6 +50,7 @@ export default function MainForm() {
     const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
 
     const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
+        const values= store.getValues();
         const validation_results= validateValues(values);
         validationSetter(validation_results);
         // console.log("VALIDATION :", validation_results);
@@ -113,6 +114,7 @@ export default function MainForm() {
         setCompiling(true);
         try {
             await saveValues(nextTemplateId);
+            const values= store.getValues();
             if (!validationResults.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
@@ -183,7 +185,7 @@ export default function MainForm() {
         setOn(true);
     };
 
-    return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
+    return <FormStoreProvider store={store} ><div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
         <SignupModalContextProvider>
         <SigninModalContextProvider>
             <div className="flex flex-col gap-6 bg-app-surface-30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
@@ -247,20 +249,20 @@ export default function MainForm() {
                 <TabSwitcher
                     activeKey={selectedTabKey}
                     tabContents={[
-                        {element: <BasicInfoForm values={values} setter={setter}/>, key:"thing1"},
-                        {element: <SkillsForm values={values} setter={setter}/>, key:"thing3"},
-                        {element: <ExperienceForm values={values} setter={setter}/>, key:"thing2"},
-                        {element: <EducationForm values={values} setter={setter}/>, key:"thing4"},
-                        {element: <LangForm values={values} setter={setter}/>, key:"thing5"},
-                        {element: <PortfolioForm values={values} setter={setter}/>, key:"thing6"},
-                        {element: <ReferencesForm values={values} setter={setter}/>, key:"thing7"},
-                        {element: <OthersForm values={values} setter={setter}/>, key:"thing8"},
+                        {element: <BasicInfoForm />, key:"thing1"},
+                        {element: <SkillsForm />, key:"thing3"},
+                        {element: <ExperienceForm />, key:"thing2"},
+                        {element: <EducationForm />, key:"thing4"},
+                        {element: <LangForm />, key:"thing5"},
+                        {element: <PortfolioForm />, key:"thing6"},
+                        {element: <ReferencesForm />, key:"thing7"},
+                        {element: <OthersForm />, key:"thing8"},
                     ]}
                 />
             </div>
         </SigninModalContextProvider>
         </SignupModalContextProvider>
-    </div>;
+    </div></FormStoreProvider>;
 };
 
 const AccountButtons= ()=> {

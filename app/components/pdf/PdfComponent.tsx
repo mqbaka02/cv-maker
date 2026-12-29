@@ -6,10 +6,11 @@ import { usePdfVersionContext } from "../../context/usePdfVersionContext";
 
 import usePdfFetch from "@/app/hooks/usePdfFetch";
 import { LoadingIndicator } from "@/untitledui/application/loading-indicator/loading-indicator";
+import { memo } from "react";
 import CustomViewer from "./custom-viewer/CustomViewer";
 
 
-export default function PdfComponent({ path }: { path: string }) {
+function PdfComponent({ path }: { path: string }) {
 
     const context= usePdfVersionContext();
     const onContext= useFloatingPdfContext();
@@ -45,3 +46,5 @@ export default function PdfComponent({ path }: { path: string }) {
     </div>
     );
 }
+
+export default memo(PdfComponent);

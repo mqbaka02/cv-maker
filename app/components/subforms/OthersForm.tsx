@@ -1,18 +1,22 @@
 import "@/app/styles.css";
-import { SetterMap, singleExtraType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
 import { TrophyIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
+import { memo, useCallback } from "react";
+import { useFormStore } from "@/app/context/useFormStore";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import { useIncludedSection, useListKeys, useListItemActions, useListItemField } from "@/app/hooks/useListItem";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
-import { memo } from "react";
 
 
-const OthersForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
+const OthersForm= memo(function OthersForm() {
+    const store= useFormStore();
+    const itemKeys= useListKeys("extras");
+    const included= useIncludedSection("extra");
 
-    const addItem= ()=> {
-        setter["extras"]((prev)=> [
+    const addItem= useCallback(()=> {
+        store.update("extras", (prev)=> [
             ...prev,
             {
                 key: String(Date.now()),
@@ -20,67 +24,52 @@ const OthersForm= ({values, setter}: {values: valuesType, setter: SetterMap<valu
                 title: "",
             },
         ]);
-    };
-
-    const onIncludeChange= (v: boolean)=> {
-        const newIncludedSections= values.includedSections;
-        newIncludedSections.extra= v;
-        setter["includedSections"](newIncludedSections);
-    };
+    }, [store]);
 
     return <ExtensibleFormArray
         addOne={addItem}
         title="Extras"
         SingleForm={SingleExtraForm}
-        values={values.extras}
+        itemKeys={itemKeys}
         addText="Add an Item"
-        setter={setter}
         icon={<TrophyIcon className="w-10 h-10" />}
         optional={{
-            setter: onIncludeChange,
-            checkboxVakue: values.includedSections.extra,
+            setter: included.setValue,
+            checked: included.value,
         }}
         paragraph="This is the part where you can add everything that didn't fit in all the other sections. Add any accomplishment that you are proud of, any extra-curricular activity that you practice, other things that you are good at. Basically anything that makes you stand up as an individual."
     />;
-};
+});
 
-const SingleExtraForm= memo(({value, setter}: {
-    value: singleExtraType,
-    setter: SetterMap<valuesType>
-})=> {
+const SingleExtraForm= memo(function SingleExtraForm({itemKey}: {itemKey: string}) {
     const {validationResults}= useValidationResultsContext();
-    const deleteThisItem= ()=> {
-        setter["extras"]((prev)=> prev.filter(l=> l.key!== value.key));
-    };
-    const onTitleChange= (v: string)=> {
-        setter["extras"]((prev)=> prev.map(c_v=>
-            c_v.key=== value.key
-            ? {...c_v, title: v}
-            : c_v
-        ));
-    };
-    const onDescChange= (v: string)=> {
-        setter["extras"]((prev)=> prev.map(c_v=>
-            c_v.key=== value.key
-            ? {...c_v, description: v}
-            : c_v
-        ));
-    };
+    const title= useListItemField("extras", itemKey, (item)=> item.title ?? "");
+    const description= useListItemField("extras", itemKey, (item)=> item.description);
+    const {updateItem, deleteItem}= useListItemActions("extras", itemKey);
+    const result= validationResults.extras?.find(s=> s.key===itemKey);
+
+    const onTitleChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, title: v}));
+    }, [updateItem]);
+    const onDescChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, description: v}));
+    }, [updateItem]);
+
     return <div className={formStyles.itemBody}>
         <div className={formStyles.itemHeader}>
-            <Input label="Title" value={value.title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} className="min-w-0 grow w-full" />
-            <DeleteButton onClick={deleteThisItem} />
+            <Input label="Title" value={title} placeholder="Ex: Gold medal, First place, Event name..." onChange={onTitleChange} className="min-w-0 grow w-full" />
+            <DeleteButton onClick={deleteItem} />
         </div>
         <Input
             label="Achievement Description"
-            value={value.description}
+            value={description}
             placeholder="Ex: Got first place at banana eating contest..."
             onChange={onDescChange}
-                
-            isInvalid={validationResults.extras?.find(s=> s.key===value.key)?.description?.valid===false}
-            hint={validationResults.extras?.find(s=> s.key===value.key)?.description?.message || undefined}
+
+            isInvalid={result?.description?.valid===false}
+            hint={result?.description?.message || undefined}
         />
     </div>;
 });
 
-export default memo(OthersForm);
+export default OthersForm;

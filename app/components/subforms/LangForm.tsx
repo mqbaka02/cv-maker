@@ -1,22 +1,30 @@
 import "@/app/styles.css";
-import { langType, SetterMap, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
 import { GlobeEuropeAfricaIcon } from "@heroicons/react/24/outline";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { Select } from "@/untitledui/base/select/select";
 import { Key } from "react-aria-components";
+import { memo, useCallback } from "react";
+import { useFormStore } from "@/app/context/useFormStore";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import { useIncludedSection, useListKeys, useListItemActions, useListItemField } from "@/app/hooks/useListItem";
 import DeleteButton from "../ui/DeleteButton";
 import { formStyles } from "../ui/formStyles";
 import { cx } from "@/utils/cx";
-import { memo } from "react";
 
+const LEVEL_ITEMS= [
+    {id: "beginner", label: "Beginner"},
+    {id: "intermediate", label: "Intermediate"},
+    {id: "fluent", label: "Fluent"},
+    {id: "native/bilingual", label: "Native/Bilingual"},
+];
 
-
-const LangForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
-
-    const addLang= ()=> {
-        setter["languages"]((prev)=> [
+const LangForm= memo(function LangForm() {
+    const store= useFormStore();
+    const itemKeys= useListKeys("languages");
+    const included= useIncludedSection("lang");
+    const addLang= useCallback(()=> {
+        store.update("languages", (prev)=> [
             ...prev,
             {
                 lang: "",
@@ -24,55 +32,35 @@ const LangForm= ({values, setter}: {values: valuesType, setter: SetterMap<values
                 key: String(Date.now()),
             },
         ]);
-    };
-
-    const onIncludeChange= (v: boolean)=> {
-        const newIncludedSections= values.includedSections;
-        newIncludedSections.lang= v;
-        setter["includedSections"](newIncludedSections);
-    };
+    }, [store]);
 
     return <ExtensibleFormArray
         addOne={addLang}
         title="Languages"
         SingleForm={SingleLangForm}
-        values={values.languages}
+        itemKeys={itemKeys}
         addText="Add Language"
-        setter={setter}
         icon={<GlobeEuropeAfricaIcon className="w-10 h-10" />}
         optional={{
-            setter: onIncludeChange,
-            checkboxVakue: values.includedSections.lang
+            setter: included.setValue,
+            checked: included.value
         }}
     />;
-};
+});
 
-const SingleLangForm= memo(({value, setter}: {
-    value: langType,
-    setter: SetterMap<valuesType>
-})=> {
+const SingleLangForm= memo(function SingleLangForm({itemKey}: {itemKey: string}) {
     const {validationResults}= useValidationResultsContext();
+    const lang= useListItemField("languages", itemKey, (item)=> item.lang);
+    const level= useListItemField("languages", itemKey, (item)=> item.level);
+    const {updateItem, deleteItem}= useListItemActions("languages", itemKey);
+    const result= validationResults.languages?.find(s=> s.key===itemKey);
 
-    const deleteThisLang= ()=> {
-        setter["languages"]((prev)=> prev.filter(l=> l.key!== value.key));
-    };
-
-    const onLevelChange= (v: Key|null)=> {
-        setter["languages"]((prev)=> prev.map(l=>
-            l.key=== value.key?
-            {...l, level: v as "beginner"| "intermediate"| "fluent"| "native/bilingual"}
-            :
-            l
-        ));
-    };
-    const onLangChange= (v: string)=> {
-        setter["languages"]((prev)=> prev.map(l=>
-            l.key=== value.key?
-            {...l, lang: v}
-            :
-            l
-        ));
-    };
+    const onLevelChange= useCallback((v: Key|null)=> {
+        updateItem((item)=> ({...item, level: v as "beginner"| "intermediate"| "fluent"| "native/bilingual"}));
+    }, [updateItem]);
+    const onLangChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, lang: v}));
+    }, [updateItem]);
 
     return <div className={formStyles.itemBody}>
         <div className={formStyles.itemHeader}>
@@ -80,21 +68,16 @@ const SingleLangForm= memo(({value, setter}: {
                 <Input
                     label="Language"
                     placeholder="Ex: English, French, etc..."
-                    value={value.lang}
+                    value={lang}
                     onChange={onLangChange}
-                    
-                    isInvalid={validationResults.languages?.find(s=> s.key===value.key)?.lang?.valid===false}
-                    hint={validationResults.languages?.find(s=> s.key===value.key)?.lang?.message || undefined}
+
+                    isInvalid={result?.lang?.valid===false}
+                    hint={result?.lang?.message || undefined}
                 />
                 <Select
                     label="Level"
-                    items={[
-                        {id: "beginner", label: "Beginner"},
-                        {id: "intermediate", label: "Intermediate"},
-                        {id: "fluent", label: "Fluent"},
-                        {id: "native/bilingual", label: "Native/Bilingual"},
-                    ]}
-                    value={value.level}
+                    items={LEVEL_ITEMS}
+                    value={level}
                     onChange={onLevelChange}
                 >
                     {(item)=> (
@@ -104,9 +87,9 @@ const SingleLangForm= memo(({value, setter}: {
                     )}
                 </Select>
             </div>
-            <DeleteButton onClick={deleteThisLang} />
+            <DeleteButton onClick={deleteItem} />
         </div>
     </div>;
 });
 
-export default memo(LangForm);
+export default LangForm;
