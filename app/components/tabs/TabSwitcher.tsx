@@ -1,9 +1,11 @@
 import { Key } from "react-aria-components";
+import "@/app/styles.css";
 
 export default function TabSwitcher({tabContents, activeKey}: {tabContents: {key: Key, element: React.ReactNode}[], activeKey: Key}) {
-    return <div className="grid">
-        {
-            tabContents.map(t=> <div className={`w-full row-start-1 col-start-1 ${activeKey===t.key ? 'z-1 opacity-1000': 'z-0 opacity-0'} transition-opacity duration-300`} key={t.key}>{t.element}</div>)
-        }
+    const activeTab= tabContents.find(t=> t.key=== activeKey);
+    if (!activeTab)
+        return null;
+    return <div className="w-full tab-fade-in" key={activeTab.key}>
+        {activeTab.element}
     </div>;
 };

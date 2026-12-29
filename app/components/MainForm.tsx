@@ -3,10 +3,9 @@
 import "@/app/styles.css";
 import { templateIdType } from "@/app/types/templates";
 import { saveAndCompileRemote } from "@/latex_commands/save";
-import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowRightEndOnRectangleIcon, UserPlusIcon } from "@heroicons/react/24/outline";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Key } from "react-aria-components";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
 import { useNotifications } from "../context/useNotificationContext";
@@ -14,19 +13,12 @@ import { usePdfVersionContext } from "../context/usePdfVersionContext";
 import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
 import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import { useValidationResultsContext } from "../context/useValidationResults";
-import useValues from "../hooks/useValues";
+import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import validateValues from "../validation/molecules";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
-import BasicInfoForm from "./subforms/BasicInfoForm";
-import EducationForm from "./subforms/EducationForm";
-import ExperienceForm from "./subforms/ExperienceForm";
-import LangForm from "./subforms/LangForm";
-import OthersForm from "./subforms/OthersForm";
-import PortfolioForm from "./subforms/PortfolioForm";
-import ReferencesForm from "./subforms/ReferencesForm";
-import SkillsForm from "./subforms/SkillsForm";
-import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
-import TabSwitcher from "./tabs/TabSwitcher";
+import { FORM_COMPONENTS } from "./subforms/formTabs";
+import { initialValues } from "./Tabs";
+import TabBar from "./tabs/TabBar";
 import AppIcon from "./ui/AppIcon";
 import CompileButton from "./ui/CompileButton";
 import HeaderMenu from "./ui/HeaderMenu";
@@ -38,7 +30,7 @@ export default function MainForm() {
 
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
     
-    const { values, setter }= useValues(initialValues, {useDraft: true, storageName:"TempData"});
+    const store= useCreateFormStore(initialValues, {useDraft: true, storageName:"TempData"});
 
     const {addNotification}= useNotifications();
 
@@ -46,7 +38,11 @@ export default function MainForm() {
     const [saving, setSaving]= useState(false);
     const [compiling, setCompiling]= useState(false);
     const [templateId, setTemplateId]= useState<templateIdType>("default");
+    const saveValuesRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
+    const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
+
     const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
+        const values= store.getValues();
         const validation_results= validateValues(values);
         validationSetter(validation_results);
         // console.log("VALIDATION :", validation_results);
@@ -110,6 +106,7 @@ export default function MainForm() {
         setCompiling(true);
         try {
             await saveValues(nextTemplateId);
+            const values= store.getValues();
             if (!validationResults.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
@@ -149,21 +146,24 @@ export default function MainForm() {
         compile(nextTemplateId);
     };
 
+    saveValuesRef.current= saveValues;
+    compileRef.current= compile;
+
     useEffect(()=> {
         const handler= (e: KeyboardEvent)=> {
             if (!(e.ctrlKey || e.metaKey))
                 return;
             if (e.key === "s" || e.key === "S") {
                 e.preventDefault();
-                saveValues();
+                saveValuesRef.current();
             } else if (e.key === "Enter") {
                 e.preventDefault();
-                compile();
+                compileRef.current();
             }
         };
         window.addEventListener("keydown", handler);
         return ()=> window.removeEventListener("keydown", handler);
-    }, [saveValues, compile]);
+    }, []);
 
     useEffect(()=> {
         (async function initSession () {
@@ -172,12 +172,13 @@ export default function MainForm() {
     }, []);
 
     const [selectedTabKey, setSelectedTabKey]= useState<Key>("thing1");
+    const ActiveForm= FORM_COMPONENTS[String(selectedTabKey)];
     const {setOn}= useFloatingPdfContext();
     const displayDocument= ()=> {
         setOn(true);
     };
 
-    return <div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
+    return <FormStoreProvider store={store} ><div className="w-full flex gap-8 flex-col @container overflow-y-hidden relative h-full row-start-1 col-start-1">
         <SignupModalContextProvider>
         <SigninModalContextProvider>
             <div className="flex flex-col gap-6 bg-app-surface-30 backdrop-blur-sm z-[90] py-2 px-4 grow-0 shadow-sm">
@@ -224,37 +225,16 @@ export default function MainForm() {
                     </div>
                 </div>
                 
-                <Tabs selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} className={"overflow-parent grow-0"}>
-                    <Tabs.List type="button-border" items={tabs} className={"w-full overflow-x-auto overflow-indicator"}>
-                        {
-                            (tab)=> <Tabs.Item id={tab.id}>
-                                {
-                                ({isSelected})=> 
-                                    <TabLabel text={(tab as unknown as TabType).text} icon={(tab as unknown as TabType).icon} isActive={isSelected} />
-                                }
-                            </Tabs.Item>
-                        }
-                    </Tabs.List>
-                </Tabs>
+                <TabBar selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} />
             </div>
             <div className="h-full overflow-y-auto pb-8">
-                <TabSwitcher
-                    activeKey={selectedTabKey}
-                    tabContents={[
-                        {element: <BasicInfoForm values={values} setter={setter}/>, key:"thing1"},
-                        {element: <SkillsForm values={values} setter={setter}/>, key:"thing3"},
-                        {element: <ExperienceForm values={values} setter={setter}/>, key:"thing2"},
-                        {element: <EducationForm values={values} setter={setter}/>, key:"thing4"},
-                        {element: <LangForm values={values} setter={setter}/>, key:"thing5"},
-                        {element: <PortfolioForm values={values} setter={setter}/>, key:"thing6"},
-                        {element: <ReferencesForm values={values} setter={setter}/>, key:"thing7"},
-                        {element: <OthersForm values={values} setter={setter}/>, key:"thing8"},
-                    ]}
-                />
+                <div className="w-full tab-fade-in" key={String(selectedTabKey)}>
+                    {ActiveForm && <ActiveForm />}
+                </div>
             </div>
         </SigninModalContextProvider>
         </SignupModalContextProvider>
-    </div>;
+    </div></FormStoreProvider>;
 };
 
 const AccountButtons= ()=> {

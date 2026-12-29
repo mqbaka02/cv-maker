@@ -13,7 +13,7 @@ import useFloatingPdfContext from "@/app/context/useFloatingPdfViewer";
 import { useNotifications } from "@/app/context/useNotificationContext";
 import { usePdfVersionContext } from "@/app/context/usePdfVersionContext";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
-import { SetterMap, valuesType } from "@/app/types/data";
+import { useDirty, useFormStore } from "@/app/context/useFormStore";
 import { templateIdType } from "@/app/types/templates";
 import validateValues from "@/app/validation/molecules";
 import { api } from "@/convex/_generated/api";
@@ -22,18 +22,12 @@ import { downloadLatexFiles } from "@/latex_commands/downloadLatex";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
-import { error } from "console";
 import { useMutation } from "convex/react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Dispatch, SetStateAction, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 
-const EditorHeader= ({valuesBundle, resumeId}: {
-    valuesBundle: {
-        values: valuesType;
-        setValues: Dispatch<SetStateAction<valuesType>>;
-        setter: SetterMap<valuesType>;
-    },
+const EditorHeader= ({resumeId}: {
     resumeId: Id<"resumes">,
 })=> {
 
@@ -54,18 +48,10 @@ const EditorHeader= ({valuesBundle, resumeId}: {
 
     const {validationResults, setter: validationSetter}= useValidationResultsContext();
     const {refreshPDF}= usePdfVersionContext();
-    const {values,}= valuesBundle;
-    const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
-    // const savedValuesRef= useRef<string>(JSON.stringify(values));
+    const store= useFormStore();
+    const hasUnsavedChanges= useDirty();
     const saveValuesRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
     const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
-
-    useEffect(()=> {
-        // const current= JSON.stringify(values);
-        // if (current !== savedValuesRef.current)
-        if (!hasUnsavedChanges)
-            setHasUnsavedChanges(true);
-    }, [values]);
 
     useEffect(()=> {
         const handler= (e: BeforeUnloadEvent)=> {
@@ -103,6 +89,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         redirect("/");
 
     const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
+        const values= store.getValues();
         setSaving(true);
         try {
             await editResume({
@@ -132,8 +119,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     type: "success",
                     duration: 5_000,
                 });
-                // savedValuesRef.current = JSON.stringify(values);
-                setHasUnsavedChanges(false);
+                store.markClean();
             })
             .catch((error)=> {
                 addNotification({
@@ -189,6 +175,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
         setCompiling(true);
         try {
             await saveValues(nextTemplateId);
+            const values= store.getValues();
             if (!validationResults.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",

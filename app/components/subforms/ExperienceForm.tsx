@@ -1,245 +1,156 @@
 import "@/app/styles.css";
-import { SetterMap, singleExperienceType, valuesType } from "@/app/types/data";
 import { Input } from "@/untitledui/base/input/input";
 import ExtensibleFormArray from "./ExtensibleFormArray";
 import { BriefcaseIcon } from "@heroicons/react/24/outline";
 import { DatePicker } from "@/untitledui/application/date-picker/date-picker";
 import LabelAndField from "./LabelAndField";
 import { Checkbox } from "@/untitledui/base/checkbox/checkbox";
-import { useState } from "react";
-import { DateValue, Key } from "react-aria-components";
+import { memo, useCallback, useState } from "react";
+import { DateValue } from "react-aria-components";
 import { parseDate } from "@internationalized/date";
+import { useFormStore } from "@/app/context/useFormStore";
 import { useValidationResultsContext } from "@/app/context/useValidationResults";
+import { sameKeys, useIncludedSection, useListKeys, useListItemActions, useListItemField } from "@/app/hooks/useListItem";
 import DeleteButton from "../ui/DeleteButton";
 import AddButton from "../ui/AddButton";
 import { formStyles } from "../ui/formStyles";
 
 
 
-const ExperienceForm= ({values, setter}: {values: valuesType, setter: SetterMap<valuesType>})=> {
+const ExperienceForm= memo(function ExperienceForm() {
+    const store= useFormStore();
+    const itemKeys= useListKeys("experiences");
+    const included= useIncludedSection("experience");
 
-    const addExperience= ()=> {
-        const newExperiences= [...values.experiences];
-        newExperiences.push({
-            companyName: "",
-            descriptions: [],
-            key: String(Date.now()),
-            location: {city: "", country: ""},
-            positionName: "",
-            startDate: "",
-            endDate: undefined,
-            isCurrent: true,
-        });
-        setter["experiences"](newExperiences);
-    };
-
-    const onIncludeChange= (v: boolean)=> {
-        const newIncludedSections= values.includedSections;
-        newIncludedSections.experience= v;
-        setter["includedSections"](newIncludedSections);
-    };
+    const addExperience= useCallback(()=> {
+        store.update("experiences", (prev)=> [
+            ...prev,
+            {
+                companyName: "",
+                descriptions: [],
+                key: String(Date.now()),
+                location: {city: "", country: ""},
+                positionName: "",
+                startDate: "",
+                endDate: undefined,
+                isCurrent: true,
+            },
+        ]);
+    }, [store]);
 
     return <ExtensibleFormArray
         addOne={addExperience}
         title="Experiences"
         SingleForm={SingleExperienceForm}
-        values={values.experiences}
+        itemKeys={itemKeys}
         addText="Add Experience"
-        setter={setter}
         icon={<BriefcaseIcon className="w-10 h-10" />}
         optional={{
-            setter: onIncludeChange,
-            checkboxVakue: values.includedSections.experience
+            setter: included.setValue,
+            checked: included.value
         }}
     />;
-};
+});
 
-const SingleExperienceForm= ({value, setter, currentValues}: {
-    value: singleExperienceType,
-    setter: SetterMap<valuesType>,
-    currentValues: singleExperienceType[],
-})=> {
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
-    const deleteThisExperience= ()=> {
-        const newExperiences= currentValues.filter(s=> s.key!== value.key);
-        setter["experiences"](newExperiences);
-        
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.filter(s=>
-            s.key!==value.key
-        );
-        validationSetter(newValidationResults);
-    };
+const SingleExperienceForm= memo(function SingleExperienceForm({itemKey}: {itemKey: string}) {
+    const {validationResults}= useValidationResultsContext();
+    const positionName= useListItemField("experiences", itemKey, (item)=> item.positionName);
+    const companyName= useListItemField("experiences", itemKey, (item)=> item.companyName);
+    const city= useListItemField("experiences", itemKey, (item)=> item.location.city);
+    const country= useListItemField("experiences", itemKey, (item)=> item.location.country);
+    const isCurrent= useListItemField("experiences", itemKey, (item)=> item.isCurrent);
+    const descriptionKeys= useListItemField(
+        "experiences",
+        itemKey,
+        (item)=> item.descriptions.map((description)=> description.key),
+        sameKeys,
+    );
+    const savedStartDate= useListItemField("experiences", itemKey, (item)=> item.startDate);
+    const savedEndDate= useListItemField("experiences", itemKey, (item)=> item.endDate);
+    const {updateItem, deleteItem}= useListItemActions("experiences", itemKey);
+    const result= validationResults.experiences?.find(s=> s.key===itemKey);
 
-    const expChangeGeneric= (v: string, prop: keyof singleExperienceType)=> {
-        const newExperiences= currentValues.map(exp=>
-            exp.key===value.key?
-            {...exp, [prop]: v}:
-            exp
-        );
-        setter["experiences"](newExperiences);
+    const onJobChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, positionName: v}));
+    }, [updateItem]);
 
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(s=>
-            s.key===value.key ?
-            {...s, [prop]: {valid: true, message: undefined}}
-            : s
-        );
-        validationSetter(newValidationResults);
-    };
+    const onCompanyChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, companyName: v}));
+    }, [updateItem]);
 
-    const onJobChange= (v: string)=> {
-        expChangeGeneric(v, "positionName");
-    };
+    const onCityChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, location: {...item.location, city: v}}));
+    }, [updateItem]);
 
-    const onCompanyChange= (v: string)=> {
-        expChangeGeneric(v, "companyName");
-    };
+    const onCountryChange= useCallback((v: string)=> {
+        updateItem((item)=> ({...item, location: {...item.location, country: v}}));
+    }, [updateItem]);
 
-    const onCityChange= (v: string)=> {
-        const newExperiences= currentValues.map(exp=>
-            exp.key===value.key?
-            {...exp, location: {...exp.location, city: v}}:
-            exp
-        );
-        setter["experiences"](newExperiences);
+    const onIsCurrentChange= useCallback((v: boolean)=> {
+        updateItem((item)=> ({...item, isCurrent: v}));
+    }, [updateItem]);
 
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(s=>
-            s.key===value.key ?
-            {...s, location: {...s.location, city: {valid: true, message: undefined}}}
-            : s
-        );
-        validationSetter(newValidationResults);
-    };
+    const addDesc= useCallback(()=> {
+        updateItem((item)=> ({
+            ...item,
+            descriptions: [
+                ...item.descriptions,
+                {
+                    key: String(Date.now()),
+                    mission: "",
+                },
+            ],
+        }));
+    }, [updateItem]);
 
-    const onCountryChange= (v: string)=> {
-        const newExperiences= currentValues.map(exp=>
-            exp.key===value.key?
-            {...exp, location: {...exp.location, country: v}}:
-            exp
-        );
-        setter["experiences"](newExperiences);
-
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(s=>
-            s.key===value.key ?
-            {...s, location: {...s.location, country: {valid: true, message: undefined}}}
-            : s
-        );
-        validationSetter(newValidationResults);
-    };
-
-    const onIsCurrentChange= (v: boolean)=> {
-        const allExperiences= currentValues.map(exp=>
-            exp.key===value.key?
-            {...exp, isCurrent: v}
-            :
-            exp
-        );
-        setter["experiences"](allExperiences);
-    };
-
-    const addDesc= ()=> {
-        const newExperiences= currentValues.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= [...exp.descriptions];
-            descList.push({
-                key: String(Date.now()),
-                mission: "",
-            });
-            return {...exp, descriptions: descList};
-        })
-        setter["experiences"](newExperiences);
-    };
-
-    const deleteDesc= (key: Key)=> {
-        const newExperiences= currentValues.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= exp.descriptions.filter(desc=> desc.key!== key);
-            return {...exp, descriptions: descList};
-        })
-        setter["experiences"](newExperiences);
-
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= exp.descriptions.filter(desc=> desc.key!== key);
-            return {...exp, descriptions: descList};
-        });
-        validationSetter(newValidationResults);
-
-    };
-
-    const onEditDesc= (v: string, key: Key)=> {
-        const newExperiences= currentValues.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= exp.descriptions.map(desc=>
-                desc.key=== key?
-                {...desc, mission: v}
-                : desc
-            );
-            return {...exp, descriptions: descList};
-        })
-        setter["experiences"](newExperiences);
-        const newValidationResults= {...validationResults};
-        newValidationResults.experiences= newValidationResults.experiences?.map(exp=> {
-            if (exp.key!== value.key) return exp;
-            const descList= exp.descriptions.filter(desc=> desc.key!== key);
-            return {...exp, descriptions: descList};
-        });
-        validationSetter(newValidationResults);
-
-    };
-    
-    const [dates, setDates]= useState<{start: DateValue|null, end: DateValue|null}>({
-        start: value.startDate? parseDate(value.startDate): null,
-        end : value.endDate? parseDate(value.endDate): null
-    });
-    const onStartDateChange= (v: DateValue|null)=> {
+    const [dates, setDates]= useState<{start: DateValue|null, end: DateValue|null}>(()=> ({
+        start: savedStartDate ? parseDate(savedStartDate): null,
+        end: savedEndDate ? parseDate(savedEndDate): null,
+    }));
+    const onStartDateChange= useCallback((v: DateValue|null)=> {
         setDates((d)=> ({...d, start: v}));
-        expChangeGeneric(v?.toString()|| "", "startDate");
-    };
-    const onEndDateChange= (v: DateValue|null)=> {
+        updateItem((item)=> ({...item, startDate: v?.toString()|| ""}));
+    }, [updateItem]);
+    const onEndDateChange= useCallback((v: DateValue|null)=> {
         setDates((d)=> ({...d, end: v}));
-        expChangeGeneric(v?.toString()|| "", "endDate");
-    };
+        updateItem((item)=> ({...item, endDate: v?.toString()|| ""}));
+    }, [updateItem]);
 
     return <div className={formStyles.itemBody}>
         <div className={formStyles.itemHeader}>
             <Input
                 label="Position or Job Title"
-                value={value.positionName}
+                value={positionName}
                 placeholder="Job title"
                 onChange={onJobChange}
                 className={"min-w-0 grow w-full"}
 
-                isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.valid===false}
-                hint={validationResults.experiences?.find(s=> s.key===value.key)?.positionName?.message || undefined}
+                isInvalid={result?.positionName?.valid===false}
+                hint={result?.positionName?.message || undefined}
             />
-            <DeleteButton onClick={deleteThisExperience} />
+            <DeleteButton onClick={deleteItem} />
         </div>
-        <Input label="Company Name" value={value.companyName} placeholder="Company name" onChange={onCompanyChange} className={"grow w-full"}/>
+        <Input label="Company Name" value={companyName} placeholder="Company name" onChange={onCompanyChange} className={"grow w-full"}/>
         <div className={formStyles.fieldRow}>
             <Input
                 label="City"
-                value={value.location.city}
+                value={city}
                 placeholder="City"
                 onChange={onCityChange}
                 className={"grow w-full"}
 
-                isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.location?.city?.valid===false}
-                hint={validationResults.experiences?.find(s=> s.key===value.key)?.location?.city?.message || undefined}
+                isInvalid={result?.location?.city?.valid===false}
+                hint={result?.location?.city?.message || undefined}
             />
             <Input
                 label="Country"
-                value={value.location.country}
+                value={country}
                 placeholder="Country"
                 onChange={onCountryChange}
                 className={"grow w-full"}
 
-                isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.location?.country?.valid===false}
-                hint={validationResults.experiences?.find(s=> s.key===value.key)?.location?.country?.message || undefined}
+                isInvalid={result?.location?.country?.valid===false}
+                hint={result?.location?.country?.message || undefined}
             />
         </div>
         <div className={formStyles.actionRow}>
@@ -250,15 +161,15 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                     value={dates.start}
                     onChange={onStartDateChange}
 
-                    isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.startDate?.valid===false}
+                    isInvalid={result?.startDate?.valid===false}
                 />
             </LabelAndField>
             <div className="flex h-10 w-full items-center">
-                <Checkbox label="Current Position" isSelected={value.isCurrent} onChange={onIsCurrentChange} />
+                <Checkbox label="Current Position" isSelected={isCurrent} onChange={onIsCurrentChange} />
             </div>
         </div>
         {
-            !value.isCurrent &&
+            !isCurrent &&
             <LabelAndField label="End Date" identifier="enddate">
                 <DatePicker
                     size="md"
@@ -266,32 +177,59 @@ const SingleExperienceForm= ({value, setter, currentValues}: {
                     value={dates.end}
                     onChange={onEndDateChange}
 
-                    isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.endDate?.valid===false}
+                    isInvalid={result?.endDate?.valid===false}
                 />
             </LabelAndField>
         }
         <LabelAndField label="Missions" identifier="missions" >
             <div className={formStyles.nestedList}>
                 {
-                    value.descriptions.map(desc=>
-                        <div className={formStyles.fieldWithAction} key={desc.key}>
-                            <Input
-                                value={desc.mission}
-                                onChange={(v: string)=> {onEditDesc(v, desc.key)}}
-                                className={"grow w-full"}
-                                placeholder="Add a description"
-
-                                isInvalid={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid===false}
-                                hint={validationResults.experiences?.find(s=> s.key===value.key)?.descriptions.find(d=> d.key===desc.key)?.mission.valid || undefined}
-                            />
-                            <DeleteButton onClick={()=>{deleteDesc(desc.key)}} />
-                        </div>
+                    descriptionKeys.map((descKey)=>
+                        <SingleExperienceDescription key={descKey} itemKey={itemKey} descKey={descKey} />
                     )
                 }
                 <AddButton variant="inline" onClick={addDesc}>Add Description</AddButton>
             </div>
         </LabelAndField>
     </div>;
-};
+});
+
+const SingleExperienceDescription= memo(function SingleExperienceDescription({itemKey, descKey}: {itemKey: string, descKey: string}) {
+    const {validationResults}= useValidationResultsContext();
+    const mission= useListItemField("experiences", itemKey, (item)=>
+        item.descriptions.find((description)=> description.key===descKey)?.mission ?? ""
+    );
+    const {updateItem}= useListItemActions("experiences", itemKey);
+    const result= validationResults.experiences?.find(s=> s.key===itemKey)?.descriptions.find(d=> d.key===descKey);
+
+    const onMissionChange= useCallback((v: string)=> {
+        updateItem((item)=> ({
+            ...item,
+            descriptions: item.descriptions.map((description)=>
+                description.key===descKey ? {...description, mission: v} : description
+            ),
+        }));
+    }, [updateItem, descKey]);
+
+    const onDelete= useCallback(()=> {
+        updateItem((item)=> ({
+            ...item,
+            descriptions: item.descriptions.filter((description)=> description.key!==descKey),
+        }));
+    }, [updateItem, descKey]);
+
+    return <div className={formStyles.fieldWithAction}>
+        <Input
+            value={mission}
+            onChange={onMissionChange}
+            className={"grow w-full"}
+            placeholder="Add a description"
+
+            isInvalid={result?.mission.valid===false}
+            hint={result?.mission.message || undefined}
+        />
+        <DeleteButton onClick={onDelete} />
+    </div>;
+});
 
 export default ExperienceForm;

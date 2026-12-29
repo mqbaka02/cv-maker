@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useMemo, useState } from "react"
+import { createContext, memo, useCallback, useContext, useMemo, useState } from "react"
 import * as BasePhoneInput from "react-phone-number-input"
 import flags from "react-phone-number-input/flags"
 
@@ -57,9 +57,17 @@ function PhoneInput({
   ...props
 }: PhoneInputProps) {
   const phoneInputSize= variant || "default"
+  const contextValue= useMemo(()=> ({
+    variant: phoneInputSize,
+    popupClassName,
+    scrollAreaClassName,
+  }), [phoneInputSize, popupClassName, scrollAreaClassName])
+  const handleChange= useCallback((value: BasePhoneInput.Value)=> {
+    onChange?.(value || ("" as BasePhoneInput.Value))
+  }, [onChange])
   return (
     <PhoneInputContext.Provider
-      value={{ variant: phoneInputSize, popupClassName, scrollAreaClassName }}
+      value={contextValue}
     >
       <BasePhoneInput.default
         className={cn(
@@ -73,7 +81,7 @@ function PhoneInput({
         inputComponent={InputComponent}
         smartCaret={false}
         value={value || undefined}
-        onChange={(value)=> onChange?.(value || ("" as BasePhoneInput.Value))}
+        onChange={handleChange}
         {...props}
       />
     </PhoneInputContext.Provider>
@@ -110,7 +118,7 @@ type CountrySelectProps= {
   onChange: (country: BasePhoneInput.Country)=> void
 }
 
-function CountrySelect({
+const CountrySelect= memo(function CountrySelect({
   disabled,
   value: selectedCountry,
   options: countryList,
@@ -118,19 +126,23 @@ function CountrySelect({
 }: CountrySelectProps) {
   const { variant, popupClassName }= useContext(PhoneInputContext)
   const [searchValue, setSearchValue]= useState("")
+  const [open, setOpen]= useState(false)
 
   // Only countries with a code render as rows (the library's "International"
   // option has none), so the rows, the empty state and the list's guard below
-  // count the same entries.
+  // count the same entries. Build the list only while the popup is open.
   const filteredCountries= useMemo(()=> {
+    if (!open) return []
     const query= searchValue.toLowerCase()
     return countryList.filter(
       ({ value, label })=> value && label.toLowerCase().includes(query)
     )
-  }, [countryList, searchValue])
+  }, [open, countryList, searchValue])
 
   return (
     <Combobox
+      open={open}
+      onOpenChange={setOpen}
       items={filteredCountries}
       value={selectedCountry || ""}
       onValueChange={(country: BasePhoneInput.Country | null)=> {
@@ -212,7 +224,7 @@ function CountrySelect({
       </ComboboxContent>
     </Combobox>
   )
-}
+})
 
 function FlagComponent({ country, countryName }: BasePhoneInput.FlagProps) {
   const Flag= flags[country]

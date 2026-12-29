@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import "pdfjs-dist/web/pdf_viewer.css"; // text layer styles
 import "./pdf-viewer.css";
@@ -89,7 +89,7 @@ function deriveFileName(src: string) {
     return "document.pdf";
 }
 
-export default function CustomPDFViewer({ src, className, fileName, height= "100vh", versionParam= "v", documentId }: PDFViewerProps) {
+function CustomPDFViewer({ src, className, fileName, height= "100vh", versionParam= "v", documentId }: PDFViewerProps) {
     const saved= documentId ? savedViewStates.get(documentId) : undefined;
 
     const rootRef= useRef<HTMLDivElement>(null);
@@ -697,3 +697,5 @@ export default function CustomPDFViewer({ src, className, fileName, height= "100
         </div>
     );
 }
+
+export default memo(CustomPDFViewer);
