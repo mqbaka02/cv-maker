@@ -30,8 +30,9 @@ export async function cleanUpWorkspaces () {
         (await convex.query(api.sessions.getActiveIds, {secret: secret})).map(el=> el.tokenHash)
     );
 
+    console.log("CLEANING WORKSPACES, ACTIVE IDs: ", activeHashedSessionTokens);
+    
     // Call cleanup API
-
     const response= await fetch(`${process.env.COMPILE_API_ROUTE}/clean-up`, {
         method: "POST",
         headers: {
