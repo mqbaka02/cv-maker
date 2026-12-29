@@ -56,13 +56,14 @@ const EditorHeader= ({valuesBundle, resumeId}: {
     const {refreshPDF}= usePdfVersionContext();
     const {values,}= valuesBundle;
     const [hasUnsavedChanges, setHasUnsavedChanges]= useState<boolean>(false);
-    const savedValuesRef= useRef<string>(JSON.stringify(values));
+    // const savedValuesRef= useRef<string>(JSON.stringify(values));
     const saveValuesRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
     const compileRef= useRef<(nextTemplateId?: templateIdType)=> void>(()=> {});
 
     useEffect(()=> {
-        const current= JSON.stringify(values);
-        if (current !== savedValuesRef.current)
+        // const current= JSON.stringify(values);
+        // if (current !== savedValuesRef.current)
+        if (!hasUnsavedChanges)
             setHasUnsavedChanges(true);
     }, [values]);
 
@@ -131,7 +132,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                     type: "success",
                     duration: 5_000,
                 });
-                savedValuesRef.current = JSON.stringify(values);
+                // savedValuesRef.current = JSON.stringify(values);
                 setHasUnsavedChanges(false);
             })
             .catch((error)=> {
@@ -282,7 +283,7 @@ const EditorHeader= ({valuesBundle, resumeId}: {
                         variant="tertiary"
                     />
                     <ResponsiveButton
-                        label="Download Latex files"
+                        label="Get LaTeX files"
                         onClick={()=> downloadLatex()}
                         loading={downloading}
                         icon={<TEXicon addCLSname="w-6 h-6"  />}

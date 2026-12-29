@@ -9,4 +9,10 @@ crons.daily(
     internal.sessions.deleteExpiredSessions,
 );
 
+crons.daily(
+    "delete expired public sessions",
+    { hourUTC: 2, },
+    internal.publicSessions.deleteExpiredPublicSessions,
+);
+
 export default crons;
