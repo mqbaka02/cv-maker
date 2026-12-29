@@ -7,7 +7,7 @@ type floatingPdfStatusType= {
     setOn: React.Dispatch<SetStateAction<boolean>>,
 };
 
-export const FloatingPdfStatusContext= createContext<floatingPdfStatusType|null>(null);
+const FloatingPdfStatusContext= createContext<floatingPdfStatusType|null>(null);
 
 export default function useFloatingPdfContext () {
     const context= useContext(FloatingPdfStatusContext);

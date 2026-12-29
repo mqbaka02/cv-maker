@@ -19,7 +19,6 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "convex": "^1.51.1",
-    "input-otp": "^1.5.0",
     "jose": "^6.3.1",
     "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.78.0",
@@ -38,7 +37,6 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/bcrypt": "^6.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
