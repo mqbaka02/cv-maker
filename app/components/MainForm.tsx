@@ -3,7 +3,6 @@
 import "@/app/styles.css";
 import { templateIdType } from "@/app/types/templates";
 import { saveAndCompileRemote } from "@/latex_commands/save";
-import { Tabs } from "@/untitledui/application/tabs/tabs";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ArrowRightEndOnRectangleIcon, UserPlusIcon } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
@@ -17,16 +16,9 @@ import { useValidationResultsContext } from "../context/useValidationResults";
 import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import validateValues from "../validation/molecules";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
-import BasicInfoForm from "./subforms/BasicInfoForm";
-import EducationForm from "./subforms/EducationForm";
-import ExperienceForm from "./subforms/ExperienceForm";
-import LangForm from "./subforms/LangForm";
-import OthersForm from "./subforms/OthersForm";
-import PortfolioForm from "./subforms/PortfolioForm";
-import ReferencesForm from "./subforms/ReferencesForm";
-import SkillsForm from "./subforms/SkillsForm";
-import { initialValues, TabLabel, tabs, TabType } from "./Tabs";
-import TabSwitcher from "./tabs/TabSwitcher";
+import { FORM_COMPONENTS } from "./subforms/formTabs";
+import { initialValues } from "./Tabs";
+import TabBar from "./tabs/TabBar";
 import AppIcon from "./ui/AppIcon";
 import CompileButton from "./ui/CompileButton";
 import HeaderMenu from "./ui/HeaderMenu";
@@ -180,6 +172,7 @@ export default function MainForm() {
     }, []);
 
     const [selectedTabKey, setSelectedTabKey]= useState<Key>("thing1");
+    const ActiveForm= FORM_COMPONENTS[String(selectedTabKey)];
     const {setOn}= useFloatingPdfContext();
     const displayDocument= ()=> {
         setOn(true);
@@ -232,33 +225,12 @@ export default function MainForm() {
                     </div>
                 </div>
                 
-                <Tabs selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} className={"overflow-parent grow-0"}>
-                    <Tabs.List type="button-border" items={tabs} className={"w-full overflow-x-auto overflow-indicator"}>
-                        {
-                            (tab)=> <Tabs.Item id={tab.id}>
-                                {
-                                ({isSelected})=> 
-                                    <TabLabel text={(tab as unknown as TabType).text} icon={(tab as unknown as TabType).icon} isActive={isSelected} />
-                                }
-                            </Tabs.Item>
-                        }
-                    </Tabs.List>
-                </Tabs>
+                <TabBar selectedKey={selectedTabKey} onSelectionChange={setSelectedTabKey} />
             </div>
             <div className="h-full overflow-y-auto pb-8">
-                <TabSwitcher
-                    activeKey={selectedTabKey}
-                    tabContents={[
-                        {element: <BasicInfoForm />, key:"thing1"},
-                        {element: <SkillsForm />, key:"thing3"},
-                        {element: <ExperienceForm />, key:"thing2"},
-                        {element: <EducationForm />, key:"thing4"},
-                        {element: <LangForm />, key:"thing5"},
-                        {element: <PortfolioForm />, key:"thing6"},
-                        {element: <ReferencesForm />, key:"thing7"},
-                        {element: <OthersForm />, key:"thing8"},
-                    ]}
-                />
+                <div className="w-full tab-fade-in" key={String(selectedTabKey)}>
+                    {ActiveForm && <ActiveForm />}
+                </div>
             </div>
         </SigninModalContextProvider>
         </SignupModalContextProvider>
