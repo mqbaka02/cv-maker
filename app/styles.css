@@ -20,13 +20,13 @@ html.dark-mode {
 }
 
 .tab-fade-in {
-    animation: tab-fade-in 200ms ease-out both;
+    animation: tab-fade-in 300ms ease-out both;
 }
 
 @keyframes tab-fade-in {
     from {
         opacity: 0;
-        transform: translateY(4px);
+        transform: translateY(15px);
     }
     to {
         opacity: 1;
