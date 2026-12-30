@@ -31,7 +31,7 @@ const getReadableTextColor= (color: string): string=> {
     return luminance > 0.6 ? "#16181d" : "#ffffff";
 };
 
-export default function ResponsiveButton ({icon, label, onClick, loading= false, variant= "primary", color, textColor, hoverColor}: {
+export default function ResponsiveButton ({icon, label, onClick, loading= false, variant= "primary", color, textColor, hoverColor, responsive= true,}: {
     label: string,
     icon: ReactNode,
     onClick: ()=> void,
@@ -43,6 +43,7 @@ export default function ResponsiveButton ({icon, label, onClick, loading= false,
     textColor?: string,
     /** Custom hover background color. Used with `color`. Defaults to `color`. */
     hoverColor?: string,
+    responsive?: boolean,
 }) {
     const colorCls= color
         ? "bg-[var(--btn-bg)] text-[var(--btn-fg)] hover:bg-[var(--btn-hover-bg)]"
@@ -57,6 +58,25 @@ export default function ResponsiveButton ({icon, label, onClick, loading= false,
     const accentButtonCls= `relative transition-colors duration-300 disabled:opacity-100! ${colorCls}`;
     const contentCls= `flex items-center gap-1 transition-opacity duration-300 ${loading ? "opacity-0" : "opacity-100"}`;
     const loaderCls= `pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${loading ? "opacity-100" : "opacity-0"}`;
+
+    if (!responsive){
+        return <div className="block">
+            <Button
+                onClick={onClick}
+                isDisabled={loading}
+                className={accentButtonCls}
+                style={customStyle}
+            >
+                <span className={contentCls}>
+                    {icon}
+                    {label}
+                </span>
+                <span className={loaderCls} aria-hidden="true">
+                    <LoadingIcon addCLSname="h-5 w-5 animate-spin" />
+                </span>
+            </Button>
+        </div>
+    }
 
     return <>
         <div className="@xl:block hidden">

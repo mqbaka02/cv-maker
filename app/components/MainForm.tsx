@@ -186,6 +186,15 @@ export default function MainForm() {
                     <AppIcon />
                     <div className="flex gap-2 items-center ml-auto">
                         <div className="flex gap-2 items-center">
+                            <div className="@2xl:flex hidden gap-2 items-center">
+                                <ResponsiveButton
+                                    label="Save"
+                                    onClick={()=> saveValues()}
+                                    loading={saving}
+                                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                                    variant="tertiary"
+                                />
+                            </div>
                             <CompileButton
                                 label="Compile"
                                 onClick={()=> compile()}
@@ -194,20 +203,12 @@ export default function MainForm() {
                                 templateId={templateId}
                                 onTemplateSelect={changeTemplate}
                             />
-                            <div className="@2xl:flex hidden gap-2 items-center">
-                                <ResponsiveButton
-                                    label="Save"
-                                    onClick={()=> saveValues()}
-                                    loading={saving}
-                                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
-                                />
-                            </div>
                             <HeaderMenu
                                 label="Actions"
                                 triggerCls="inline-flex @2xl:hidden"
                                 loading={saving || compiling}
                                 items={[
-                                    { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "primary", onSelect: ()=> saveValues() },
+                                    { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
                                 ]}
                             >
                                 <ThemeToggle />
@@ -237,7 +238,7 @@ export default function MainForm() {
     </div></FormStoreProvider>;
 };
 
-const AccountButtons= ()=> {
+const AccountButtons= ({responsive= false}: {responsive?: boolean})=> {
     const signUpContext= useSignupModalContext();
     const signInContext= useSigninModalContext();
     const openSignUpModal= ()=> {
@@ -251,11 +252,14 @@ const AccountButtons= ()=> {
             label="Sign In"
             onClick={openSignInModal}
             icon={<ArrowRightEndOnRectangleIcon className="w-6 h-6" />}
+            responsive={responsive}
+            variant="tertiary"
         />
         <ResponsiveButton
             label="Sign Up"
             onClick={openSignUpModal}
             icon={<UserPlusIcon className="w-6 h-6" />}
+            responsive={responsive}
         />
     </div>;
 };
