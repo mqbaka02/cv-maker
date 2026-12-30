@@ -147,7 +147,7 @@ export default function BreveModal() {
                 </ul>
             </div>
 
-            <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 bg-app-background p-6 sm:p-10 md:border-l md:border-t-0">
+            <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 bg-app-background p-6 sm:p-10 md:border-l md:border-t-0 grow">
                 {view=== "choice" &&
                     <>
                         <p className="pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">

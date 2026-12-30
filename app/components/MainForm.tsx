@@ -8,18 +8,17 @@ import { ArrowRightEndOnRectangleIcon, UserPlusIcon } from "@heroicons/react/24/
 import { useEffect, useRef, useState } from "react";
 import { Key } from "react-aria-components";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
+import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import { useNotifications } from "../context/useNotificationContext";
 import { usePdfVersionContext } from "../context/usePdfVersionContext";
 import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
 import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import { useValidationResultsContext } from "../context/useValidationResults";
-import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import validateValues from "../validation/molecules";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
 import { FORM_COMPONENTS } from "./subforms/formTabs";
 import { initialValues } from "./Tabs";
 import TabBar from "./tabs/TabBar";
-import BreveModal from "./BreveModal";
 import AppIcon from "./ui/AppIcon";
 import CompileButton from "./ui/CompileButton";
 import HeaderMenu from "./ui/HeaderMenu";
@@ -234,7 +233,6 @@ export default function MainForm() {
                     {ActiveForm && <ActiveForm />}
                 </div>
             </div>
-            <BreveModal />
         </SigninModalContextProvider>
         </SignupModalContextProvider>
     </div></FormStoreProvider>;

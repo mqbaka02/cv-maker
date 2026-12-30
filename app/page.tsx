@@ -6,6 +6,7 @@ import PdfComponent from "./components/pdf/PdfComponent";
 import useAuthContext from "./context/useAuthContext";
 import { PDFVersionProvider } from "./context/usePdfVersionContext";
 import { ValidationResultsProvider } from "./context/useValidationResults";
+import BreveModal from "./components/BreveModal";
 
 export default function Home() {
   
@@ -17,6 +18,7 @@ export default function Home() {
     <div className="h-full w-full min-h-[100dvh] flex items-center justify-center">
       <main className="w-full flex flex-col gap-0">
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-2 h-[100dvh] relative overflow-hidden">
+          <BreveModal />
           <PDFVersionProvider>
             <ValidationResultsProvider>
               <MainForm />
