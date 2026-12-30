@@ -10,7 +10,7 @@ import {
     UserPlusIcon,
     XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Input } from "@/untitledui/base/input/input";
 import { loginAction, registerAction } from "../actions/auth";
 import { LoadingIcon } from "./icons";
@@ -24,7 +24,7 @@ type AuthFormVariant= "modal" | "inline";
 type AuthFormProps= {
     /** "modal" keeps the compact dialog buttons. "inline" uses the welcome modal button style. */
     variant?: AuthFormVariant;
-    /** Called when the submit starts. */
+    /** Called when the submit succeeds. */
     onDone?: ()=> void;
     /** Used with the "modal" variant. */
     onCancel?: ()=> void;
@@ -56,6 +56,15 @@ function SubmitButton ({variant, loading, label, icon}: {
 export function SignInForm({variant= "modal", onDone, onCancel}: AuthFormProps) {
     const [passwordError, setPasswordError]= useState<string|null>(null);
     const [state, formAction, isPending]= useActionState(loginAction, {});
+    const submitted= useRef(false);
+
+    useEffect(()=> {
+        if (!submitted.current || isPending)
+            return;
+        submitted.current= false;
+        if (!state.error)
+            onDone?.();
+    }, [state, isPending, onDone]);
 
     const handleSubmit= (event: React.SubmitEvent<HTMLFormElement>)=> {
         event.preventDefault();
@@ -69,9 +78,9 @@ export function SignInForm({variant= "modal", onDone, onCancel}: AuthFormProps) 
             return;
         }
 
+        submitted.current= true;
         startTransition(()=> {
             formAction(formData);
-            onDone?.();
         });
     };
 
@@ -125,6 +134,15 @@ export function SignInForm({variant= "modal", onDone, onCancel}: AuthFormProps) 
 export function SignUpForm({variant= "modal", onDone, onCancel}: AuthFormProps) {
     const [passwordError, setPasswordError]= useState<string|null>(null);
     const [state, formAction, isPending]= useActionState(registerAction, {});
+    const submitted= useRef(false);
+
+    useEffect(()=> {
+        if (!submitted.current || isPending)
+            return;
+        submitted.current= false;
+        if (!state.error)
+            onDone?.();
+    }, [state, isPending, onDone]);
 
     const handleSubmit= (event: React.SubmitEvent<HTMLFormElement>)=> {
         event.preventDefault();
@@ -139,9 +157,9 @@ export function SignUpForm({variant= "modal", onDone, onCancel}: AuthFormProps) 
             return;
         }
 
+        submitted.current= true;
         startTransition(()=> {
             formAction(formData);
-            onDone?.();
         });
     };
 

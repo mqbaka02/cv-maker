@@ -54,8 +54,6 @@ export default function BreveModal() {
                 dialog.classList.add("breve-no-anim");
             dialog.showModal();
             document.documentElement.classList.remove("breve-pending");
-            if (shownBeforeHydration)
-                requestAnimationFrame(()=> dialog.classList.remove("breve-no-anim"));
             startButtonRef.current?.focus();
         }
         if (!open && dialog.open)
@@ -104,18 +102,14 @@ export default function BreveModal() {
             close();
     };
 
-    const dialogWidthCls= view=== "choice"
-        ? "max-w-4xl"
-        : "max-w-4xl md:max-w-5xl";
-
     return <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
         onClose={onDialogClose}
         onClick={onDialogClick}
-        className={`breve-dialog m-auto w-[92%] ${dialogWidthCls} overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl`}
+        className="breve-dialog m-auto w-[92%] max-w-4xl md:max-w-6xl overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl"
     >
-        <div className="breve-grid relative grid max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
+        <div className="breve-grid relative grid h-[min(90dvh,52rem)] max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
             <button
                 type="button"
                 aria-label="Close"

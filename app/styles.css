@@ -47,8 +47,6 @@ html.breve-pending dialog.breve-dialog:not([open]) {
     inset: 0;
     margin: auto;
     z-index: 2147483647;
-    height: fit-content;
-    max-height: 90dvh;
 }
 
 html.breve-pending dialog.breve-dialog:not([open])::before {
@@ -61,17 +59,17 @@ html.breve-pending dialog.breve-dialog:not([open])::before {
     backdrop-filter: blur(1.5rem);
 }
 
-.breve-dialog.breve-no-anim,
-.breve-dialog.breve-no-anim::backdrop {
-    animation: none;
-}
-
 .breve-dialog[open] {
     animation: breve-dialog-in 220ms ease-out both;
 }
 
 .breve-dialog::backdrop {
     animation: breve-backdrop-in 220ms ease-out both;
+}
+
+dialog.breve-dialog.breve-no-anim,
+dialog.breve-dialog.breve-no-anim::backdrop {
+    animation: none;
 }
 
 @keyframes breve-dialog-in {
@@ -116,8 +114,15 @@ html.breve-pending dialog.breve-dialog:not([open])::before {
 
     html.breve-pending dialog.breve-dialog .breve-grid,
     dialog.breve-dialog[open] .breve-grid {
+        display: flex;
+        flex-direction: column;
         height: 100dvh;
         max-height: 100dvh;
+    }
+
+    html.breve-pending dialog.breve-dialog .breve-grid > *,
+    dialog.breve-dialog[open] .breve-grid > * {
+        flex-shrink: 0;
     }
 }
 

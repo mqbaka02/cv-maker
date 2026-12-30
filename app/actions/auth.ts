@@ -54,7 +54,9 @@ export async function loginAction (
         return  {error: "Identifier or password missing"};
 
     try {
-        await logUserIn(identifier, password);
+        const result= await logUserIn(identifier, password);
+        if (result?.error)
+            return {error: result.error};
 
         return {};
 
@@ -87,7 +89,9 @@ export async function registerAction(
             lastname,
         });
 
-        await logUserIn(username, password);
+        const result= await logUserIn(username, password);
+        if (result?.error)
+            return {error: result.error};
         return {};
 
     } catch (error) {
