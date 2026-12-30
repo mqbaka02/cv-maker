@@ -19,6 +19,7 @@ import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
 import { FORM_COMPONENTS } from "./subforms/formTabs";
 import { initialValues } from "./Tabs";
 import TabBar from "./tabs/TabBar";
+import BreveModal from "./BreveModal";
 import AppIcon from "./ui/AppIcon";
 import CompileButton from "./ui/CompileButton";
 import HeaderMenu from "./ui/HeaderMenu";
@@ -233,6 +234,7 @@ export default function MainForm() {
                     {ActiveForm && <ActiveForm />}
                 </div>
             </div>
+            <BreveModal />
         </SigninModalContextProvider>
         </SignupModalContextProvider>
     </div></FormStoreProvider>;
