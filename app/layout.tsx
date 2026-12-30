@@ -31,9 +31,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);var c=document.documentElement.classList;c.toggle('dark',d);c.toggle('dark-mode',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`,
-          }}
+            dangerouslySetInnerHTML={{
+                __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);var c=document.documentElement.classList;c.toggle('dark',d);c.toggle('dark-mode',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`,
+            }}
+        />
+        <script
+            dangerouslySetInnerHTML={{
+                __html: `(function(){try{if(localStorage.getItem('lcm-breve-seen')!=='1')document.documentElement.classList.add('breve-pending');}catch(e){document.documentElement.classList.add('breve-pending');}})();`,
+            }}
         />
       </head>
       <body className="min-h-full flex flex-col relative">

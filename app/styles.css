@@ -40,6 +40,32 @@ html.dark-mode {
     }
 }
 
+/* Show the welcome dialog on first paint, before React hydrates. */
+html.breve-pending dialog.breve-dialog:not([open]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 2147483647;
+    height: fit-content;
+    max-height: 90dvh;
+}
+
+html.breve-pending dialog.breve-dialog:not([open])::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--app-overlay-50);
+    -webkit-backdrop-filter: blur(1.5rem);
+    backdrop-filter: blur(1.5rem);
+}
+
+.breve-dialog.breve-no-anim,
+.breve-dialog.breve-no-anim::backdrop {
+    animation: none;
+}
+
 .breve-dialog[open] {
     animation: breve-dialog-in 220ms ease-out both;
 }
@@ -72,6 +98,26 @@ html.dark-mode {
     .breve-dialog[open],
     .breve-dialog::backdrop {
         animation: none;
+    }
+}
+
+/* Below 425px, the welcome dialog fills the whole screen. */
+@media (max-width: 26.5625rem) {
+    html.breve-pending dialog.breve-dialog:not([open]),
+    dialog.breve-dialog[open] {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    html.breve-pending dialog.breve-dialog .breve-grid,
+    dialog.breve-dialog[open] .breve-grid {
+        height: 100dvh;
+        max-height: 100dvh;
     }
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+    ArrowLeftIcon,
     ArrowRightEndOnRectangleIcon,
     ArrowRightIcon,
     CheckIcon,
@@ -9,20 +10,24 @@ import {
 } from "@heroicons/react/24/outline";
 import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import useSigninModalContext from "../context/useSignInModalContext";
-import useSignupModalContext from "../context/useSignUpModalContext";
+import { SignInForm, SignUpForm } from "./AuthForms";
 import { buttonVariantCls } from "./ui/ReponsiveButton";
 
 const STORAGE_KEY= "lcm-breve-seen";
 const focusCls= "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text";
 
+type BreveView= "choice" | "signin" | "signup";
+
 export default function BreveModal() {
     const dialogRef= useRef<HTMLDialogElement>(null);
     const startButtonRef= useRef<HTMLButtonElement>(null);
+    const signInButtonRef= useRef<HTMLButtonElement>(null);
+    const signUpButtonRef= useRef<HTMLButtonElement>(null);
+    const backButtonRef= useRef<HTMLButtonElement>(null);
     const titleId= useId();
     const [open, setOpen]= useState(false);
-    const signInContext= useSigninModalContext();
-    const signUpContext= useSignupModalContext();
+    const [view, setView]= useState<BreveView>("choice");
+    const previousView= useRef<BreveView>(view);
 
     useEffect(()=> {
         let seen= false;
@@ -33,6 +38,8 @@ export default function BreveModal() {
         }
         if (!seen)
             setOpen(true);
+        else
+            document.documentElement.classList.remove("breve-pending");
     }, []);
 
     useEffect(()=> {
@@ -40,12 +47,34 @@ export default function BreveModal() {
         if (!dialog)
             return;
         if (open && !dialog.open) {
+            // The inline script in the layout showed the dialog on first paint.
+            // Keep it still while it becomes a real modal, so it does not animate twice.
+            const shownBeforeHydration= document.documentElement.classList.contains("breve-pending");
+            if (shownBeforeHydration)
+                dialog.classList.add("breve-no-anim");
             dialog.showModal();
+            document.documentElement.classList.remove("breve-pending");
+            if (shownBeforeHydration)
+                requestAnimationFrame(()=> dialog.classList.remove("breve-no-anim"));
             startButtonRef.current?.focus();
         }
         if (!open && dialog.open)
             dialog.close();
     }, [open]);
+
+    useEffect(()=> {
+        const previous= previousView.current;
+        previousView.current= view;
+        if (previous=== view)
+            return;
+        if (view!== "choice") {
+            backButtonRef.current?.focus();
+        } else if (previous=== "signin") {
+            signInButtonRef.current?.focus();
+        } else if (previous=== "signup") {
+            signUpButtonRef.current?.focus();
+        }
+    }, [view]);
 
     const markSeen= ()=> {
         try {
@@ -53,6 +82,7 @@ export default function BreveModal() {
         } catch {
             // Ignore storage errors. The modal just shows again on the next load.
         }
+        document.documentElement.classList.remove("breve-pending");
     };
 
     const close= ()=> {
@@ -74,24 +104,18 @@ export default function BreveModal() {
             close();
     };
 
-    const openSignIn= ()=> {
-        close();
-        signInContext.setOpen(true);
-    };
-
-    const openSignUp= ()=> {
-        close();
-        signUpContext.setOpen(true);
-    };
+    const dialogWidthCls= view=== "choice"
+        ? "max-w-4xl"
+        : "max-w-4xl md:max-w-5xl";
 
     return <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
         onClose={onDialogClose}
         onClick={onDialogClick}
-        className="breve-dialog m-auto w-[92%] max-w-4xl overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl"
+        className={`breve-dialog m-auto w-[92%] ${dialogWidthCls} overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl`}
     >
-        <div className="relative grid max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
+        <div className="breve-grid relative grid max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
             <button
                 type="button"
                 aria-label="Close"
@@ -105,13 +129,13 @@ export default function BreveModal() {
                 <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-app-accent/20 blur-3xl" aria-hidden="true" />
                 <div className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
                     <span className="h-2 w-2 rounded-full bg-app-accent" aria-hidden="true" />
-                    LCM · LaTeX CV Maker
+                    Breve · LaTeX CV Maker
                 </div>
                 <h2 id={titleId} className="relative text-display-sm font-semibold tracking-tight text-balance sm:text-display-md">
                     Build a polished resume in minutes.
                 </h2>
                 <p className="relative max-w-md text-md text-app-text-60">
-                    LCM turns a simple form into a clean LaTeX resume and PDF. Write your details once and preview the result as you go. No LaTeX code. No setup.
+                    Breve turns a simple form into a clean LaTeX resume and an ATS-friendly PDF. Write your details once and get a resume that is ready to send. No LaTeX code. No setup.
                 </p>
                 <ul className="relative flex flex-col gap-2 text-sm text-app-text-80">
                     <li className="flex items-center gap-2">
@@ -120,7 +144,7 @@ export default function BreveModal() {
                     </li>
                     <li className="flex items-center gap-2">
                         <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
-                        Preview your PDF while you type.
+                        Get an ATS-friendly PDF ready to send.
                     </li>
                     <li className="flex items-center gap-2">
                         <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
@@ -129,38 +153,90 @@ export default function BreveModal() {
                 </ul>
             </div>
 
-            <div className="flex flex-col justify-center gap-3 border-t border-app-text-10 bg-app-background p-6 sm:p-10 md:border-l md:border-t-0">
-                <p className="pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
-                    What do you want to do?
-                </p>
-                <button
-                    ref={startButtonRef}
-                    type="button"
-                    onClick={close}
-                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300 ${buttonVariantCls.primary} ${focusCls}`}
-                >
-                    Start creating right away
-                    <ArrowRightIcon className="h-5 w-5" aria-hidden="true" />
-                </button>
-                <button
-                    type="button"
-                    onClick={openSignUp}
-                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300 ${buttonVariantCls.secondary} ${focusCls}`}
-                >
-                    <UserPlusIcon className="h-5 w-5" aria-hidden="true" />
-                    Sign Up
-                </button>
-                <button
-                    type="button"
-                    onClick={openSignIn}
-                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300 ${buttonVariantCls.tertiary} ${focusCls}`}
-                >
-                    <ArrowRightEndOnRectangleIcon className="h-5 w-5" aria-hidden="true" />
-                    Sign In
-                </button>
-                <p className="pt-1 text-center text-xs text-app-text-55">
-                    Sign in or sign up only if you want to save your resumes to your account.
-                </p>
+            <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 bg-app-background p-6 sm:p-10 md:border-l md:border-t-0">
+                {view=== "choice" &&
+                    <>
+                        <p className="pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
+                            What do you want to do?
+                        </p>
+                        <button
+                            ref={startButtonRef}
+                            type="button"
+                            onClick={close}
+                            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300 ${buttonVariantCls.primary} ${focusCls}`}
+                        >
+                            Start creating right away
+                            <ArrowRightIcon className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                        <button
+                            ref={signUpButtonRef}
+                            type="button"
+                            onClick={()=> setView("signup")}
+                            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300 ${buttonVariantCls.secondary} ${focusCls}`}
+                        >
+                            <UserPlusIcon className="h-5 w-5" aria-hidden="true" />
+                            Sign Up
+                        </button>
+                        <button
+                            ref={signInButtonRef}
+                            type="button"
+                            onClick={()=> setView("signin")}
+                            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300 ${buttonVariantCls.tertiary} ${focusCls}`}
+                        >
+                            <ArrowRightEndOnRectangleIcon className="h-5 w-5" aria-hidden="true" />
+                            Sign In
+                        </button>
+                        <p className="pt-1 text-center text-xs text-app-text-55">
+                            Create an account to save your resumes, manage them from your dashboard, and open them again on any device.
+                        </p>
+                    </>
+                }
+
+                {view=== "signin" &&
+                    <>
+                        <button
+                            ref={backButtonRef}
+                            type="button"
+                            onClick={()=> setView("choice")}
+                            className={`flex w-max cursor-pointer items-center gap-1.5 rounded-lg py-1 pr-2 text-sm font-medium text-app-text-60 transition-colors duration-300 hover:text-app-text ${focusCls}`}
+                        >
+                            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+                            Back
+                        </button>
+                        <div className="flex flex-col gap-1 pb-2">
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
+                                Welcome back
+                            </p>
+                            <h3 className="text-xl font-semibold tracking-tight">
+                                Sign in to your account
+                            </h3>
+                        </div>
+                        <SignInForm variant="inline" onDone={close} />
+                    </>
+                }
+
+                {view=== "signup" &&
+                    <>
+                        <button
+                            ref={backButtonRef}
+                            type="button"
+                            onClick={()=> setView("choice")}
+                            className={`flex w-max cursor-pointer items-center gap-1.5 rounded-lg py-1 pr-2 text-sm font-medium text-app-text-60 transition-colors duration-300 hover:text-app-text ${focusCls}`}
+                        >
+                            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+                            Back
+                        </button>
+                        <div className="flex flex-col gap-1 pb-2">
+                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
+                                Join Breve
+                            </p>
+                            <h3 className="text-xl font-semibold tracking-tight">
+                                Create your account
+                            </h3>
+                        </div>
+                        <SignUpForm variant="inline" onDone={close} />
+                    </>
+                }
             </div>
         </div>
     </dialog>;
