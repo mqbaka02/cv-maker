@@ -9,26 +9,23 @@ import {
     XMarkIcon,
 } from "@heroicons/react/24/outline";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { SignInForm, SignUpForm } from "./AuthForms";
 import { buttonVariantCls } from "./ui/ReponsiveButton";
 
-const STORAGE_KEY= "lcm-breve-seen";
+export const BREVE_STORAGE_KEY= "lcm-breve-seen";
 const focusCls= "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-text";
 
 type BreveView= "choice" | "signin" | "signup";
 
-export default function BreveModal() {
+export default function BreveModal({ onResolved }: { onResolved: () => void }) {
     const dialogRef= useRef<HTMLDialogElement>(null);
     const startButtonRef= useRef<HTMLButtonElement>(null);
     const signInButtonRef= useRef<HTMLButtonElement>(null);
     const signUpButtonRef= useRef<HTMLButtonElement>(null);
     const backButtonRef= useRef<HTMLButtonElement>(null);
     const titleId= useId();
-    const pathname= usePathname();
-    const previousPathname= useRef(pathname);
     const [open, setOpen]= useState(false);
     const [view, setView]= useState<BreveView>("choice");
     const previousView= useRef<BreveView>(view);
@@ -36,12 +33,15 @@ export default function BreveModal() {
     useEffect(()=> {
         let seen= false;
         try {
-            seen= window.localStorage.getItem(STORAGE_KEY)=== "1";
+            seen= window.localStorage.getItem(BREVE_STORAGE_KEY)=== "1";
         } catch {
             // Storage can be blocked by the browser. Show the modal in that case.
         }
-        if (!seen)
+        if (seen)
+            onResolved();
+        else
             setOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(()=> {
@@ -72,7 +72,7 @@ export default function BreveModal() {
 
     const markSeen= ()=> {
         try {
-            window.localStorage.setItem(STORAGE_KEY, "1");
+            window.localStorage.setItem(BREVE_STORAGE_KEY, "1");
         } catch {
             // Ignore storage errors. The modal just shows again on the next load.
         }
@@ -84,20 +84,13 @@ export default function BreveModal() {
         if (dialog?.open)
             dialog.close();
         setOpen(false);
+        onResolved();
     };
-
-    useEffect(()=> {
-        if (previousPathname.current=== pathname)
-            return;
-        previousPathname.current= pathname;
-        if (open)
-            close();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pathname]);
 
     const onDialogClose= ()=> {
         markSeen();
         setOpen(false);
+        onResolved();
     };
 
     const onDialogClick= (event: MouseEvent<HTMLDialogElement>)=> {
@@ -123,8 +116,8 @@ export default function BreveModal() {
                 <XMarkIcon className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="relative flex flex-col overflow-hidden">
-                <div className="relative aspect-[16/9] w-full shrink-0 md:aspect-[2/1]">
+            <div className="flex flex-1 flex-col justify-center gap-5 overflow-hidden px-6 py-8 sm:px-10 md:py-10">
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl md:aspect-[2/1]">
                     <Image
                         src="/breve-resume-templates.png"
                         alt="Printed resume templates laid out on a desk"
@@ -134,7 +127,7 @@ export default function BreveModal() {
                         className="object-cover"
                     />
                 </div>
-                <div className="flex flex-1 flex-col justify-center gap-5 px-6 py-8 sm:px-10 md:py-10">
+                <div className="flex flex-col gap-5">
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
                         <span className="h-2 w-2 rounded-full bg-app-accent" aria-hidden="true" />
                         Breve · LaTeX CV Maker

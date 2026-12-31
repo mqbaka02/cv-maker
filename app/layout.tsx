@@ -5,7 +5,7 @@ import "./globals.css";
 import "./styles.css";
 import Providers from "./components/Providers";
 import NotificationsHolder from "./components/NotificationsHolder";
-import HomeBreveModal from "./components/HomeBreveModal";
+import HomeWelcomeGate from "./components/HomeWelcomeGate";
 
 const geistSans= Geist({
   variable: "--font-geist-sans",
@@ -40,12 +40,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col relative">
-        <Providers>
-          <NotificationsHolder />
-          {children}
-        </Providers>
         <Suspense fallback={null}>
-          <HomeBreveModal />
+          <HomeWelcomeGate>
+            <Providers>
+              <NotificationsHolder />
+              {children}
+            </Providers>
+          </HomeWelcomeGate>
         </Suspense>
       </body>
     </html>
