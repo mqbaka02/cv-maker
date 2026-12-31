@@ -1,6 +1,6 @@
 export default function AppIcon({ className = "" }: { className?: string }) {
-    return <picture className={className}>
-        <source media="(max-width: 39.999rem)" srcSet="/breve-logo-small.svg" />
-        <img src="/breve-logo-large.svg" alt="Breve" className="h-9 w-auto sm:h-8" />
-    </picture>;
+    return <span className={`app-icon ${className}`}>
+        <img src="/breve-logo-large.svg" alt="Breve" className="app-icon-large" />
+        <img src="/breve-logo-small.svg" alt="Breve" className="app-icon-small" />
+    </span>;
 };

@@ -106,7 +106,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
         onClick={onDialogClick}
         className="breve-dialog m-auto w-[92%] max-w-4xl md:max-w-6xl overflow-hidden rounded-2xl border border-app-text-10 p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl z-[9999]"
     >
-        <div className="breve-grid relative grid h-[min(90dvh,52rem)] max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
+        <div className="breve-grid relative grid h-[min(90dvh,52rem)] max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2 md:grid-rows-[minmax(0,1fr)] md:overflow-hidden">
             <button
                 type="button"
                 aria-label="Close"
@@ -116,7 +116,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
                 <XMarkIcon className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-1 flex-col justify-start gap-5 overflow-hidden px-6 py-8 sm:px-10 md:py-10">
+            <div className="flex min-h-0 flex-1 flex-col justify-start gap-5 overflow-y-auto px-6 py-8 sm:px-10 md:py-10">
                 <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-sm md:aspect-[2/1]">
                     <Image
                         src="/resumes.jpg"
@@ -155,7 +155,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
                 </div>
             </div>
 
-            <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 p-6 sm:p-10 md:border-l md:border-t-0 grow">
+            <div className="breve-side flex min-h-0 grow flex-col justify-center gap-3 border-t border-app-text-10 p-6 sm:p-10 md:overflow-y-auto md:border-l md:border-t-0 md:[justify-content:safe_center]">
                 {view=== "choice" &&
                     <>
                         <p className="pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">

@@ -83,6 +83,47 @@ html.dark-mode {
     }
 }
 
+/* AppIcon picks the logo by the width of its own space, not the screen. */
+.app-icon {
+    display: inline-flex;
+    flex: 1 1 0%;
+    min-width: 2.25rem;
+    align-items: center;
+    container-type: inline-size;
+}
+
+.app-icon img {
+    display: block;
+    height: 2.25rem;
+    width: auto;
+    max-width: none;
+    flex-shrink: 0;
+}
+
+.app-icon .app-icon-small {
+    display: none;
+}
+
+@container (max-width: 7rem) {
+    .app-icon .app-icon-large {
+        display: none;
+    }
+
+    .app-icon .app-icon-small {
+        display: block;
+    }
+}
+
+@media (min-width: 40rem) {
+    .app-icon {
+        min-width: 2rem;
+    }
+
+    .app-icon img {
+        height: 2rem;
+    }
+}
+
 .smooth-label-width {
     display: grid;
     grid-template-columns: auto 0fr;
