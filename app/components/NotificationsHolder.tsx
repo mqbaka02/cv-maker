@@ -27,28 +27,28 @@ function Notification({ notification }: { notification: notificationItem }) {
         switch(type) {
             case "success":
                 return {
-                    bg: "bg-green-500",
-                    text: "text-green-500"
+                    bg: "bg-app-accent",
+                    text: "text-app-accent"
                 };
             case "error":
                 return {
-                    bg: "bg-red-500",
-                    text: "text-red-500"
+                    bg: "bg-app-danger",
+                    text: "text-app-danger"
                 };
             case "info":
                 return {
-                    bg: "bg-blue-500",
-                    text: "text-blue-500"
+                    bg: "bg-app-button-secondary",
+                    text: "text-app-button-secondary"
                 };
             case "warning":
                 return {
-                    bg: "bg-yellow-500",
-                    text: "text-yellow-500"
+                    bg: "bg-app-button-primary",
+                    text: "text-app-button-primary"
                 };
             default:
                 return {
-                    bg: "bg-gray-500",
-                    text: "text-gray-500"
+                    bg: "bg-app-text-40",
+                    text: "text-app-text-40"
                 };
         }
     };
