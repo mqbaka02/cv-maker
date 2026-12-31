@@ -27,7 +27,7 @@ import ThemeToggle from "./ui/ThemeToggle";
 
 export default function MainForm() {
 
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {setter: validationSetter}= useValidationResultsContext();
     
     const store= useCreateFormStore(initialValues, {useDraft: true, storageName:"TempData"});
 
@@ -53,7 +53,7 @@ export default function MainForm() {
                 type: "error",
                 duration: 0,
             });
-            return;
+            return validation_results;
         }
 
         setSaving(true);
@@ -97,6 +97,7 @@ export default function MainForm() {
         } finally {
             setSaving(false);
         }
+        return validation_results;
     };
 
     const compile= async (nextTemplateId: templateIdType= templateId)=> {
@@ -104,9 +105,9 @@ export default function MainForm() {
             setTemplateId(nextTemplateId);
         setCompiling(true);
         try {
-            await saveValues(nextTemplateId);
+            const validation_results= await saveValues(nextTemplateId);
             const values= store.getValues();
-            if (!validationResults.allvalid) {
+            if (!validation_results.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
                     message: "Please correct the mistakes before compiling",

@@ -46,7 +46,7 @@ const EditorHeader= ({resumeId}: {
 
     const {addNotification}= useNotifications();
 
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {setter: validationSetter}= useValidationResultsContext();
     const {refreshPDF}= usePdfVersionContext();
     const store= useFormStore();
     const hasUnsavedChanges= useDirty();
@@ -90,6 +90,7 @@ const EditorHeader= ({resumeId}: {
 
     const saveValues= async (nextTemplateId: templateIdType= templateId)=> {
         const values= store.getValues();
+        const validation_results= validateValues(values);
         setSaving(true);
         try {
             await editResume({
@@ -133,7 +134,6 @@ const EditorHeader= ({resumeId}: {
                 refreshPDF();
             });
 
-            const validation_results= validateValues(values);
             validationSetter(validation_results);
             console.log("VALIDATION :", validation_results);
 
@@ -144,7 +144,7 @@ const EditorHeader= ({resumeId}: {
                     type: "error",
                     duration: 0,
                 });
-                return;
+                return validation_results;
             }
 
             // Mandatory sections: skills, education
@@ -167,6 +167,7 @@ const EditorHeader= ({resumeId}: {
         } finally {
             setSaving(false);
         }
+        return validation_results;
     };
 
     const compile= async (nextTemplateId: templateIdType= templateId)=> {
@@ -174,9 +175,9 @@ const EditorHeader= ({resumeId}: {
             setTemplateId(nextTemplateId);
         setCompiling(true);
         try {
-            await saveValues(nextTemplateId);
+            const validation_results= await saveValues(nextTemplateId);
             const values= store.getValues();
-            if (!validationResults.allvalid) {
+            if (!validation_results.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
                     message: "Please correct the mistakes before compiling",
