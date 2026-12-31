@@ -1,14 +1,15 @@
 "use client";
 
 import { initialValues } from "@/app/components/Tabs";
-import Button from "@/app/components/ui/Button";
 import Modal from "@/app/components/ui/Modal";
 import { useNotifications } from "@/app/context/useNotificationContext";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { Button } from "@/untitledui/base/buttons/button";
 import { Input } from "@/untitledui/base/input/input";
 import { CheckCircleIcon, DocumentDuplicateIcon, DocumentPlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useMutation } from "convex/react";
+import { useRouter } from "next/navigation";
 import { createContext, SetStateAction, SubmitEventHandler, useCallback, useContext, useEffect, useState } from "react";
 
 type setter<T>= React.Dispatch<SetStateAction<T>>;
@@ -97,12 +98,17 @@ function RenameModal() {
             />
 
             <div className="flex justify-between w-full gap-2">
-                <Button onClick={()=> context.setOpen(false)} >
-                    <XMarkIcon className="w-5 h-5" />
+                <Button
+                    onClick={()=> context.setOpen(false)}
+                    iconLeading={<XMarkIcon className="w-5 h-5" />}
+                >
                     Cancel
                 </Button>
-                <Button loading={loading} type="submit">
-                    <CheckCircleIcon className="w-5 h-5" />
+                <Button
+                    isLoading={loading}
+                    type="submit"
+                    iconLeading={<CheckCircleIcon className="w-5 h-5" />}
+                >
                     Rename
                 </Button>
             </div>
@@ -209,12 +215,17 @@ function DuplicateModal() {
             />
 
             <div className="flex justify-between w-full gap-2">
-                <Button onClick={()=> context.setOpen(false)} >
-                    <XMarkIcon className="w-5 h-5" />
+                <Button
+                    onClick={()=> context.setOpen(false)}
+                    iconLeading={<XMarkIcon className="w-5 h-5" />}
+                >
                     Cancel
                 </Button>
-                <Button loading={loading} type="submit">
-                    <DocumentDuplicateIcon className="w-5 h-5" />
+                <Button
+                    isLoading={loading}
+                    type="submit"
+                    iconLeading={<DocumentDuplicateIcon className="w-5 h-5" />}
+                >
                     Duplicate
                 </Button>
             </div>
@@ -260,6 +271,7 @@ function CreateModal() {
     const createResume= useMutation(api.resumes.createResume);
     const {addNotification}= useNotifications();
     const context= useCreateModalContext();
+    const router= useRouter();
 
     const submit: SubmitEventHandler<HTMLFormElement>= useCallback((event)=> {
         event.preventDefault();
@@ -268,7 +280,7 @@ function CreateModal() {
             name: nameValue,
             resumeData: initialValues,
         })
-        .then(()=> {
+        .then((res: string)=> {
             //Close modal
             context.setOpen(false);
             //Show notification
@@ -279,6 +291,8 @@ function CreateModal() {
                 duration: 2000,
             });
             // Redirect ?
+            const newPath= `/dashboard/${res}`;
+            router.push(newPath);
         })
         .catch((error)=> {
             //show notification
@@ -306,12 +320,17 @@ function CreateModal() {
             />
 
             <div className="flex justify-between w-full gap-2">
-                <Button onClick={()=> context.setOpen(false)} >
-                    <XMarkIcon className="w-5 h-5" />
+                <Button
+                    onClick={()=> context.setOpen(false)}
+                    iconLeading={<XMarkIcon className="w-5 h-5" />}
+                >
                     Cancel
                 </Button>
-                <Button loading={loading} type="submit">
-                    <DocumentPlusIcon className="w-5 h-5" />
+                <Button
+                    isLoading={loading}
+                    type="submit"
+                    iconLeading={<DocumentPlusIcon className="w-5 h-5" />}
+                >
                     Create
                 </Button>
             </div>

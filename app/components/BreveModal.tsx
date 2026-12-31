@@ -119,7 +119,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
             <div className="flex flex-1 flex-col justify-start gap-5 overflow-hidden px-6 py-8 sm:px-10 md:py-10">
                 <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-sm md:aspect-[2/1]">
                     <Image
-                        src="/breve-resume-templates.png"
+                        src="/resumes.jpg"
                         alt="Printed resume templates laid out on a desk"
                         fill
                         priority

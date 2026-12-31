@@ -13,7 +13,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useThreeModalContext } from "./Modals";
 
-export const Table01DividerLine = () => {
+export const ResumeTable = () => {
 
     const router= useRouter();
 
