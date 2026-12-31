@@ -24,9 +24,9 @@ export default function HomeWelcomeGate({ children }: { children: ReactNode }) {
     }, [pathname]);
 
     return <>
+        {isHome && <BreveModal onResolved={()=> setResolved(true)} />}
         <div style={{ display: isHome && !resolved ? "none" : "contents" }}>
             {children}
         </div>
-        {isHome && <BreveModal onResolved={()=> setResolved(true)} />}
     </>;
 };

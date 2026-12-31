@@ -116,8 +116,8 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
                 <XMarkIcon className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-1 flex-col justify-center gap-5 overflow-hidden px-6 py-8 sm:px-10 md:py-10">
-                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl md:aspect-[2/1]">
+            <div className="flex flex-1 flex-col justify-start gap-5 overflow-hidden px-6 py-8 sm:px-10 md:py-10">
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-sm md:aspect-[2/1]">
                     <Image
                         src="/breve-resume-templates.png"
                         alt="Printed resume templates laid out on a desk"
