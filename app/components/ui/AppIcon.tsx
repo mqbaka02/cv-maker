@@ -1,3 +1,6 @@
-export default function AppIcon() {
-    return <div className="font-bold text-[1.2rem] leading-[100%]">LCM</div>;
+export default function AppIcon({ className = "" }: { className?: string }) {
+    return <picture className={className}>
+        <source media="(max-width: 39.999rem)" srcSet="/breve-logo-small.svg" />
+        <img src="/breve-logo-large.svg" alt="Breve" className="h-9 w-auto sm:h-8" />
+    </picture>;
 };
