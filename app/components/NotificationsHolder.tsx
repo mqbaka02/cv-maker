@@ -37,18 +37,18 @@ function Notification({ notification }: { notification: notificationItem }) {
                 };
             case "info":
                 return {
-                    bg: "bg-blue-500",
-                    text: "text-blue-500"
+                    bg: "bg-app-button-secondary",
+                    text: "text-app-button-secondary"
                 };
             case "warning":
                 return {
-                    bg: "bg-yellow-500",
-                    text: "text-yellow-500"
+                    bg: "bg-app-button-primary",
+                    text: "text-app-button-primary"
                 };
             default:
                 return {
-                    bg: "bg-gray-500",
-                    text: "text-gray-500"
+                    bg: "bg-app-text-40",
+                    text: "text-app-text-40"
                 };
         }
     };

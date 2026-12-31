@@ -1,7 +1,7 @@
 "use client";
 
 import { Bars3Icon } from "@heroicons/react/24/outline";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Key } from "react-aria-components";
 import {
@@ -38,16 +38,49 @@ export default function HeaderMenu ({label= "Actions", items, loading= false, tr
     const loaderCls= `pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${loading ? "opacity-100" : "opacity-0"}`;
 
     const triggerRef= useRef<HTMLButtonElement>(null);
-    const handleOpenChange= (open: boolean)=> {
-        if (!open)
+    const [open, setOpen]= useState(false);
+
+    const isTriggerHidden= useCallback(()=> {
+        const trigger= triggerRef.current;
+        if (!trigger)
+            return false;
+        return trigger.getClientRects().length=== 0;
+    }, []);
+
+    const handleOpenChange= (nextOpen: boolean)=> {
+        if (nextOpen && isTriggerHidden())
+            return;
+        setOpen(nextOpen);
+        if (!nextOpen && !isTriggerHidden())
             triggerRef.current?.focus();
     };
+
+    // The popover renders in a portal, so CSS classes cannot hide it with the trigger.
+    // Close the popover when a responsive breakpoint hides the trigger.
+    useEffect(()=> {
+        const trigger= triggerRef.current;
+        if (!trigger)
+            return;
+
+        const closeIfHidden= ()=> {
+            if (isTriggerHidden())
+                setOpen(false);
+        };
+
+        const observer= new ResizeObserver(closeIfHidden);
+        observer.observe(trigger);
+        window.addEventListener("resize", closeIfHidden);
+        return ()=> {
+            observer.disconnect();
+            window.removeEventListener("resize", closeIfHidden);
+        };
+    }, [isTriggerHidden]);
 
     const onAction= (key: Key)=> {
         items.find((item)=> item.id=== String(key))?.onSelect();
     };
 
-    return <MenuTrigger>
+    return <MenuTrigger isOpen={open} onOpenChange={handleOpenChange}>
         <AriaButton
             ref={triggerRef}
             aria-label={label}
@@ -66,7 +99,6 @@ export default function HeaderMenu ({label= "Actions", items, loading= false, tr
             placement="bottom end"
             offset={6}
             isNonModal={false}
-            onOpenChange={handleOpenChange}
             className="z-[1000] w-64 rounded-md border border-app-text-10 bg-app-surface p-1 shadow-md outline-none"
         >
             <Menu className="flex flex-col gap-1 outline-none" onAction={onAction}>

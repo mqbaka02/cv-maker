@@ -1,6 +1,7 @@
 "use client";
 
 import ContainerWrapper from "@/app/components/ContainerWrapper";
+import AppIcon from "@/app/components/ui/AppIcon";
 import AvatarButton from "@/app/components/ui/AvatarButton";
 import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import useAuthContext from "@/app/context/useAuthContext";
@@ -15,7 +16,7 @@ export default function DashboardHeader() {
 
     return <ContainerWrapper additionalClsName="bg-app-surface border-b border-app-text-10 @container">
         <div className="flex justify-between items-center py-4">
-            <div className="font-bold text-[1.2rem]">LCM</div>
+            <AppIcon />
             <div className="flex items-center gap-3">
                 <ThemeToggle />
                 <AvatarButton

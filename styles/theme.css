@@ -121,17 +121,18 @@
     --color-alpha-white: rgb(255 255 255);
     --color-alpha-black: rgb(0 0 0);
 
-    --color-brand-50: var(--color-neutral-50);
-    --color-brand-100: var(--color-neutral-100);
-    --color-brand-200: var(--color-neutral-200);
-    --color-brand-300: var(--color-neutral-300);
-    --color-brand-400: var(--color-neutral-400);
-    --color-brand-500: var(--color-neutral-500);
-    --color-brand-600: var(--color-neutral-600);
-    --color-brand-700: var(--color-neutral-700);
-    --color-brand-800: var(--color-neutral-800);
-    --color-brand-900: var(--color-neutral-900);
-    --color-brand-950: var(--color-neutral-950);
+    /* BRAND: berry crush */
+    --color-brand-50: #f8edf0;
+    --color-brand-100: #f0dbe1;
+    --color-brand-200: #e1b7c3;
+    --color-brand-300: #d392a6;
+    --color-brand-400: #c46e88;
+    --color-brand-500: #b54a6a;
+    --color-brand-600: #913b55;
+    --color-brand-700: #6d2c40;
+    --color-brand-800: #481e2a;
+    --color-brand-900: #240f15;
+    --color-brand-950: #190a0f;
 
     /* LIGHT MODE VARIABLES */
 

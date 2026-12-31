@@ -1,10 +1,8 @@
 "use client";
 
-import Loader from "@/app/components/Loader";
 import PopUpConfirm from "@/app/components/ui/PopUpConfirm";
 import "@/app/styles.css";
 import { api } from "@/convex/_generated/api";
-import { resumeType } from "@/convex/types";
 import { EmptyState } from "@/untitledui/application/empty-state/empty-state";
 import { Button } from "@/untitledui/base/buttons/button";
 import { ButtonUtility } from "@/untitledui/base/buttons/button-utility";
@@ -13,8 +11,9 @@ import { Edit01, Trash01 } from "@untitledui/icons";
 import { useMutation, useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useThreeModalContext } from "./Modals";
+import { ComponentLoader } from "@/app/components/Loader";
 
-export const Table01DividerLine = () => {
+export const ResumeTable = () => {
 
     const router= useRouter();
 
@@ -29,10 +28,12 @@ export const Table01DividerLine = () => {
     const deleteResume= useMutation(api.resumes.deleteResume);
 
     return (
-        <div className="w-full @xl:overflow-x-visible @xl:overflow-y-visible overflow-x-auto">
+        <div className="w-full @xl:overflow-x-visible @xl:overflow-y-visible overflow-x-auto flex flex-col justify-start">
         {
             !resumesData ?
-            <Loader />
+            <div className="py-8">
+                <ComponentLoader />
+            </div>
             :
             resumesData.length=== 0
             ?

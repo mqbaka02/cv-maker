@@ -3,7 +3,7 @@ import ContainerWrapper from "../components/ContainerWrapper";
 import { MainContentTitle } from "./MainContentTitle";
 import DashboardHeader from "./parts/DashboardHeader";
 import ModalProviders from "./parts/Modals";
-import { Table01DividerLine } from "./parts/Resumetable";
+import { ResumeTable } from "./parts/Resumetable";
 
 export const metadata: Metadata= {
     title: "My Resumes",
@@ -17,7 +17,7 @@ export default function Page() {
             <div className="flex flex-col gap-8 items-center py-12 @container" id="resume-page-container">
                 <ModalProviders >
                     <MainContentTitle />
-                    <Table01DividerLine />
+                    <ResumeTable />
                 </ModalProviders>
             </div>
         </ContainerWrapper>

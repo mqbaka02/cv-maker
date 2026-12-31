@@ -1,21 +1,40 @@
 :root {
-    --color-app-overflow-shadow: rgba(22, 24, 29, 0.14);
-    --color-app-input-error: rgb(255, 81, 81);
-    --color-app-loader-accent: hsl(37, 0%, 54%);
+    --color-app-overflow-shadow: rgba(36, 15, 21, 0.14);
+    --color-app-input-error: #913b55;
+    --color-app-loader-accent: #b54a6a;
     --color-app-loader-track: transparent;
-    --color-app-loader-mask: #000000;
-    --color-app-table-border: rgba(22, 24, 29, 0.14);
+    --color-app-loader-mask: #240f15;
+    --color-app-table-border: rgba(36, 15, 21, 0.14);
     --color-app-table-row: hsla(189, 20%, 40%, 0.071);
+}
+
+/* The welcome dialog keeps its berry backgrounds in light mode. */
+.breve-dialog {
+    background-color: #f8edf0;
+}
+
+.breve-dialog .breve-side {
+    background-color: #f0dbe1;
+}
+
+html.dark .breve-dialog,
+html.dark-mode .breve-dialog {
+    background-color: #1d2026;
+}
+
+html.dark .breve-dialog .breve-side,
+html.dark-mode .breve-dialog .breve-side {
+    background-color: #14161a;
 }
 
 html.dark,
 html.dark-mode {
-    --color-app-overflow-shadow: rgba(230, 232, 235, 0.28);
-    --color-app-input-error: rgb(255, 120, 120);
-    --color-app-loader-accent: hsl(37, 0%, 70%);
+    --color-app-overflow-shadow: rgba(248, 237, 240, 0.28);
+    --color-app-input-error: #d392a6;
+    --color-app-loader-accent: #c46e88;
     --color-app-loader-track: transparent;
-    --color-app-loader-mask: #e6e8eb;
-    --color-app-table-border: rgba(230, 232, 235, 0.14);
+    --color-app-loader-mask: #f8edf0;
+    --color-app-table-border: rgba(248, 237, 240, 0.14);
     --color-app-table-row: rgba(230, 232, 235, 0.05);
 }
 
@@ -37,6 +56,71 @@ html.dark-mode {
 @media (prefers-reduced-motion: reduce) {
     .tab-fade-in {
         animation: none;
+    }
+}
+
+/* Below 425px, the welcome dialog fills the whole screen. */
+@media (max-width: 26.5625rem) {
+    dialog.breve-dialog[open] {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    dialog.breve-dialog[open] .breve-grid {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        max-height: 100dvh;
+    }
+
+    dialog.breve-dialog[open] .breve-grid > * {
+        flex-shrink: 0;
+    }
+}
+
+/* AppIcon picks the logo by the width of its own space, not the screen. */
+.app-icon {
+    display: inline-flex;
+    flex: 1 1 0%;
+    min-width: 2.25rem;
+    align-items: center;
+    container-type: inline-size;
+}
+
+.app-icon img {
+    display: block;
+    height: 2.25rem;
+    width: auto;
+    max-width: none;
+    flex-shrink: 0;
+}
+
+.app-icon .app-icon-small {
+    display: none;
+}
+
+@container (max-width: 7rem) {
+    .app-icon .app-icon-large {
+        display: none;
+    }
+
+    .app-icon .app-icon-small {
+        display: block;
+    }
+}
+
+@media (min-width: 40rem) {
+    .app-icon {
+        min-width: 2rem;
+    }
+
+    .app-icon img {
+        height: 2rem;
     }
 }
 

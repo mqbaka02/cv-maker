@@ -1,6 +1,5 @@
 "use client";
 
-import "@/app/styles.css";
 import { templateIdType } from "@/app/types/templates";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
@@ -8,12 +7,12 @@ import { ArrowRightEndOnRectangleIcon, UserPlusIcon } from "@heroicons/react/24/
 import { useEffect, useRef, useState } from "react";
 import { Key } from "react-aria-components";
 import useFloatingPdfContext from "../context/useFloatingPdfViewer";
+import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import { useNotifications } from "../context/useNotificationContext";
 import { usePdfVersionContext } from "../context/usePdfVersionContext";
 import useSigninModalContext, { SigninModalContextProvider } from "../context/useSignInModalContext";
 import useSignupModalContext, { SignupModalContextProvider } from "../context/useSignUpModalContext";
 import { useValidationResultsContext } from "../context/useValidationResults";
-import { FormStoreProvider, useCreateFormStore } from "../context/useFormStore";
 import validateValues from "../validation/molecules";
 import { FileEyeIcon, HammerIcon, SaveIcon } from "./icons";
 import { FORM_COMPONENTS } from "./subforms/formTabs";
@@ -28,7 +27,7 @@ import ThemeToggle from "./ui/ThemeToggle";
 
 export default function MainForm() {
 
-    const {validationResults, setter: validationSetter}= useValidationResultsContext();
+    const {setter: validationSetter}= useValidationResultsContext();
     
     const store= useCreateFormStore(initialValues, {useDraft: true, storageName:"TempData"});
 
@@ -54,7 +53,7 @@ export default function MainForm() {
                 type: "error",
                 duration: 0,
             });
-            return;
+            return validation_results;
         }
 
         setSaving(true);
@@ -98,6 +97,7 @@ export default function MainForm() {
         } finally {
             setSaving(false);
         }
+        return validation_results;
     };
 
     const compile= async (nextTemplateId: templateIdType= templateId)=> {
@@ -105,9 +105,9 @@ export default function MainForm() {
             setTemplateId(nextTemplateId);
         setCompiling(true);
         try {
-            await saveValues(nextTemplateId);
+            const validation_results= await saveValues(nextTemplateId);
             const values= store.getValues();
-            if (!validationResults.allvalid) {
+            if (!validation_results.allvalid) {
                 addNotification({
                     title: "Some fields are invalid",
                     message: "Please correct the mistakes before compiling",
@@ -186,6 +186,15 @@ export default function MainForm() {
                     <AppIcon />
                     <div className="flex gap-2 items-center ml-auto">
                         <div className="flex gap-2 items-center">
+                            <div className="@2xl:flex hidden gap-2 items-center">
+                                <ResponsiveButton
+                                    label="Save"
+                                    onClick={()=> saveValues()}
+                                    loading={saving}
+                                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
+                                    variant="tertiary"
+                                />
+                            </div>
                             <CompileButton
                                 label="Compile"
                                 onClick={()=> compile()}
@@ -194,20 +203,12 @@ export default function MainForm() {
                                 templateId={templateId}
                                 onTemplateSelect={changeTemplate}
                             />
-                            <div className="@2xl:flex hidden gap-2 items-center">
-                                <ResponsiveButton
-                                    label="Save"
-                                    onClick={()=> saveValues()}
-                                    loading={saving}
-                                    icon={<SaveIcon addCLSname="w-6 h-6"  />}
-                                />
-                            </div>
                             <HeaderMenu
                                 label="Actions"
                                 triggerCls="inline-flex @2xl:hidden"
                                 loading={saving || compiling}
                                 items={[
-                                    { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "primary", onSelect: ()=> saveValues() },
+                                    { id: "save", label: "Save", icon: <SaveIcon addCLSname="h-5 w-5" />, variant: "tertiary", onSelect: ()=> saveValues() },
                                 ]}
                             >
                                 <ThemeToggle />
@@ -237,7 +238,7 @@ export default function MainForm() {
     </div></FormStoreProvider>;
 };
 
-const AccountButtons= ()=> {
+const AccountButtons= ({responsive= false}: {responsive?: boolean})=> {
     const signUpContext= useSignupModalContext();
     const signInContext= useSigninModalContext();
     const openSignUpModal= ()=> {
@@ -251,11 +252,14 @@ const AccountButtons= ()=> {
             label="Sign In"
             onClick={openSignInModal}
             icon={<ArrowRightEndOnRectangleIcon className="w-6 h-6" />}
+            responsive={responsive}
+            variant="tertiary"
         />
         <ResponsiveButton
             label="Sign Up"
             onClick={openSignUpModal}
             icon={<UserPlusIcon className="w-6 h-6" />}
+            responsive={responsive}
         />
     </div>;
 };

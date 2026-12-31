@@ -1,3 +1,6 @@
-export default function AppIcon() {
-    return <div className="font-bold text-[1.2rem] leading-[100%]">LCM</div>;
+export default function AppIcon({ className = "" }: { className?: string }) {
+    return <span className={`app-icon ${className}`}>
+        <img src="/breve-logo-large.svg" alt="Breve" className="app-icon-large" />
+        <img src="/breve-logo-small.svg" alt="Breve" className="app-icon-small" />
+    </span>;
 };
