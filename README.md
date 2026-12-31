@@ -4,6 +4,8 @@ LaTeX CV Maker is a web application that helps you build a professional resume f
 
 You fill in your details section by section (basic info, skills, experience, education, languages, portfolio, references, and extras), preview the generated PDF next to the form, and keep your work either as an anonymous draft or as a saved resume in your account.
 
+![Screenshot](./public/scr.png)
+
 ## Features
 
 - **Form-based resume editor** with separate tabs for each resume section.
