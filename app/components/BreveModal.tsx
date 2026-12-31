@@ -104,7 +104,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
         aria-labelledby={titleId}
         onClose={onDialogClose}
         onClick={onDialogClick}
-        className="breve-dialog m-auto w-[92%] max-w-4xl md:max-w-6xl overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl z-[9999]"
+        className="breve-dialog m-auto w-[92%] max-w-4xl md:max-w-6xl overflow-hidden rounded-2xl border border-app-text-10 p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl z-[9999]"
     >
         <div className="breve-grid relative grid h-[min(90dvh,52rem)] max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
             <button
@@ -155,7 +155,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
                 </div>
             </div>
 
-            <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 bg-app-background p-6 sm:p-10 md:border-l md:border-t-0 grow">
+            <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 p-6 sm:p-10 md:border-l md:border-t-0 grow">
                 {view=== "choice" &&
                     <>
                         <p className="pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">

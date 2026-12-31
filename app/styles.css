@@ -5,7 +5,26 @@
     --color-app-loader-track: transparent;
     --color-app-loader-mask: #240f15;
     --color-app-table-border: rgba(36, 15, 21, 0.14);
-    --color-app-table-row: rgba(181, 74, 106, 0.071);
+    --color-app-table-row: hsla(189, 20%, 40%, 0.071);
+}
+
+/* The welcome dialog keeps its berry backgrounds in light mode. */
+.breve-dialog {
+    background-color: #f8edf0;
+}
+
+.breve-dialog .breve-side {
+    background-color: #f0dbe1;
+}
+
+html.dark .breve-dialog,
+html.dark-mode .breve-dialog {
+    background-color: #1d2026;
+}
+
+html.dark .breve-dialog .breve-side,
+html.dark-mode .breve-dialog .breve-side {
+    background-color: #14161a;
 }
 
 html.dark,
@@ -16,7 +35,7 @@ html.dark-mode {
     --color-app-loader-track: transparent;
     --color-app-loader-mask: #f8edf0;
     --color-app-table-border: rgba(248, 237, 240, 0.14);
-    --color-app-table-row: rgba(196, 110, 136, 0.05);
+    --color-app-table-row: rgba(230, 232, 235, 0.05);
 }
 
 .tab-fade-in {

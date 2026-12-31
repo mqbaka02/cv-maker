@@ -13,7 +13,7 @@ const TabBar = memo(function TabBar({ selectedKey, onSelectionChange }: {
     return <Tabs selectedKey={selectedKey} onSelectionChange={onSelectionChange} className={"overflow-parent grow-0"}>
         <Tabs.List type="button-border" items={tabs} className={"w-full overflow-x-auto overflow-indicator"}>
             {
-                (tab)=> <Tabs.Item id={tab.id}>
+                (tab)=> <Tabs.Item id={tab.id} className={({ isSelected })=> isSelected ? "text-app-accent *:data-icon:text-app-accent" : ""}>
                     {
                     ({isSelected})=> 
                         <TabLabel text={(tab as unknown as TabType).text} icon={(tab as unknown as TabType).icon} isActive={isSelected} />

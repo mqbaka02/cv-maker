@@ -27,13 +27,13 @@ function Notification({ notification }: { notification: notificationItem }) {
         switch(type) {
             case "success":
                 return {
-                    bg: "bg-app-accent",
-                    text: "text-app-accent"
+                    bg: "bg-green-500",
+                    text: "text-green-500"
                 };
             case "error":
                 return {
-                    bg: "bg-app-danger",
-                    text: "text-app-danger"
+                    bg: "bg-red-500",
+                    text: "text-red-500"
                 };
             case "info":
                 return {
