@@ -107,7 +107,7 @@ export default function BreveModal() {
         aria-labelledby={titleId}
         onClose={onDialogClose}
         onClick={onDialogClick}
-        className="breve-dialog m-auto w-[92%] max-w-4xl md:max-w-6xl overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl"
+        className="breve-dialog m-auto w-[92%] max-w-4xl md:max-w-6xl overflow-hidden rounded-2xl border border-app-text-10 bg-app-surface p-0 text-app-text shadow-2xl backdrop:bg-app-overlay-50 backdrop:backdrop-blur-xl z-[9999]"
     >
         <div className="breve-grid relative grid h-[min(90dvh,52rem)] max-h-[90dvh] grid-cols-1 overflow-y-auto md:grid-cols-2">
             <button
@@ -120,7 +120,7 @@ export default function BreveModal() {
             </button>
 
             <div className="relative flex flex-col justify-center gap-5 overflow-hidden px-6 py-12 sm:px-10 md:py-14">
-                <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-app-accent/20 blur-3xl" aria-hidden="true" />
+                {/* <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-app-accent/20 blur-3xl" aria-hidden="true" /> */}
                 <div className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
                     <span className="h-2 w-2 rounded-full bg-app-accent" aria-hidden="true" />
                     Breve · LaTeX CV Maker
