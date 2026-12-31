@@ -136,7 +136,7 @@ export default function BreveModal({ onResolved }: { onResolved: () => void }) {
                         Build a polished resume in minutes.
                     </h2>
                     <p className="max-w-md text-md text-app-text-60">
-                        Breve turns a simple form into a clean LaTeX resume and an ATS-friendly PDF. Write your details once and get a resume that is ready to send. No LaTeX code. No setup.
+                        Breve turns a simple form into a clean LaTeX resume and an ATS-friendly PDF. Write your details once and get a resume that is ready to send. You don't need to write any LaTeX code, Breve generates everything for you.
                     </p>
                     <ul className="flex flex-col gap-2 text-sm text-app-text-80">
                         <li className="flex items-center gap-2">

@@ -95,6 +95,7 @@ function RenameModal() {
                 isRequired
                 value={nameValue}
                 onChange={setNameValue}
+                autoFocus
             />
 
             <div className="flex justify-between w-full gap-2">
@@ -212,6 +213,7 @@ function DuplicateModal() {
                 isRequired
                 value={nameValue}
                 onChange={setNameValue}
+                autoFocus
             />
 
             <div className="flex justify-between w-full gap-2">
@@ -317,6 +319,7 @@ function CreateModal() {
                 isRequired
                 value={nameValue}
                 onChange={setNameValue}
+                autoFocus
             />
 
             <div className="flex justify-between w-full gap-2">

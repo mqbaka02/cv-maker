@@ -1,6 +1,5 @@
 "use client";
 
-import { ComponentLoader } from "@/app/components/Loader";
 import PopUpConfirm from "@/app/components/ui/PopUpConfirm";
 import "@/app/styles.css";
 import { api } from "@/convex/_generated/api";
@@ -12,6 +11,7 @@ import { Edit01, Trash01 } from "@untitledui/icons";
 import { useMutation, useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useThreeModalContext } from "./Modals";
+import { ComponentLoader } from "@/app/components/Loader";
 
 export const ResumeTable = () => {
 
