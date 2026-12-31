@@ -40,68 +40,8 @@ html.dark-mode {
     }
 }
 
-/* Show the welcome dialog on first paint, before React hydrates. */
-html.breve-pending dialog.breve-dialog:not([open]) {
-    display: block;
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    z-index: 2147483647;
-}
-
-html.breve-pending dialog.breve-dialog:not([open])::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: var(--app-overlay-50);
-    -webkit-backdrop-filter: blur(1.5rem);
-    backdrop-filter: blur(1.5rem);
-}
-
-.breve-dialog[open] {
-    animation: breve-dialog-in 220ms ease-out both;
-}
-
-.breve-dialog::backdrop {
-    animation: breve-backdrop-in 220ms ease-out both;
-}
-
-dialog.breve-dialog.breve-no-anim,
-dialog.breve-dialog.breve-no-anim::backdrop {
-    animation: none;
-}
-
-@keyframes breve-dialog-in {
-    from {
-        opacity: 1;
-        transform: translateY(12px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes breve-backdrop-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .breve-dialog[open],
-    .breve-dialog::backdrop {
-        animation: none;
-    }
-}
-
 /* Below 425px, the welcome dialog fills the whole screen. */
 @media (max-width: 26.5625rem) {
-    html.breve-pending dialog.breve-dialog:not([open]),
     dialog.breve-dialog[open] {
         width: 100%;
         max-width: none;
@@ -112,7 +52,6 @@ dialog.breve-dialog.breve-no-anim::backdrop {
         border-radius: 0;
     }
 
-    html.breve-pending dialog.breve-dialog .breve-grid,
     dialog.breve-dialog[open] .breve-grid {
         display: flex;
         flex-direction: column;
@@ -120,7 +59,6 @@ dialog.breve-dialog.breve-no-anim::backdrop {
         max-height: 100dvh;
     }
 
-    html.breve-pending dialog.breve-dialog .breve-grid > *,
     dialog.breve-dialog[open] .breve-grid > * {
         flex-shrink: 0;
     }

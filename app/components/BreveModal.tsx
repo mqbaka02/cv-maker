@@ -8,6 +8,8 @@ import {
     UserPlusIcon,
     XMarkIcon,
 } from "@heroicons/react/24/outline";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { SignInForm, SignUpForm } from "./AuthForms";
@@ -25,6 +27,8 @@ export default function BreveModal() {
     const signUpButtonRef= useRef<HTMLButtonElement>(null);
     const backButtonRef= useRef<HTMLButtonElement>(null);
     const titleId= useId();
+    const pathname= usePathname();
+    const previousPathname= useRef(pathname);
     const [open, setOpen]= useState(false);
     const [view, setView]= useState<BreveView>("choice");
     const previousView= useRef<BreveView>(view);
@@ -38,8 +42,6 @@ export default function BreveModal() {
         }
         if (!seen)
             setOpen(true);
-        else
-            document.documentElement.classList.remove("breve-pending");
     }, []);
 
     useEffect(()=> {
@@ -47,13 +49,7 @@ export default function BreveModal() {
         if (!dialog)
             return;
         if (open && !dialog.open) {
-            // The inline script in the layout showed the dialog on first paint.
-            // Keep it still while it becomes a real modal, so it does not animate twice.
-            const shownBeforeHydration= document.documentElement.classList.contains("breve-pending");
-            if (shownBeforeHydration)
-                dialog.classList.add("breve-no-anim");
             dialog.showModal();
-            document.documentElement.classList.remove("breve-pending");
             startButtonRef.current?.focus();
         }
         if (!open && dialog.open)
@@ -80,7 +76,6 @@ export default function BreveModal() {
         } catch {
             // Ignore storage errors. The modal just shows again on the next load.
         }
-        document.documentElement.classList.remove("breve-pending");
     };
 
     const close= ()=> {
@@ -90,6 +85,15 @@ export default function BreveModal() {
             dialog.close();
         setOpen(false);
     };
+
+    useEffect(()=> {
+        if (previousPathname.current=== pathname)
+            return;
+        previousPathname.current= pathname;
+        if (open)
+            close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname]);
 
     const onDialogClose= ()=> {
         markSeen();
@@ -119,32 +123,43 @@ export default function BreveModal() {
                 <XMarkIcon className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="relative flex flex-col justify-center gap-5 overflow-hidden px-6 py-12 sm:px-10 md:py-14">
-                {/* <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-app-accent/20 blur-3xl" aria-hidden="true" /> */}
-                <div className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
-                    <span className="h-2 w-2 rounded-full bg-app-accent" aria-hidden="true" />
-                    Breve · LaTeX CV Maker
+            <div className="relative flex flex-col overflow-hidden">
+                <div className="relative aspect-[16/9] w-full shrink-0 md:aspect-[2/1]">
+                    <Image
+                        src="/breve-resume-templates.png"
+                        alt="Printed resume templates laid out on a desk"
+                        fill
+                        priority
+                        sizes="(min-width: 768px) 50vw, 100vw"
+                        className="object-cover"
+                    />
                 </div>
-                <h2 id={titleId} className="relative text-display-sm font-semibold tracking-tight text-balance sm:text-display-md">
-                    Build a polished resume in minutes.
-                </h2>
-                <p className="relative max-w-md text-md text-app-text-60">
-                    Breve turns a simple form into a clean LaTeX resume and an ATS-friendly PDF. Write your details once and get a resume that is ready to send. No LaTeX code. No setup.
-                </p>
-                <ul className="relative flex flex-col gap-2 text-sm text-app-text-80">
-                    <li className="flex items-center gap-2">
-                        <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
-                        Fill the form. We write the LaTeX.
-                    </li>
-                    <li className="flex items-center gap-2">
-                        <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
-                        Get an ATS-friendly PDF ready to send.
-                    </li>
-                    <li className="flex items-center gap-2">
-                        <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
-                        Pick a template that fits you.
-                    </li>
-                </ul>
+                <div className="flex flex-1 flex-col justify-center gap-5 px-6 py-8 sm:px-10 md:py-10">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-app-text-55">
+                        <span className="h-2 w-2 rounded-full bg-app-accent" aria-hidden="true" />
+                        Breve · LaTeX CV Maker
+                    </div>
+                    <h2 id={titleId} className="text-display-sm font-semibold tracking-tight text-balance sm:text-display-md">
+                        Build a polished resume in minutes.
+                    </h2>
+                    <p className="max-w-md text-md text-app-text-60">
+                        Breve turns a simple form into a clean LaTeX resume and an ATS-friendly PDF. Write your details once and get a resume that is ready to send. No LaTeX code. No setup.
+                    </p>
+                    <ul className="flex flex-col gap-2 text-sm text-app-text-80">
+                        <li className="flex items-center gap-2">
+                            <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
+                            Fill the form. We write the LaTeX.
+                        </li>
+                        <li className="flex items-center gap-2">
+                            <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
+                            Get an ATS-friendly PDF ready to send.
+                        </li>
+                        <li className="flex items-center gap-2">
+                            <CheckIcon className="h-5 w-5 shrink-0 text-app-accent" aria-hidden="true" />
+                            Pick a template that fits you.
+                        </li>
+                    </ul>
+                </div>
             </div>
 
             <div className="breve-side flex flex-col justify-center gap-3 border-t border-app-text-10 bg-app-background p-6 sm:p-10 md:border-l md:border-t-0 grow">

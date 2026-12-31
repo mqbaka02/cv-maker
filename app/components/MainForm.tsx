@@ -1,6 +1,5 @@
 "use client";
 
-import "@/app/styles.css";
 import { templateIdType } from "@/app/types/templates";
 import { saveAndCompileRemote } from "@/latex_commands/save";
 import { Button } from "@/untitledui/base/buttons/button";
